@@ -587,13 +587,13 @@ export const App: React.FC = () => {
       )}
 
       {/* ================================================================
-          2. TA CHAMBRE (Écran d'accueil illustré à zones cliquables)
+          2. TA CHAMBRE (Plein écran bord à bord + calques brillants)
          ================================================================ */}
       {tab === 'chambre' && (
-        <div className="scene-screen">
-          <div className="scene-topbar">
-            <div className="scene-topbar-title">🛏️ Ta Chambre</div>
-            <span className="status-badge">
+        <div className="scene-fullscreen">
+          <div className="scene-floating-topbar">
+            <span className="floating-title-pill">🛏️ Ta Chambre</span>
+            <span className="status-badge floating-pill">
               <span
                 className={`status-dot ${
                   status === 'telegram' ? 'ok' : status === 'error' ? 'err' : ''
@@ -603,118 +603,116 @@ export const App: React.FC = () => {
             </span>
           </div>
 
-          <div className="scene-canvas-fit">
-            <div
-              className="scene-stage-art"
-              style={{ aspectRatio: `${chambreLayout.width} / ${chambreLayout.height}` }}
-            >
-              <img
-                src={chambreLayout.bgSrc}
-                alt="Ta Chambre"
-                className="scene-bg-img"
-                draggable={false}
-              />
+          <div
+            className="scene-stage-cover"
+            style={{ aspectRatio: `${chambreLayout.width} / ${chambreLayout.height}` }}
+          >
+            <img
+              src={chambreLayout.bgSrc}
+              alt="Ta Chambre"
+              className="scene-bg-img"
+              draggable={false}
+            />
 
-              {/* 1. Porte -> Futurs Events */}
-              {chambreLayout.objects['obj-porte'] && (
-                <button
-                  type="button"
-                  className="scene-obj-btn"
-                  aria-label="Ouvrir les Événements"
-                  style={{
-                    left: `${chambreLayout.objects['obj-porte'].leftPct}%`,
-                    top: `${chambreLayout.objects['obj-porte'].topPct}%`,
-                    width: `${chambreLayout.objects['obj-porte'].widthPct}%`,
-                    height: `${chambreLayout.objects['obj-porte'].heightPct}%`,
-                  }}
-                  onClick={() => setShowEventsModal(true)}
-                >
-                  <img
-                    src={chambreLayout.objects['obj-porte'].src}
-                    alt="Porte Events"
-                    draggable={false}
-                  />
-                </button>
-              )}
+            {/* 1. Porte -> Futurs Events */}
+            {chambreLayout.objects['obj-porte'] && (
+              <button
+                type="button"
+                className="scene-obj-btn"
+                aria-label="Ouvrir les Événements"
+                style={{
+                  left: `${chambreLayout.objects['obj-porte'].leftPct}%`,
+                  top: `${chambreLayout.objects['obj-porte'].topPct}%`,
+                  width: `${chambreLayout.objects['obj-porte'].widthPct}%`,
+                  height: `${chambreLayout.objects['obj-porte'].heightPct}%`,
+                }}
+                onClick={() => setShowEventsModal(true)}
+              >
+                <img
+                  src={chambreLayout.objects['obj-porte'].src}
+                  alt="Porte Events"
+                  draggable={false}
+                />
+              </button>
+            )}
 
-              {/* 2. Tableau blanc -> Quêtes du jour */}
-              {chambreLayout.objects['obj-tableau'] && (
-                <button
-                  type="button"
-                  className={`scene-obj-btn ${claimableQuests > 0 ? 'highlight' : ''}`}
-                  aria-label="Ouvrir le Tableau de Quêtes"
-                  style={{
-                    left: `${chambreLayout.objects['obj-tableau'].leftPct}%`,
-                    top: `${chambreLayout.objects['obj-tableau'].topPct}%`,
-                    width: `${chambreLayout.objects['obj-tableau'].widthPct}%`,
-                    height: `${chambreLayout.objects['obj-tableau'].heightPct}%`,
-                  }}
-                  onClick={() => setShowQuestsModal(true)}
-                >
-                  <img
-                    src={chambreLayout.objects['obj-tableau'].src}
-                    alt="Tableau de Quêtes"
-                    draggable={false}
-                  />
-                  {claimableQuests > 0 && <span className="hs-notif">{claimableQuests}</span>}
-                </button>
-              )}
+            {/* 2. Tableau -> Quêtes du jour */}
+            {chambreLayout.objects['obj-tableau'] && (
+              <button
+                type="button"
+                className={`scene-obj-btn ${claimableQuests > 0 ? 'highlight' : ''}`}
+                aria-label="Ouvrir le Tableau de Quêtes"
+                style={{
+                  left: `${chambreLayout.objects['obj-tableau'].leftPct}%`,
+                  top: `${chambreLayout.objects['obj-tableau'].topPct}%`,
+                  width: `${chambreLayout.objects['obj-tableau'].widthPct}%`,
+                  height: `${chambreLayout.objects['obj-tableau'].heightPct}%`,
+                }}
+                onClick={() => setShowQuestsModal(true)}
+              >
+                <img
+                  src={chambreLayout.objects['obj-tableau'].src}
+                  alt="Tableau de Quêtes"
+                  draggable={false}
+                />
+                {claimableQuests > 0 && <span className="hs-notif">{claimableQuests}</span>}
+              </button>
+            )}
 
-              {/* 3. Bureau -> Onglet Bureau */}
-              {chambreLayout.objects['obj-bureau'] && (
-                <button
-                  type="button"
-                  className="scene-obj-btn"
-                  aria-label="Aller au Bureau"
-                  style={{
-                    left: `${chambreLayout.objects['obj-bureau'].leftPct}%`,
-                    top: `${chambreLayout.objects['obj-bureau'].topPct}%`,
-                    width: `${chambreLayout.objects['obj-bureau'].widthPct}%`,
-                    height: `${chambreLayout.objects['obj-bureau'].heightPct}%`,
-                  }}
-                  onClick={() => setTab('bureau')}
-                >
-                  <img
-                    src={chambreLayout.objects['obj-bureau'].src}
-                    alt="Le Bureau"
-                    draggable={false}
-                  />
-                </button>
-              )}
+            {/* 3. Bureau -> Onglet Bureau */}
+            {chambreLayout.objects['obj-bureau'] && (
+              <button
+                type="button"
+                className="scene-obj-btn"
+                aria-label="Aller au Bureau"
+                style={{
+                  left: `${chambreLayout.objects['obj-bureau'].leftPct}%`,
+                  top: `${chambreLayout.objects['obj-bureau'].topPct}%`,
+                  width: `${chambreLayout.objects['obj-bureau'].widthPct}%`,
+                  height: `${chambreLayout.objects['obj-bureau'].heightPct}%`,
+                }}
+                onClick={() => setTab('bureau')}
+              >
+                <img
+                  src={chambreLayout.objects['obj-bureau'].src}
+                  alt="Le Bureau"
+                  draggable={false}
+                />
+              </button>
+            )}
 
-              {/* 4. Carton de Boosters sur le lit */}
-              {chambreLayout.objects['obj-carton'] && (
-                <button
-                  type="button"
-                  className={`scene-obj-btn ${
-                    (state?.boosters.energy ?? 0) > 0 || (state && !state.user.welcomeClaimed)
-                      ? 'highlight'
-                      : ''
-                  }`}
-                  aria-label="Ouvrir la Réserve de Boosters"
-                  style={{
-                    left: `${chambreLayout.objects['obj-carton'].leftPct}%`,
-                    top: `${chambreLayout.objects['obj-carton'].topPct}%`,
-                    width: `${chambreLayout.objects['obj-carton'].widthPct}%`,
-                    height: `${chambreLayout.objects['obj-carton'].heightPct}%`,
-                  }}
-                  onClick={() => setShowBoostersModal(true)}
-                >
-                  <img
-                    src={chambreLayout.objects['obj-carton'].src}
-                    alt="Carton de Boosters"
-                    draggable={false}
-                  />
-                  {state && !state.user.welcomeClaimed && (
-                    <span className="hs-notif welcome">🎁</span>
-                  )}
-                  <span className="obj-mini-timer">
-                    {state?.boosters.energy ?? 0}/{state?.boosters.maxEnergy ?? 6} ·{' '}
-                    {formatShortTimer(countdownSec)}
-                  </span>
-                </button>
-              )}
-            </div>
+            {/* 4. Carton de Boosters sur le lit */}
+            {chambreLayout.objects['obj-carton'] && (
+              <button
+                type="button"
+                className={`scene-obj-btn ${
+                  (state?.boosters.energy ?? 0) > 0 || (state && !state.user.welcomeClaimed)
+                    ? 'highlight'
+                    : ''
+                }`}
+                aria-label="Ouvrir la Réserve de Boosters"
+                style={{
+                  left: `${chambreLayout.objects['obj-carton'].leftPct}%`,
+                  top: `${chambreLayout.objects['obj-carton'].topPct}%`,
+                  width: `${chambreLayout.objects['obj-carton'].widthPct}%`,
+                  height: `${chambreLayout.objects['obj-carton'].heightPct}%`,
+                }}
+                onClick={() => setShowBoostersModal(true)}
+              >
+                <img
+                  src={chambreLayout.objects['obj-carton'].src}
+                  alt="Carton de Boosters"
+                  draggable={false}
+                />
+                {state && !state.user.welcomeClaimed && (
+                  <span className="hs-notif welcome">🎁</span>
+                )}
+                <span className="obj-mini-timer">
+                  {state?.boosters.energy ?? 0}/{state?.boosters.maxEnergy ?? 6} ·{' '}
+                  {formatShortTimer(countdownSec)}
+                </span>
+              </button>
+            )}
           </div>
         </div>
       )}
