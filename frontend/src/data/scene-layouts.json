@@ -37,5 +37,52 @@
         "sizeKb": 8
       }
     }
+  },
+  "coloc": {
+    "bgSrc": "/ui/bg-3dkr.webp",
+    "width": 1080,
+    "height": 1920,
+    "objects": {
+      "obj-perso": {
+        "src": "/ui/obj-perso.webp",
+        "leftPct": 9.907,
+        "topPct": 37.865,
+        "widthPct": 60.556,
+        "heightPct": 51.51,
+        "sizeKb": 35
+      },
+      "obj-acoudoir": {
+        "src": "/ui/obj-acoudoir.webp",
+        "leftPct": 0,
+        "topPct": 69.167,
+        "widthPct": 45.556,
+        "heightPct": 23.385,
+        "sizeKb": 9
+      },
+      "obj-table": {
+        "src": "/ui/obj-table.webp",
+        "leftPct": 58.333,
+        "topPct": 57.865,
+        "widthPct": 41.667,
+        "heightPct": 36.51,
+        "sizeKb": 20
+      },
+      "obj-tapis": {
+        "src": "/ui/obj-tapis.webp",
+        "leftPct": 65.926,
+        "topPct": 67.5,
+        "widthPct": 34.074,
+        "heightPct": 12.24,
+        "sizeKb": 9
+      },
+      "obj-cannettes": {
+        "src": "/ui/obj-cannettes.webp",
+        "leftPct": 74.63,
+        "topPct": 56.771,
+        "widthPct": 25.37,
+        "heightPct": 7.552,
+        "sizeKb": 6
+      }
+    }
   }
 }

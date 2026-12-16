@@ -40,6 +40,16 @@ type OwnershipFilter = 'all' | 'owned' | 'missing';
 const catalog = catalogRaw as unknown as CardsCatalog;
 const story = storyRaw as unknown as StoryCatalog;
 const chambreLayout = sceneLayoutsRaw.chambre;
+const colocLayout = sceneLayoutsRaw.coloc;
+
+const CANS_EASTER_EGG_LINES = [
+  '🍻 Tchin ! Santé au 3DKR !',
+  '🎺 Qui a encore laissé ses canettes sur la table ?!',
+  '🐯 Le Chigre approuve cette hydratation.',
+  '🐝 Babaj rappelle : un verre d’eau entre deux bières !',
+  '🥫 *CLINK* — Le recyclage de canettes bientôt en Phase 5 ?',
+  '🎶 +10 % d’ambiance fanfare au 3DKR !',
+];
 const CARDS_BY_ID: Record<string, CardData> = Object.fromEntries(
   catalog.cards.map((c) => [c.id, c]),
 );
@@ -108,6 +118,8 @@ export const App: React.FC = () => {
 
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
   const [tokenNotice, setTokenNotice] = useState<string | null>(null);
+  const [cansClicks, setCansClicks] = useState(0);
+  const [cansToast, setCansToast] = useState<string | null>(null);
   const [heldSkill, setHeldSkill] = useState<{
     card: CardData;
     active: SkillDefinition | null;
@@ -718,38 +730,144 @@ export const App: React.FC = () => {
       )}
 
       {/* ================================================================
-          3. LE 3DKR (La Coloc : Canapé Social + Table PvP)
+          3. LE 3DKR (Plein écran bord à bord : Perso Social, Tapis PvP, Canettes Easter Egg)
          ================================================================ */}
       {tab === 'coloc' && (
-        <div className="scene-screen">
-          <div className="scene-topbar">
-            <div className="scene-topbar-title">🛋️ Le 3DKR</div>
-            <span className="status-badge">
+        <div className="scene-fullscreen">
+          <div className="scene-floating-topbar">
+            <span className="floating-title-pill">🛋️ Le 3DKR</span>
+            <span className="status-badge floating-pill">
               <span className="status-dot ok" /> Coloc ouverte
             </span>
           </div>
 
-          <div className="scene-canvas coloc-scene">
-            {/* Canapé à gauche -> Menu Social (Échanges & Classement) */}
-            <button
-              type="button"
-              className="hotspot-zone hs-sofa"
-              onClick={() => setShowSocialModal(true)}
-            >
-              <span className="hs-emoji">🤝</span>
-              <span className="hs-label">Social & Échanges</span>
-            </button>
+          <div
+            className="scene-stage-cover"
+            style={{ aspectRatio: `${colocLayout.width} / ${colocLayout.height}` }}
+          >
+            {/* 1. Fond du 3DKR */}
+            <img
+              src={colocLayout.bgSrc}
+              alt="Le 3DKR"
+              className="scene-bg-img"
+              style={{ zIndex: 1 }}
+              draggable={false}
+            />
 
-            {/* Table basse au centre -> Menu PvP (Draft & Asynchrone) */}
-            <button
-              type="button"
-              className="hotspot-zone hs-table"
-              onClick={() => setShowPvpModal(true)}
-            >
-              <span className="hs-emoji">⚔️</span>
-              <span className="hs-label">Table PvP</span>
-            </button>
+            {/* 2. Le Perso (sous l'accoudoir et la table) -> Menu Social */}
+            {colocLayout.objects['obj-perso'] && (
+              <button
+                type="button"
+                className="scene-obj-btn"
+                aria-label="Ouvrir le Menu Social"
+                style={{
+                  zIndex: 2,
+                  left: `${colocLayout.objects['obj-perso'].leftPct}%`,
+                  top: `${colocLayout.objects['obj-perso'].topPct}%`,
+                  width: `${colocLayout.objects['obj-perso'].widthPct}%`,
+                  height: `${colocLayout.objects['obj-perso'].heightPct}%`,
+                }}
+                onClick={() => setShowSocialModal(true)}
+              >
+                <img
+                  src={colocLayout.objects['obj-perso'].src}
+                  alt="Pote Social"
+                  draggable={false}
+                />
+              </button>
+            )}
+
+            {/* 3. L'accoudoir (par-dessus le perso, non bloquant) */}
+            {colocLayout.objects['obj-acoudoir'] && (
+              <img
+                src={colocLayout.objects['obj-acoudoir'].src}
+                alt=""
+                className="scene-static-layer"
+                style={{
+                  zIndex: 3,
+                  left: `${colocLayout.objects['obj-acoudoir'].leftPct}%`,
+                  top: `${colocLayout.objects['obj-acoudoir'].topPct}%`,
+                  width: `${colocLayout.objects['obj-acoudoir'].widthPct}%`,
+                  height: `${colocLayout.objects['obj-acoudoir'].heightPct}%`,
+                }}
+                draggable={false}
+              />
+            )}
+
+            {/* 4. La table (par-dessus le perso, sous les canettes et le tapis) */}
+            {colocLayout.objects['obj-table'] && (
+              <img
+                src={colocLayout.objects['obj-table'].src}
+                alt=""
+                className="scene-static-layer"
+                style={{
+                  zIndex: 4,
+                  left: `${colocLayout.objects['obj-table'].leftPct}%`,
+                  top: `${colocLayout.objects['obj-table'].topPct}%`,
+                  width: `${colocLayout.objects['obj-table'].widthPct}%`,
+                  height: `${colocLayout.objects['obj-table'].heightPct}%`,
+                }}
+                draggable={false}
+              />
+            )}
+
+            {/* 5. Le Tapis de jeu (par-dessus la table) -> Menu PvP */}
+            {colocLayout.objects['obj-tapis'] && (
+              <button
+                type="button"
+                className="scene-obj-btn highlight"
+                aria-label="Ouvrir le Menu PvP"
+                style={{
+                  zIndex: 5,
+                  left: `${colocLayout.objects['obj-tapis'].leftPct}%`,
+                  top: `${colocLayout.objects['obj-tapis'].topPct}%`,
+                  width: `${colocLayout.objects['obj-tapis'].widthPct}%`,
+                  height: `${colocLayout.objects['obj-tapis'].heightPct}%`,
+                }}
+                onClick={() => setShowPvpModal(true)}
+              >
+                <img
+                  src={colocLayout.objects['obj-tapis'].src}
+                  alt="Tapis PvP"
+                  draggable={false}
+                />
+              </button>
+            )}
+
+            {/* 6. Les Canettes (par-dessus la table) -> Easter Egg ! */}
+            {colocLayout.objects['obj-cannettes'] && (
+              <button
+                type="button"
+                key={`cans-${cansClicks}`}
+                className={`scene-secret-btn ${cansClicks > 0 ? 'clink' : ''}`}
+                aria-label="Canettes du 3DKR"
+                style={{
+                  zIndex: 6,
+                  left: `${colocLayout.objects['obj-cannettes'].leftPct}%`,
+                  top: `${colocLayout.objects['obj-cannettes'].topPct}%`,
+                  width: `${colocLayout.objects['obj-cannettes'].widthPct}%`,
+                  height: `${colocLayout.objects['obj-cannettes'].heightPct}%`,
+                }}
+                onClick={() => {
+                  const next = cansClicks + 1;
+                  setCansClicks(next);
+                  const line = CANS_EASTER_EGG_LINES[(next - 1) % CANS_EASTER_EGG_LINES.length];
+                  setCansToast(next >= 10 ? `${line} (×${next} 🍻)` : line);
+                  window.setTimeout(() => {
+                    setCansToast((cur) => (cur?.startsWith(line) ? null : cur));
+                  }, 2600);
+                }}
+              >
+                <img
+                  src={colocLayout.objects['obj-cannettes'].src}
+                  alt="Canettes"
+                  draggable={false}
+                />
+              </button>
+            )}
           </div>
+
+          {cansToast && <div className="easter-egg-toast">{cansToast}</div>}
         </div>
       )}
 

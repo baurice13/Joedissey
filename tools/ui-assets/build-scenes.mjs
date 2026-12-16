@@ -18,7 +18,7 @@ const SCENES = {
   },
   coloc: {
     bg: 'bg-3dkr.png',
-    objects: ['obj-canape', 'obj-table'],
+    objects: ['Obj-perso', 'Obj-acoudoir', 'Obj-table', 'Obj-tapis', 'Obj-cannettes'],
   },
   monde: {
     bg: 'bg-monde.png',
@@ -124,11 +124,12 @@ async function main() {
     for (const objName of cfg.objects) {
       const objPath = path.join(RAW_DIR, `${objName}.png`);
       if (!fs.existsSync(objPath)) continue;
-      const outObjPath = path.join(OUT_UI_DIR, `${objName}.webp`);
+      const key = objName.toLowerCase();
+      const outObjPath = path.join(OUT_UI_DIR, `${key}.webp`);
       const rect = await processObjectLayer(objPath, bgW, bgH, outObjPath);
-      objects[objName] = rect;
+      objects[key] = rect;
       console.log(
-        `   ↳ ${objName}.webp (${rect.sizeKb} Ko) @ left:${rect.leftPct}% top:${rect.topPct}% (${rect.widthPct}% × ${rect.heightPct}%)`,
+        `   ↳ ${key}.webp (${rect.sizeKb} Ko) @ left:${rect.leftPct}% top:${rect.topPct}% (${rect.widthPct}% × ${rect.heightPct}%)`,
       );
     }
 
