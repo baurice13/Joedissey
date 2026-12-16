@@ -38,7 +38,95 @@ const STANDALONE_ICONS = [
   { src: 'Obj-carte.png', out: 'monde-carte.webp', maxDim: 420 },
   { src: 'Obj-tour.png', out: 'monde-tour.webp', maxDim: 420 },
   { src: 'Obj-interrogation.png', out: 'monde-events.webp', maxDim: 320 },
+  { src: 'icon-bureau.png', out: 'nav-bureau.webp', maxDim: 112 },
+  { src: 'Icon-chambre.png', out: 'nav-chambre.webp', maxDim: 112 },
+  { src: 'icon-3dkr.png', out: 'nav-3dkr.webp', maxDim: 112 },
+  { src: 'icon-monde.png', out: 'nav-monde.webp', maxDim: 112 },
 ];
+
+/**
+ * Recale les 5 frames du haut du booster sur la même ligne de déchirure que Booster-pack-bas.png
+ * dans une toile commune 500x860 (100px de marge en haut pour le soulèvement).
+ */
+async function buildBoosterFrames() {
+  const basPath = path.join(RAW_DIR, 'Booster-pack-bas.png');
+  const haut1Path = path.join(RAW_DIR, 'Booster-pack-haut1.png');
+  if (!fs.existsSync(basPath) || !fs.existsSync(haut1Path)) return;
+
+  const W = 500;
+  const HEADROOM = 100;
+  const H = 760 + HEADROOM; // 860
+
+  const getBbox = async (filePath) => {
+    const { data, info } = await sharp(filePath)
+      .ensureAlpha()
+      .resize(W, 760, { fit: 'fill' })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let x0 = W, y0 = 760, x1 = 0, y1 = 0;
+    for (let y = 0; y < 760; y++) {
+      for (let x = 0; x < W; x++) {
+        if (data[(y * W + x) * info.channels + 3] > 15) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    return { x0, y0, x1, y1 };
+  };
+
+  // Corps du booster (placé à top = HEADROOM)
+  const basResized = await sharp(basPath).ensureAlpha().resize(W, 760, { fit: 'fill' }).png().toBuffer();
+  const basInfo = await sharp({
+    create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .composite([{ input: basResized, top: HEADROOM, left: 0 }])
+    .webp({ quality: 88, alphaQuality: 95 })
+    .toFile(path.join(OUT_UI_DIR, 'booster-bas.webp'));
+  console.log(`✅ Booster "booster-bas.webp" (${W}x${H}, ${Math.round(basInfo.size / 1024)} Ko)`);
+
+  // Référence de la ligne de déchirure = bord bas + bord droit de haut1
+  const refBox = await getBbox(haut1Path);
+
+  for (let i = 1; i <= 5; i++) {
+    const framePath = path.join(RAW_DIR, `Booster-pack-haut${i}.png`);
+    if (!fs.existsSync(framePath)) continue;
+    const box = await getBbox(framePath);
+
+    // Recale chaque frame pour que son bord bas/droit coïncide exactement avec haut1
+    const dy = refBox.y1 - box.y1;
+    const dx = refBox.x1 - box.x1;
+
+    const cropped = await sharp(framePath)
+      .ensureAlpha()
+      .resize(W, 760, { fit: 'fill' })
+      .extract({
+        left: box.x0,
+        top: box.y0,
+        width: box.x1 - box.x0 + 1,
+        height: box.y1 - box.y0 + 1,
+      })
+      .png()
+      .toBuffer();
+
+    const destLeft = Math.max(0, box.x0 + dx);
+    const destTop = Math.max(0, HEADROOM + box.y0 + dy);
+
+    const outName = `booster-haut-${i}.webp`;
+    const outInfo = await sharp({
+      create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    })
+      .composite([{ input: cropped, top: destTop, left: destLeft }])
+      .webp({ quality: 88, alphaQuality: 95 })
+      .toFile(path.join(OUT_UI_DIR, outName));
+
+    console.log(
+      `   ↳ ${outName} (${Math.round(outInfo.size / 1024)} Ko) recalé (dx:${dx}, dy:${dy})`,
+    );
+  }
+}
 
 const TARGET_WIDTH = 720;
 
@@ -159,6 +247,8 @@ async function main() {
       .toFile(outPath);
     console.log(`✅ Icône "${item.out}" (${info.width}x${info.height}, ${Math.round(info.size / 1024)} Ko)`);
   }
+
+  await buildBoosterFrames();
 
   fs.writeFileSync(LAYOUT_JSON_PATH, JSON.stringify(layouts, null, 2), 'utf8');
   console.log(`📄 Coordonnées enregistrées dans ${path.relative(ROOT, LAYOUT_JSON_PATH)}`);

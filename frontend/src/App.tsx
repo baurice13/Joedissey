@@ -1350,14 +1350,14 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Navigation basse (ordre exact de concept1.pdf : Bureau | Chambre | Le 3DKR | Monde) */}
+      {/* Navigation basse (ordre exact de concept1.pdf + tes 4 icônes dessinées à la main) */}
       <nav className="bottom-nav" aria-label="Navigation principale">
         <button
           type="button"
           className={`nav-item ${tab === 'bureau' ? 'active' : ''}`}
           onClick={() => setTab('bureau')}
         >
-          <span className="nav-icon">📚</span>
+          <img src="/ui/nav-bureau.webp" alt="Bureau" className="nav-icon-img" draggable={false} />
           <span>Bureau</span>
         </button>
         <button
@@ -1365,7 +1365,12 @@ export const App: React.FC = () => {
           className={`nav-item ${tab === 'chambre' ? 'active' : ''}`}
           onClick={() => setTab('chambre')}
         >
-          <span className="nav-icon">🛏️</span>
+          <img
+            src="/ui/nav-chambre.webp"
+            alt="Chambre"
+            className="nav-icon-img"
+            draggable={false}
+          />
           <span>Chambre</span>
         </button>
         <button
@@ -1373,7 +1378,7 @@ export const App: React.FC = () => {
           className={`nav-item ${tab === 'coloc' ? 'active' : ''}`}
           onClick={() => setTab('coloc')}
         >
-          <span className="nav-icon">🛋️</span>
+          <img src="/ui/nav-3dkr.webp" alt="Le 3DKR" className="nav-icon-img" draggable={false} />
           <span>Le 3DKR</span>
         </button>
         <button
@@ -1384,7 +1389,7 @@ export const App: React.FC = () => {
             setMondeView('hub');
           }}
         >
-          <span className="nav-icon">🗺️</span>
+          <img src="/ui/nav-monde.webp" alt="Monde" className="nav-icon-img" draggable={false} />
           <span>Monde</span>
         </button>
       </nav>

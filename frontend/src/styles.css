@@ -2637,6 +2637,96 @@ body {
   max-width: 280px;
 }
 
+/* === 4 ICÔNES DESSINÉES DE LA BARRE DU BAS === */
+.nav-icon-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  transition: transform 120ms ease;
+}
+
+.nav-item.active .nav-icon-img {
+  transform: scale(1.1);
+}
+
+/* === BOOSTER DESSINÉ À LA MAIN (ANIMATION DÉCHIRURE 5 FRAMES) === */
+.tcg-art-pack {
+  position: relative;
+  width: min(72vw, 270px);
+  aspect-ratio: 500 / 860;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tcg-art-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+}
+
+.tcg-art-layer.bas {
+  z-index: 1;
+  cursor: pointer;
+}
+
+.tcg-art-layer.haut {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.tcg-art-pack.ripping .tcg-art-layer.haut {
+  transform: translate(54px, -96px) rotate(22deg);
+  opacity: 0;
+}
+
+.tcg-art-pack.ripping .tcg-art-layer.bas {
+  transform: scale(1.05);
+  opacity: 0;
+}
+
+.tcg-art-rip-zone {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 20%;
+  height: 16%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.tcg-rip-swipe-cue {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(20, 18, 15, 0.84);
+  color: var(--joe-yellow);
+  border: 1.5px solid var(--joe-yellow);
+  font-size: 0.74rem;
+  font-weight: 900;
+  pointer-events: none;
+  animation: swipeNudge 1.4s ease-in-out infinite;
+}
+
+@keyframes swipeNudge {
+  0%,
+  100% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+}
+
 /* === PIONS HEXAGONES EN COMBAT 5v5 === */
 .battle-hex-shell {
   position: relative;

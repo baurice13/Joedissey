@@ -31,6 +31,7 @@ export const BoosterOpeningModal: React.FC<BoosterOpeningModalProps> = ({
 }) => {
   const [phase, setPhase] = useState<OpeningPhase>('sealed');
   const [ripProgress, setRipProgress] = useState(0); // 0 → 100
+  const [autoFrame, setAutoFrame] = useState<number | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [dragX, setDragX] = useState(0);
   const [exitingDir, setExitingDir] = useState<'left' | 'right' | null>(null);
@@ -39,13 +40,44 @@ export const BoosterOpeningModal: React.FC<BoosterOpeningModalProps> = ({
   const rippingRef = useRef(false);
   const cardDragStartX = useRef<number | null>(null);
 
+  // Calcule l'image active du haut (1..5) en fonction du glissement du doigt
+  const liveFrame =
+    autoFrame ??
+    (ripProgress < 16
+      ? 1
+      : ripProgress < 34
+        ? 2
+        : ripProgress < 52
+          ? 3
+          : ripProgress < 70
+            ? 4
+            : 5);
+
   const triggerOpenPack = () => {
     if (phase !== 'sealed') return;
+    const startFrame = liveFrame;
     setRipProgress(100);
     setPhase('ripping');
-    window.setTimeout(() => {
-      setPhase('stack');
-    }, 420);
+
+    // Enchaîne les frames restantes (haut1 -> haut5) façon Pokémon TCG avant d'envoler le haut
+    let f = startFrame;
+    const stepNext = () => {
+      if (f < 5) {
+        f += 1;
+        setAutoFrame(f);
+        window.setTimeout(stepNext, 65);
+      } else {
+        setAutoFrame(5);
+        window.setTimeout(() => {
+          setPhase('stack');
+        }, 320);
+      }
+    };
+    if (startFrame < 5) {
+      window.setTimeout(stepNext, 50);
+    } else {
+      window.setTimeout(() => setPhase('stack'), 320);
+    }
   };
 
   // --- Interaction déchirure du sachet (glisser de gauche à droite) ---
@@ -129,56 +161,60 @@ export const BoosterOpeningModal: React.FC<BoosterOpeningModalProps> = ({
   return (
     <div className="tcg-overlay" onClick={phase === 'summary' ? onClose : undefined}>
       <div className="tcg-stage" onClick={(e) => e.stopPropagation()}>
-        {/* ÉTAPE 1 : SACHET SCELLÉ À DÉCHIRER */}
+        {/* ÉTAPE 1 : SACHET DESSINÉ À LA MAIN AVEC ANIMATION DE DÉCHIRURE 5 FRAMES */}
         {(phase === 'sealed' || phase === 'ripping') && (
           <div className="tcg-sealed-wrap">
             <div className="tcg-kicker">{title}</div>
 
-            <div className={`tcg-pack ${phase === 'ripping' ? 'ripping' : ''}`}>
-              {/* Bande supérieure détachable */}
-              <div className="tcg-pack-top">
-                <div className="tcg-crimp" />
-                <div className="tcg-pack-top-label">LA BAND’À JOE · SET 1</div>
+            <div className={`tcg-art-pack ${phase === 'ripping' && autoFrame === 5 ? 'ripping' : ''}`}>
+              {/* Préchargement invisible des 5 frames pour 0 clignotement */}
+              <div style={{ display: 'none' }} aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <img key={n} src={`/ui/booster-haut-${n}.webp`} alt="" />
+                ))}
               </div>
 
-              {/* Zone interactive de déchirure */}
+              {/* Corps du booster dessiné (BAJ 01 · Le Chigre & Babaj) */}
+              <img
+                src="/ui/booster-bas.webp"
+                alt="Booster Joedissey"
+                className="tcg-art-layer bas"
+                draggable={false}
+                onClick={triggerOpenPack}
+              />
+
+              {/* Haut du booster animé (haut1 -> haut5) recalé au pixel près */}
+              <img
+                src={`/ui/booster-haut-${liveFrame}.webp`}
+                alt=""
+                className="tcg-art-layer haut"
+                draggable={false}
+              />
+
+              {/* Zone interactive de déchirure calée exactement sur la ligne du haut */}
               <div
                 ref={ripTrackRef}
-                className="tcg-rip-zone"
+                className="tcg-art-rip-zone"
                 onPointerDown={handleRipPointerDown}
                 onPointerMove={handleRipPointerMove}
                 onPointerUp={handleRipPointerUp}
                 onPointerCancel={handleRipPointerUp}
                 onClick={triggerOpenPack}
                 role="slider"
-                aria-label="Glisse pour déchirer le booster"
+                aria-label="Glisse de gauche à droite pour déchirer le booster"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(ripProgress)}
                 tabIndex={0}
               >
-                <div className="tcg-rip-line" />
-                <div className="tcg-rip-cut" style={{ width: `${ripProgress}%` }} />
-                <div
-                  className="tcg-rip-handle"
-                  style={{ left: `calc(${Math.min(92, Math.max(4, ripProgress))}% - 14px)` }}
-                >
-                  ✂️
-                </div>
+                {phase === 'sealed' && ripProgress < 10 && (
+                  <span className="tcg-rip-swipe-cue">✂️ Glisse →</span>
+                )}
               </div>
-
-              {/* Corps du sachet booster */}
-              <div className="tcg-pack-body" onClick={triggerOpenPack}>
-                <div className="tcg-pack-emblem">🎺</div>
-                <div className="tcg-pack-name">JOEDISSEY</div>
-                <div className="tcg-pack-sub">Édition Fanfare · BAJ-2026</div>
-                <div className="tcg-pack-count">{drawn.length} CARTES</div>
-              </div>
-              <div className="tcg-crimp bottom" />
             </div>
 
             <p className="tcg-hint">
-              👉 <strong>Glisse sur la ligne</strong> (ou touche le sachet) pour le déchirer !
+              👉 <strong>Glisse sur le haut du paquet</strong> (ou touche-le) pour le déchirer !
             </p>
           </div>
         )}
