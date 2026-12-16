@@ -191,20 +191,21 @@ export const BoosterOpeningModal: React.FC<BoosterOpeningModalProps> = ({
                 draggable={false}
               />
 
-              {/* Trait de lumière dorée façon Pokémon TCG qui suit l'ouverture */}
+              {/* Lueur dorée douce qui émane le long de la fente d'ouverture */}
               {(ripProgress > 3 || phase === 'ripping') && (
                 <div
-                  className="tcg-light-slit"
-                  style={{ width: `${Math.min(92, Math.max(8, ripProgress * 0.92))}%` }}
-                >
-                  <span className="tcg-light-spark" />
-                </div>
+                  className="tcg-seam-glow"
+                  style={{
+                    width: `${Math.min(86, Math.max(14, ripProgress * 0.88))}%`,
+                    opacity: Math.min(1, 0.35 + ripProgress / 110),
+                  }}
+                />
               )}
 
-              {/* Flash lumineux au moment où le haut s'envole */}
+              {/* Flash lumineux doux au moment où le haut s'envole */}
               {phase === 'ripping' && autoFrame === 5 && <div className="tcg-light-burst" />}
 
-              {/* Zone interactive de déchirure calée exactement sur la ligne du haut */}
+              {/* Zone interactive de déchirure (sans texte ni bordure de focus) */}
               <div
                 ref={ripTrackRef}
                 className="tcg-art-rip-zone"
@@ -218,12 +219,7 @@ export const BoosterOpeningModal: React.FC<BoosterOpeningModalProps> = ({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(ripProgress)}
-                tabIndex={0}
-              >
-                {phase === 'sealed' && ripProgress < 10 && (
-                  <span className="tcg-rip-swipe-cue">✂️ Glisse →</span>
-                )}
-              </div>
+              />
             </div>
 
             <p className="tcg-hint">

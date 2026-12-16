@@ -2695,63 +2695,35 @@ body {
   position: absolute;
   left: 4%;
   right: 4%;
-  top: 20%;
-  height: 16%;
+  top: 16%;
+  height: 18%;
   z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: grab;
   touch-action: none;
+  outline: none;
 }
 
-.tcg-rip-swipe-cue {
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(20, 18, 15, 0.84);
-  color: var(--joe-yellow);
-  border: 1.5px solid var(--joe-yellow);
-  font-size: 0.74rem;
-  font-weight: 900;
-  pointer-events: none;
-  animation: swipeNudge 1.4s ease-in-out infinite;
-}
-
-@keyframes swipeNudge {
-  0%,
-  100% {
-    transform: translateX(-8px);
-  }
-  50% {
-    transform: translateX(10px);
-  }
-}
-
-/* Trait de lumière dorée qui suit l'ouverture du booster (style Pokémon TCG) */
-.tcg-light-slit {
+/* Lueur dorée douce qui s'échappe exactement de la fente d'ouverture */
+.tcg-seam-glow {
   position: absolute;
-  left: 4%;
-  top: 29.8%;
-  height: 7px;
-  z-index: 4;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(255, 214, 0, 0.25), #fff9d6 65%, #ffffff 100%);
-  box-shadow:
-    0 0 12px 3px rgba(255, 214, 0, 0.95),
-    0 0 26px 8px rgba(255, 238, 150, 0.75);
-  pointer-events: none;
-}
-
-.tcg-light-spark {
-  position: absolute;
-  right: -8px;
-  top: 50%;
+  left: 7%;
+  top: 25.2%;
+  height: 16px;
   transform: translateY(-50%);
-  width: 22px;
-  height: 22px;
+  z-index: 3;
   border-radius: 50%;
-  background: radial-gradient(circle, #ffffff 0%, #fff2a6 45%, rgba(255, 214, 0, 0) 75%);
-  box-shadow: 0 0 18px 6px rgba(255, 230, 110, 0.95);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 255, 240, 0.95) 0%,
+    rgba(255, 224, 90, 0.72) 42%,
+    rgba(255, 214, 0, 0) 76%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+  transition: width 60ms linear;
 }
 
 .tcg-light-burst {
@@ -2845,16 +2817,20 @@ body {
   color: var(--ink-muted);
 }
 
-.booster-bonus-tag {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  padding: 2px 6px;
+.booster-card-pill {
+  padding: 2px 8px;
   border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-med);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.booster-card-pill.bonus {
   background: var(--joe-yellow);
-  border: 1px solid var(--ink);
-  font-size: 0.62rem;
-  font-weight: 900;
+  border-color: var(--ink);
 }
 
 /* === PIONS HEXAGONES EN COMBAT 5v5 === */

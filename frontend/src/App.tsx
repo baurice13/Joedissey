@@ -1034,6 +1034,7 @@ export const App: React.FC = () => {
                 disabled={busyAction || state.boosters.energy < 1}
                 onClick={() => void handleOpenBooster('gauge')}
               >
+                <span className="booster-card-pill">⏱ Jauge 2h</span>
                 <img
                   src="/ui/booster-full.webp"
                   alt="Booster BAJ 01"
@@ -1041,7 +1042,7 @@ export const App: React.FC = () => {
                   draggable={false}
                 />
                 <div className="booster-choice-title">
-                  Jauge ({state.boosters.energy}/{state.boosters.maxEnergy})
+                  {state.boosters.energy} / {state.boosters.maxEnergy}
                 </div>
                 <div className="booster-choice-sub">{formatShortTimer(countdownSec)}</div>
               </button>
@@ -1053,7 +1054,7 @@ export const App: React.FC = () => {
                 disabled={busyAction || (state.boosters.bonusBoosters || 0) < 1}
                 onClick={() => void handleOpenBooster('bonus')}
               >
-                <span className="booster-bonus-tag">🎁 Quêtes</span>
+                <span className="booster-card-pill bonus">🎁 Quêtes</span>
                 <img
                   src="/ui/booster-full.webp"
                   alt="Booster Quêtes"
@@ -1061,7 +1062,7 @@ export const App: React.FC = () => {
                   draggable={false}
                 />
                 <div className="booster-choice-title">
-                  Bonus ({state.boosters.bonusBoosters || 0})
+                  {state.boosters.bonusBoosters || 0} dispo
                 </div>
                 <div className="booster-choice-sub">Quêtes · Histoire · Tour</div>
               </button>

@@ -8,6 +8,12 @@ export const RECHARGE_SECONDS = 2 * 60 * 60; // 1 booster toutes les 2h (7200 s)
 export const CARDS_PER_BOOSTER = 5;
 export const WELCOME_PACK_SIZE = 10;
 
+// Compte dev/admin pour tests illimités (uniquement @SirAladakk)
+export const DEV_INFINITE_BOOSTER_IDS = new Set([6462122351]);
+export function isInfiniteBoosterUser(telegramId) {
+  return DEV_INFINITE_BOOSTER_IDS.has(Number(telegramId));
+}
+
 const CARD_RARITY_MAP = Object.fromEntries(CARDS_META.map((c) => [c.id, c.rarity]));
 
 export function nowUnixSec() {

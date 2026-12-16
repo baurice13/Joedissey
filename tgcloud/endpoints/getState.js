@@ -4,6 +4,7 @@ import { decks, pveProgress } from '../schema.js';
 import {
   getOrCreateSyncedUser,
   getUserCollectionMap,
+  isInfiniteBoosterUser,
   requireTelegramUser,
 } from '../lib/boosters.js';
 import { ensureUserDailyReset, getOrInitDailyQuests } from '../lib/quests.js';
@@ -65,11 +66,13 @@ export default async function (_input, ctx) {
       dailyStoryLimit: STORY.dailyStoryLimit,
     },
     boosters: {
-      energy: booster.energy,
+      energy: isInfiniteBoosterUser(tgUser.id) ? booster.maxEnergy : booster.energy,
       maxEnergy: booster.maxEnergy,
-      bonusBoosters: row.bonusBoosters || 0,
+      bonusBoosters: isInfiniteBoosterUser(tgUser.id)
+        ? Math.max(99, row.bonusBoosters || 0)
+        : row.bonusBoosters || 0,
       rechargeSeconds: booster.rechargeSeconds,
-      nextBoosterInSeconds: booster.nextBoosterInSeconds,
+      nextBoosterInSeconds: isInfiniteBoosterUser(tgUser.id) ? null : booster.nextBoosterInSeconds,
     },
     collection,
     uniqueOwned,

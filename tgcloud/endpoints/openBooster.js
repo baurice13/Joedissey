@@ -6,6 +6,7 @@ import {
   drawBoosterCardIds,
   getOrCreateSyncedUser,
   grantCardsToUser,
+  isInfiniteBoosterUser,
   MAX_BOOSTERS,
   requireTelegramUser,
 } from '../lib/boosters.js';
@@ -20,41 +21,44 @@ export default async function (input, ctx) {
   const tgUser = requireTelegramUser(ctx);
   const { row, booster, nowSec } = await getOrCreateSyncedUser(tgUser);
   const source = input?.source === 'bonus' ? 'bonus' : 'gauge';
+  const isDevInfinite = isInfiniteBoosterUser(tgUser.id);
   const currentBonus = row.bonusBoosters || 0;
 
   let nextEnergy = booster.energy;
   let nextLastAt = booster.lastBoosterAt;
   let nextBonus = currentBonus;
 
-  if (source === 'bonus') {
-    if (currentBonus < 1) {
-      throw new EndpointError('Aucun booster de quête / bonus disponible !', {
-        code: 'NO_BONUS_BOOSTER',
-      });
+  if (!isDevInfinite) {
+    if (source === 'bonus') {
+      if (currentBonus < 1) {
+        throw new EndpointError('Aucun booster de quête / bonus disponible !', {
+          code: 'NO_BONUS_BOOSTER',
+        });
+      }
+      nextBonus = currentBonus - 1;
+      await db
+        .update(users)
+        .set({ bonusBoosters: nextBonus })
+        .where(eq(users.telegramId, tgUser.id))
+        .run();
+    } else {
+      if (booster.energy < 1) {
+        throw new EndpointError('Aucun booster disponible dans la jauge 6/6. Reviens bientôt !', {
+          code: 'NO_BOOSTER_ENERGY',
+          nextBoosterInSeconds: booster.nextBoosterInSeconds,
+        });
+      }
+      nextEnergy = booster.energy - 1;
+      nextLastAt = booster.energy >= MAX_BOOSTERS ? nowSec : booster.lastBoosterAt;
+      await db
+        .update(users)
+        .set({
+          boosterEnergy: nextEnergy,
+          lastBoosterAt: nextLastAt,
+        })
+        .where(eq(users.telegramId, tgUser.id))
+        .run();
     }
-    nextBonus = currentBonus - 1;
-    await db
-      .update(users)
-      .set({ bonusBoosters: nextBonus })
-      .where(eq(users.telegramId, tgUser.id))
-      .run();
-  } else {
-    if (booster.energy < 1) {
-      throw new EndpointError('Aucun booster disponible dans la jauge 6/6. Reviens bientôt !', {
-        code: 'NO_BOOSTER_ENERGY',
-        nextBoosterInSeconds: booster.nextBoosterInSeconds,
-      });
-    }
-    nextEnergy = booster.energy - 1;
-    nextLastAt = booster.energy >= MAX_BOOSTERS ? nowSec : booster.lastBoosterAt;
-    await db
-      .update(users)
-      .set({
-        boosterEnergy: nextEnergy,
-        lastBoosterAt: nextLastAt,
-      })
-      .where(eq(users.telegramId, tgUser.id))
-      .run();
   }
 
   const drawnIds = drawBoosterCardIds();
@@ -65,11 +69,11 @@ export default async function (input, ctx) {
   return {
     cards: granted.cards,
     boosters: {
-      energy: updatedBooster.energy,
+      energy: isDevInfinite ? updatedBooster.maxEnergy : updatedBooster.energy,
       maxEnergy: updatedBooster.maxEnergy,
-      bonusBoosters: nextBonus,
+      bonusBoosters: isDevInfinite ? Math.max(99, nextBonus) : nextBonus,
       rechargeSeconds: updatedBooster.rechargeSeconds,
-      nextBoosterInSeconds: updatedBooster.nextBoosterInSeconds,
+      nextBoosterInSeconds: isDevInfinite ? null : updatedBooster.nextBoosterInSeconds,
     },
     uniqueOwned: granted.uniqueOwned,
     totalCopies: granted.totalCopies,
