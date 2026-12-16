@@ -877,51 +877,55 @@ export const App: React.FC = () => {
       {tab === 'monde' && state && (
         <>
           {mondeView === 'hub' && (
-            <div className="scene-screen">
+            <div className="scene-screen monde-hub-screen">
               <div className="scene-topbar">
                 <div className="scene-topbar-title">🗺️ Le Monde</div>
                 <span className="status-badge">Niv. PvE {state.user.pveLevel}</span>
               </div>
 
-              <div className="scene-canvas monde-scene">
+              <div className="monde-art-stack">
                 <button
                   type="button"
-                  className="world-big-btn"
+                  className="monde-art-item"
                   onClick={() => setMondeView('histoire')}
                 >
-                  <span className="world-big-icon">🗺️</span>
-                  <div>
-                    <div className="world-big-title">Histoire</div>
-                    <div className="world-big-sub">
-                      {state.clearedStages.length}/9 combats · ⚡{' '}
-                      {Math.max(0, state.user.dailyStoryLimit - state.user.dailyStoryRuns)}/
-                      {state.user.dailyStoryLimit}
-                    </div>
-                  </div>
+                  <img
+                    src="/ui/monde-carte.webp"
+                    alt="Histoire"
+                    className="monde-art-img carte"
+                    draggable={false}
+                  />
+                  <span className="monde-art-label">
+                    Histoire · {state.clearedStages.length}/9
+                  </span>
                 </button>
 
                 <button
                   type="button"
-                  className="world-big-btn"
+                  className="monde-art-item"
                   onClick={() => setMondeView('tour')}
                 >
-                  <span className="world-big-icon">🗼</span>
-                  <div>
-                    <div className="world-big-title">Tour Mensuelle</div>
-                    <div className="world-big-sub">30 étages · Twists & 👑 Exclusive</div>
-                  </div>
+                  <img
+                    src="/ui/monde-tour.webp"
+                    alt="Tour Mensuelle"
+                    className="monde-art-img tour"
+                    draggable={false}
+                  />
+                  <span className="monde-art-label">Tour · 30 étages</span>
                 </button>
 
                 <button
                   type="button"
-                  className="world-big-btn muted"
+                  className="monde-art-item muted"
                   onClick={() => setShowEventsModal(true)}
                 >
-                  <span className="world-big-icon">❓</span>
-                  <div>
-                    <div className="world-big-title">Events</div>
-                    <div className="world-big-sub">Bientôt : Boss & Tournois</div>
-                  </div>
+                  <img
+                    src="/ui/monde-events.webp"
+                    alt="Events"
+                    className="monde-art-img events"
+                    draggable={false}
+                  />
+                  <span className="monde-art-label">Events</span>
                 </button>
               </div>
             </div>

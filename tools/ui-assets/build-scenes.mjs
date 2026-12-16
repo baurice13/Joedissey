@@ -34,6 +34,12 @@ const SCENES = {
   },
 };
 
+const STANDALONE_ICONS = [
+  { src: 'Obj-carte.png', out: 'monde-carte.webp', maxDim: 420 },
+  { src: 'Obj-tour.png', out: 'monde-tour.webp', maxDim: 420 },
+  { src: 'Obj-interrogation.png', out: 'monde-events.webp', maxDim: 320 },
+];
+
 const TARGET_WIDTH = 720;
 
 async function processObjectLayer(rawPath, bgWidth, bgHeight, outWebpPath) {
@@ -139,6 +145,19 @@ async function main() {
       height: bgH,
       objects,
     };
+  }
+
+  // Icônes / illustrations autonomes (ex. 3 icônes de Le Monde)
+  for (const item of STANDALONE_ICONS) {
+    const inPath = path.join(RAW_DIR, item.src);
+    if (!fs.existsSync(inPath)) continue;
+    const outPath = path.join(OUT_UI_DIR, item.out);
+    const trimmed = await sharp(inPath).ensureAlpha().trim().toBuffer();
+    const info = await sharp(trimmed)
+      .resize(item.maxDim, item.maxDim, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 88, alphaQuality: 95 })
+      .toFile(outPath);
+    console.log(`✅ Icône "${item.out}" (${info.width}x${info.height}, ${Math.round(info.size / 1024)} Ko)`);
   }
 
   fs.writeFileSync(LAYOUT_JSON_PATH, JSON.stringify(layouts, null, 2), 'utf8');
