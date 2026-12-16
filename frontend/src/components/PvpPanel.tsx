@@ -52,7 +52,6 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
   const [asyncChosenIds, setAsyncChosenIds] = useState<string[]>([]);
 
   // --- PvP Temps Réel (Draft 10→5) ---
-  const [joinCode, setJoinCode] = useState('');
   const [room, setRoom] = useState<PvpRoomState | null>(null);
   const [mySide, setMySide] = useState<'p1' | 'p2' | null>(null);
   const [turnPicks, setTurnPicks] = useState<string[]>([]);
@@ -361,8 +360,8 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
                 Défier un ami en Draft alterné (10→5)
               </h3>
               <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                Chacun pioche tour à tour ses 5 titulaires (1→2→2→2→2→1, 12s par tour) puis le
-                combat 5v5 se lance en simultané !
+                Crée le défi puis envoie l’invitation par message Telegram à un ami ou dans un
+                groupe : dès qu’il clique, le Draft (1→2→2→2→2→1) démarre !
               </p>
               <button
                 type="button"
@@ -370,52 +369,36 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
                 disabled={busy}
                 onClick={() => void handleCreateRoom()}
               >
-                ⚔️ Créer une salle Draft
+                ⚔️ Créer un défi et inviter par message
               </button>
-
-              <div className="join-row">
-                <input
-                  type="text"
-                  placeholder="Code salle (ex. AB12CD)"
-                  value={joinCode}
-                  onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                  maxLength={8}
-                />
-                <button
-                  type="button"
-                  className="quest-claim-btn"
-                  disabled={busy || joinCode.trim().length < 4}
-                  onClick={() => void handleJoinRoom(joinCode)}
-                >
-                  Rejoindre
-                </button>
-              </div>
             </section>
           ) : room.status === 'waiting' ? (
             <section className="panel welcome-panel" style={{ textAlign: 'center' }}>
-              <div className="panel-meta">En attente de ton adversaire…</div>
-              <div className="room-code-big">{room.roomId}</div>
-              <p style={{ margin: '0 0 12px', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                Partage ce code ou le lien d’invitation dans un chat Telegram !
+              <h3 className="panel-title" style={{ marginBottom: 6 }}>
+                ⏳ En attente de ton adversaire…
+              </h3>
+              <p style={{ margin: '0 0 12px', fontSize: '0.83rem', color: 'var(--ink-muted)' }}>
+                Envoie le message d’invitation à un pote sur Telegram : dès qu’il clique sur le
+                lien, le Draft démarre automatiquement ici !
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <a
                   className="btn btn-primary"
                   style={{ textDecoration: 'none' }}
                   href={`https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(
-                    `🎺 Je te défie en Draft 5v5 sur Joedissey ! (Salle ${room.roomId})`,
+                    '🎺 Je te défie en Draft 5v5 sur Joedissey ! Clique pour rejoindre le combat :',
                   )}`}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  📤 Inviter un ami sur Telegram
+                  📤 Envoyer l’invitation par message Telegram
                 </a>
                 <button
                   type="button"
                   className="btn btn-soft"
                   onClick={() => setRoom(null)}
                 >
-                  Quitter la salle
+                  Annuler le défi
                 </button>
               </div>
             </section>

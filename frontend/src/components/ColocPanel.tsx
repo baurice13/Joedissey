@@ -6,13 +6,12 @@ import type {
   LeaderboardEntry,
   TradeItem,
 } from '../../../shared/types';
-import { callServerless, getCardImageUrl, isInsideTelegram } from '../api/serverless';
+import { callServerless, isInsideTelegram } from '../api/serverless';
 
 interface ColocPanelProps {
   myTelegramId: number;
   allCards: CardData[];
   collection: Record<string, number>;
-  duplicatesCount: number;
   onCollectionUpdated: (payload: {
     collection: Record<string, number>;
     uniqueOwned: number;
@@ -21,13 +20,12 @@ interface ColocPanelProps {
   }) => void;
 }
 
-type ColocSubTab = 'trades' | 'recycle' | 'leaderboard';
+type ColocSubTab = 'trades' | 'leaderboard';
 
 export const ColocPanel: React.FC<ColocPanelProps> = ({
   myTelegramId,
   allCards,
   collection,
-  duplicatesCount,
   onCollectionUpdated,
 }) => {
   const [subTab, setSubTab] = useState<ColocSubTab>('trades');
@@ -35,15 +33,12 @@ export const ColocPanel: React.FC<ColocPanelProps> = ({
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Échanges
   const [trades, setTrades] = useState<TradeItem[]>([]);
   const [friends, setFriends] = useState<FriendSummary[]>([]);
   const [dailyTrades, setDailyTrades] = useState({ count: 0, limit: 3 });
   const [selectedFriendId, setSelectedFriendId] = useState<number>(0);
   const [offeredCardId, setOfferedCardId] = useState<string>('');
   const [requestedCardId, setRequestedCardId] = useState<string>('');
-
-  // Classement
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
 
   const cardsById = useMemo(
@@ -71,14 +66,6 @@ export const ColocPanel: React.FC<ColocPanelProps> = ({
         !c.exclusiveSource,
     );
   }, [allCards, offeredRarity, offeredCardId]);
-
-  const missingCommons = useMemo(
-    () =>
-      allCards.filter(
-        (c) => c.rarity === 'common' && !c.exclusiveSource && (collection[c.id] || 0) === 0,
-      ),
-    [allCards, collection],
-  );
 
   const refreshTrades = useCallback(async () => {
     if (!isInsideTelegram()) return;
@@ -169,57 +156,17 @@ export const ColocPanel: React.FC<ColocPanelProps> = ({
     }
   };
 
-  const handleRecycle = async (mode: 'booster' | 'common', targetCardId?: string) => {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const res = await callServerless<{
-        ok: boolean;
-        boosters: BoosterState;
-        collection: Record<string, number>;
-        uniqueOwned: number;
-        totalCopies: number;
-        grantedCardId?: string;
-      }>('recycleDuplicates', { mode, targetCardId });
-
-      onCollectionUpdated({
-        collection: res.collection,
-        uniqueOwned: res.uniqueOwned,
-        totalCopies: res.totalCopies,
-        boosters: res.boosters,
-      });
-      setNotice(
-        mode === 'booster'
-          ? '♻️ 15 doublons recyclés → +1 Booster ajouté dans ta Chambre !'
-          : `♻️ 10 doublons recyclés → ${cardsById[targetCardId || '']?.name || 'Commune'} ajoutée !`,
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const pendingTrades = trades.filter((t) => t.status === 'pending');
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div className="subtabs three">
+      <div className="subtabs">
         <button
           type="button"
           className={`subtab-btn ${subTab === 'trades' ? 'active' : ''}`}
           onClick={() => setSubTab('trades')}
         >
-          🤝 Échanges
-        </button>
-        <button
-          type="button"
-          className={`subtab-btn ${subTab === 'recycle' ? 'active' : ''}`}
-          onClick={() => setSubTab('recycle')}
-        >
-          ♻️ Recyclage
+          🤝 Échanges ({dailyTrades.count}/{dailyTrades.limit})
         </button>
         <button
           type="button"
@@ -241,7 +188,6 @@ export const ColocPanel: React.FC<ColocPanelProps> = ({
         </div>
       )}
 
-      {/* 1. ÉCHANGES 1v1 */}
       {subTab === 'trades' && (
         <>
           <section className="panel">
@@ -351,7 +297,8 @@ export const ColocPanel: React.FC<ColocPanelProps> = ({
                     <option value="">-- Choisis la carte souhaitée --</option>
                     {matchingRequestCards.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.name} {(collection[c.id] || 0) === 0 ? '(Manquante)' : `(×${collection[c.id]})`}
+                        {c.name}{' '}
+                        {(collection[c.id] || 0) === 0 ? '(Manquante)' : `(×${collection[c.id]})`}
                       </option>
                     ))}
                   </select>
@@ -371,62 +318,6 @@ export const ColocPanel: React.FC<ColocPanelProps> = ({
         </>
       )}
 
-      {/* 2. RECYCLAGE OPTION C */}
-      {subTab === 'recycle' && (
-        <>
-          <section className="panel">
-            <div className="panel-header">
-              <h3 className="panel-title">♻️ Tes doublons disponibles</h3>
-              <span className="panel-meta">{duplicatesCount} doublon(s)</span>
-            </div>
-            <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-              Ton 1er exemplaire de chaque carte est toujours conservé en sécurité.
-            </p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy || duplicatesCount < 15}
-              onClick={() => void handleRecycle('booster')}
-            >
-              {duplicatesCount >= 15
-                ? '🎺 15 doublons → +1 Booster aléatoire'
-                : `15 doublons requis (${duplicatesCount}/15)`}
-            </button>
-          </section>
-
-          <section className="panel">
-            <div className="panel-header">
-              <h3 className="panel-title">● Finir tes Communes manquantes</h3>
-              <span className="panel-meta">10 doublons / carte</span>
-            </div>
-            {missingCommons.length === 0 ? (
-              <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--joe-green)', fontWeight: 700 }}>
-                Bravo ! Tu possèdes déjà toutes les Communes du Set !
-              </p>
-            ) : (
-              <div className="cards-grid">
-                {missingCommons.map((c) => (
-                  <div key={c.id} className="recycle-card-item">
-                    <img src={getCardImageUrl(c.thumbPath)} alt={c.name} />
-                    <div className="recycle-card-name">{c.name}</div>
-                    <button
-                      type="button"
-                      className="quest-claim-btn"
-                      style={{ width: '100%' }}
-                      disabled={busy || duplicatesCount < 10}
-                      onClick={() => void handleRecycle('common', c.id)}
-                    >
-                      10 doublons
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        </>
-      )}
-
-      {/* 3. CLASSEMENT PVP MENSUEL */}
       {subTab === 'leaderboard' && (
         <section className="panel">
           <div className="panel-header">

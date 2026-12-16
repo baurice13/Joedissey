@@ -10,88 +10,113 @@ import {
   requireTelegramUser,
 } from '../lib/boosters.js';
 
-const COST_FOR_BOOSTER = 15;
-const COST_FOR_COMMON = 10;
+export const TOKEN_VALUES = {
+  common: 1,
+  uncommon: 3,
+  rare: 8,
+  ultra_rare: 20,
+  secret: 40,
+};
+
+const COST_BOOSTER = 15;
+const COST_COMMON = 10;
 
 /**
- * Consomme N doublons (en gardant toujours au moins 1 exemplaire de chaque carte possédée).
- */
-async function consumeDuplicates(telegramId, countNeeded) {
-  const rows = await db
-    .select()
-    .from(userCards)
-    .where(eq(userCards.telegramId, telegramId))
-    .all();
-
-  const dupRows = rows
-    .filter((r) => r.quantity > 1)
-    .sort((a, b) => b.quantity - a.quantity);
-
-  const totalDups = dupRows.reduce((acc, r) => acc + (r.quantity - 1), 0);
-  if (totalDups < countNeeded) {
-    throw new EndpointError(
-      `Pas assez de doublons (${totalDups}/${countNeeded} requis).`,
-      { code: 'NOT_ENOUGH_DUPLICATES' },
-    );
-  }
-
-  let remaining = countNeeded;
-  for (const r of dupRows) {
-    if (remaining <= 0) break;
-    const available = r.quantity - 1;
-    const take = Math.min(available, remaining);
-    const nextQty = r.quantity - take;
-    await db
-      .update(userCards)
-      .set({ quantity: nextQty })
-      .where(eq(userCards.id, r.id))
-      .run();
-    remaining -= take;
-  }
-}
-
-/**
- * Recyclage Option C (docs/01-game-design.md) :
- * - mode: 'booster' -> 15 doublons => +1 booster aléatoire
- * - mode: 'common'  -> 10 doublons => 1 Commune (●) manquante au choix
+ * Recyclage ciblé (anti-erreur) + Boutique Jetons (Option C) :
+ * - action: 'burn'         -> recycle 1 doublon d'une carte précise (qty > 1) en jetons selon rareté
+ * - action: 'spendBooster' -> 15 jetons => +1 booster aléatoire
+ * - action: 'spendCommon'  -> 10 jetons => 1 Commune (●) manquante au choix
  */
 export default async function (input, ctx) {
   const tgUser = requireTelegramUser(ctx);
-  const { booster, nowSec } = await getOrCreateSyncedUser(tgUser);
-  const mode = input?.mode;
+  const { row, booster, nowSec } = await getOrCreateSyncedUser(tgUser);
+  const action = input?.action;
+  const currentTokens = row.recycleTokens || 0;
 
-  if (mode === 'booster') {
-    await consumeDuplicates(tgUser.id, COST_FOR_BOOSTER);
-    const nextEnergy = booster.energy + 1;
+  if (action === 'burn') {
+    const cardId = input?.cardId;
+    const def = CARDS_BY_ID[cardId];
+    if (!def) {
+      throw new EndpointError('Carte inconnue.', { code: 'UNKNOWN_CARD' });
+    }
+
+    const compositeId = `${tgUser.id}:${cardId}`;
+    const existing = await db.select().from(userCards).where(eq(userCards.id, compositeId)).get();
+    if (!existing || existing.quantity < 2) {
+      throw new EndpointError(
+        'Tu dois posséder au moins 2 exemplaires de cette carte pour en recycler un doublon.',
+        { code: 'NO_DUPLICATE' },
+      );
+    }
+
+    const gained = TOKEN_VALUES[def.rarity] || 1;
+    const nextTokens = currentTokens + gained;
+
+    await db
+      .update(userCards)
+      .set({ quantity: existing.quantity - 1 })
+      .where(eq(userCards.id, compositeId))
+      .run();
+
     await db
       .update(users)
-      .set({ boosterEnergy: nextEnergy })
+      .set({ recycleTokens: nextTokens })
       .where(eq(users.telegramId, tgUser.id))
       .run();
 
-    const updatedBooster = computeBoosterState(nextEnergy, booster.lastBoosterAt, nowSec);
     const col = await getUserCollectionMap(tgUser.id);
     return {
       ok: true,
-      mode: 'booster',
-      boosters: {
-        energy: updatedBooster.energy,
-        maxEnergy: updatedBooster.maxEnergy,
-        rechargeSeconds: updatedBooster.rechargeSeconds,
-        nextBoosterInSeconds: updatedBooster.nextBoosterInSeconds,
-      },
+      action: 'burn',
+      gainedTokens: gained,
+      recycleTokens: nextTokens,
       collection: col.collection,
       uniqueOwned: col.uniqueOwned,
       totalCopies: col.totalCopies,
     };
   }
 
-  if (mode === 'common') {
+  if (action === 'spendBooster') {
+    if (currentTokens < COST_BOOSTER) {
+      throw new EndpointError(`Il te faut ${COST_BOOSTER} jetons (${currentTokens} dispo).`, {
+        code: 'NOT_ENOUGH_TOKENS',
+      });
+    }
+
+    const nextTokens = currentTokens - COST_BOOSTER;
+    const nextEnergy = booster.energy + 1;
+
+    await db
+      .update(users)
+      .set({ recycleTokens: nextTokens, boosterEnergy: nextEnergy })
+      .where(eq(users.telegramId, tgUser.id))
+      .run();
+
+    const updatedBooster = computeBoosterState(nextEnergy, booster.lastBoosterAt, nowSec);
+    return {
+      ok: true,
+      action: 'spendBooster',
+      recycleTokens: nextTokens,
+      boosters: {
+        energy: updatedBooster.energy,
+        maxEnergy: updatedBooster.maxEnergy,
+        rechargeSeconds: updatedBooster.rechargeSeconds,
+        nextBoosterInSeconds: updatedBooster.nextBoosterInSeconds,
+      },
+    };
+  }
+
+  if (action === 'spendCommon') {
     const targetCardId = input?.targetCardId;
     const def = CARDS_BY_ID[targetCardId];
     if (!def || def.rarity !== 'common' || def.exclusiveSource) {
-      throw new EndpointError('Seule une carte Commune (●) non exclusive peut être choisie.', {
+      throw new EndpointError('Seule une Commune (●) non exclusive peut être choisie.', {
         code: 'INVALID_COMMON_TARGET',
+      });
+    }
+    if (currentTokens < COST_COMMON) {
+      throw new EndpointError(`Il te faut ${COST_COMMON} jetons (${currentTokens} dispo).`, {
+        code: 'NOT_ENOUGH_TOKENS',
       });
     }
 
@@ -100,25 +125,25 @@ export default async function (input, ctx) {
       throw new EndpointError('Tu possèdes déjà cette Commune !', { code: 'ALREADY_OWNED' });
     }
 
-    await consumeDuplicates(tgUser.id, COST_FOR_COMMON);
-    await grantCardsToUser(tgUser.id, [targetCardId]);
+    const nextTokens = currentTokens - COST_COMMON;
+    await db
+      .update(users)
+      .set({ recycleTokens: nextTokens })
+      .where(eq(users.telegramId, tgUser.id))
+      .run();
 
+    await grantCardsToUser(tgUser.id, [targetCardId]);
     const col = await getUserCollectionMap(tgUser.id);
     return {
       ok: true,
-      mode: 'common',
+      action: 'spendCommon',
       grantedCardId: targetCardId,
-      boosters: {
-        energy: booster.energy,
-        maxEnergy: booster.maxEnergy,
-        rechargeSeconds: booster.rechargeSeconds,
-        nextBoosterInSeconds: booster.nextBoosterInSeconds,
-      },
+      recycleTokens: nextTokens,
       collection: col.collection,
       uniqueOwned: col.uniqueOwned,
       totalCopies: col.totalCopies,
     };
   }
 
-  throw new EndpointError('Mode de recyclage invalide.', { code: 'INVALID_MODE' });
+  throw new EndpointError('Action de recyclage inconnue.', { code: 'INVALID_ACTION' });
 }

@@ -58,6 +58,7 @@ export default async function (_input, ctx) {
       username: row.username,
       displayName: row.displayName,
       welcomeClaimed: Boolean(row.welcomeClaimed),
+      recycleTokens: row.recycleTokens || 0,
       pveLevel: row.pveLevel,
       pveXp: row.pveXp,
       dailyStoryRuns: row.dailyStoryRuns,

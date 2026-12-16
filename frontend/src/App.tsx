@@ -41,6 +41,14 @@ const CARDS_BY_ID: Record<string, CardData> = Object.fromEntries(
   catalog.cards.map((c) => [c.id, c]),
 );
 
+const RARITY_TOKEN_VALUE: Record<CardRarity, number> = {
+  common: 1,
+  uncommon: 3,
+  rare: 8,
+  ultra_rare: 20,
+  secret: 40,
+};
+
 const RARITY_FILTERS: Array<{ key: 'all' | CardRarity; label: string }> = [
   { key: 'all', label: 'Toutes' },
   { key: 'common', label: '● Commune' },
@@ -86,6 +94,8 @@ export const App: React.FC = () => {
   } | null>(null);
 
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
+  const [showTokenShop, setShowTokenShop] = useState(false);
+  const [tokenNotice, setTokenNotice] = useState<string | null>(null);
   const [heldSkill, setHeldSkill] = useState<{
     card: CardData;
     active: SkillDefinition | null;
@@ -101,6 +111,7 @@ export const App: React.FC = () => {
           username: 'dev_preview',
           displayName: 'Fanfaron (Aperçu local)',
           welcomeClaimed: false,
+          recycleTokens: 0,
           pveLevel: 1,
           pveXp: 0,
           dailyStoryRuns: 0,
@@ -384,7 +395,87 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleBurnDuplicate = async (card: CardData) => {
+    if (busyAction || (collection[card.id] || 0) < 2) return;
+    setBusyAction(true);
+    setErrorMsg(null);
+    setTokenNotice(null);
+    try {
+      const res = await callServerless<{
+        gainedTokens: number;
+        recycleTokens: number;
+        collection: Record<string, number>;
+        uniqueOwned: number;
+        totalCopies: number;
+      }>('recycleDuplicates', { action: 'burn', cardId: card.id });
+
+      setState((prev) =>
+        prev
+          ? {
+              ...prev,
+              user: { ...prev.user, recycleTokens: res.recycleTokens },
+              collection: res.collection,
+              uniqueOwned: res.uniqueOwned,
+              totalCopies: res.totalCopies,
+            }
+          : prev,
+      );
+      setTokenNotice(`♻️ +${res.gainedTokens} jeton(s) gagné(s) ! (Total : ${res.recycleTokens} 🪙)`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleSpendTokens = async (action: 'spendBooster' | 'spendCommon', targetCardId?: string) => {
+    if (busyAction) return;
+    setBusyAction(true);
+    setErrorMsg(null);
+    setTokenNotice(null);
+    try {
+      const res = await callServerless<{
+        recycleTokens: number;
+        boosters?: PlayerStateResponse['boosters'];
+        collection?: Record<string, number>;
+        uniqueOwned?: number;
+        totalCopies?: number;
+      }>('recycleDuplicates', { action, targetCardId });
+
+      setState((prev) =>
+        prev
+          ? {
+              ...prev,
+              user: { ...prev.user, recycleTokens: res.recycleTokens },
+              boosters: res.boosters ?? prev.boosters,
+              collection: res.collection ?? prev.collection,
+              uniqueOwned: res.uniqueOwned ?? prev.uniqueOwned,
+              totalCopies: res.totalCopies ?? prev.totalCopies,
+            }
+          : prev,
+      );
+      if (res.boosters) setCountdownSec(res.boosters.nextBoosterInSeconds);
+      setTokenNotice(
+        action === 'spendBooster'
+          ? '🎺 +1 Booster ajouté dans ta Chambre !'
+          : `✅ ${CARDS_BY_ID[targetCardId || '']?.name || 'Commune'} ajoutée à ton classeur !`,
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
   const collection = state?.collection ?? {};
+
+  const missingCommons = useMemo(
+    () =>
+      catalog.cards.filter(
+        (c) => c.rarity === 'common' && !c.exclusiveSource && (collection[c.id] || 0) === 0,
+      ),
+    [collection],
+  );
 
   const filteredCards = useMemo(() => {
     return catalog.cards.filter((card) => {
@@ -611,7 +702,30 @@ export const App: React.FC = () => {
               </div>
 
               {bureauSubTab === 'classeur' && (
-                <div className="filter-group">
+                <>
+                  <div
+                    className="quest-row"
+                    style={{ marginTop: 10, background: 'var(--bg-card)' }}
+                  >
+                    <div style={{ fontSize: '0.82rem' }}>
+                      <strong>🪙 {state?.user.recycleTokens ?? 0} jetons</strong>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+                        Touche une carte en doublon (×2) pour la recycler sans erreur
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="quest-claim-btn"
+                      onClick={() => {
+                        setTokenNotice(null);
+                        setShowTokenShop(true);
+                      }}
+                    >
+                      Dépenser
+                    </button>
+                  </div>
+
+                  <div className="filter-group">
                   <div className="filter-row">
                     <button
                       type="button"
@@ -649,6 +763,7 @@ export const App: React.FC = () => {
                     ))}
                   </div>
                 </div>
+                </>
               )}
             </section>
 
@@ -705,7 +820,6 @@ export const App: React.FC = () => {
               myTelegramId={state.user.telegramId}
               allCards={catalog.cards}
               collection={collection}
-              duplicatesCount={duplicatesCount}
               onCollectionUpdated={(payload) => {
                 setState((prev) =>
                   prev
@@ -879,11 +993,99 @@ export const App: React.FC = () => {
                   {getSkill(selectedCard.passiveSkillId)?.shortDesc}
                 </p>
               )}
+
+              {tokenNotice && (
+                <p style={{ margin: '8px 0 0', fontSize: '0.8rem', fontWeight: 700, color: 'var(--joe-green)' }}>
+                  {tokenNotice}
+                </p>
+              )}
             </div>
 
-            <button type="button" className="btn btn-dark" onClick={() => setSelectedCard(null)}>
+            {(collection[selectedCard.id] || 0) >= 2 && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busyAction}
+                onClick={() => void handleBurnDuplicate(selectedCard)}
+              >
+                ♻️ Recycler 1 doublon (+{RARITY_TOKEN_VALUE[selectedCard.rarity]} 🪙)
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="btn btn-dark"
+              onClick={() => {
+                setSelectedCard(null);
+                setTokenNotice(null);
+              }}
+            >
               Fermer
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Modale Boutique Jetons (dépenser les jetons recyclés) */}
+      {showTokenShop && state && (
+        <div className="modal-backdrop" onClick={() => setShowTokenShop(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="panel-header" style={{ marginBottom: 0 }}>
+              <h3 className="panel-title">🪙 Boutique Jetons ({state.user.recycleTokens} 🪙)</h3>
+              <button type="button" className="chip" onClick={() => setShowTokenShop(false)}>
+                ✕
+              </button>
+            </div>
+
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+              Valeur de recyclage : ● +1 · ◆ +3 · ★ +8 · ★★ +20 · 👑 +40 jetons.
+            </p>
+
+            {tokenNotice && (
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--joe-green)' }}>
+                {tokenNotice}
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busyAction || state.user.recycleTokens < 15}
+              onClick={() => void handleSpendTokens('spendBooster')}
+            >
+              {state.user.recycleTokens >= 15
+                ? '🎺 15 jetons → +1 Booster aléatoire'
+                : `15 jetons requis pour 1 Booster (${state.user.recycleTokens}/15)`}
+            </button>
+
+            <div>
+              <div className="panel-meta" style={{ marginBottom: 6 }}>
+                ● Finir une Commune manquante (10 jetons) :
+              </div>
+              {missingCommons.length === 0 ? (
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--joe-green)', fontWeight: 700 }}>
+                  Tu as déjà toutes les Communes du Set !
+                </p>
+              ) : (
+                <div className="cards-grid">
+                  {missingCommons.map((c) => (
+                    <div key={c.id} className="recycle-card-item">
+                      <img src={getCardImageUrl(c.thumbPath)} alt={c.name} />
+                      <div className="recycle-card-name">{c.name}</div>
+                      <button
+                        type="button"
+                        className="quest-claim-btn"
+                        style={{ width: '100%' }}
+                        disabled={busyAction || state.user.recycleTokens < 10}
+                        onClick={() => void handleSpendTokens('spendCommon', c.id)}
+                      >
+                        10 🪙
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

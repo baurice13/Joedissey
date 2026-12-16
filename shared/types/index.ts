@@ -97,6 +97,7 @@ export interface PlayerStateResponse {
     username: string | null;
     displayName: string;
     welcomeClaimed: boolean;
+    recycleTokens: number;
     pveLevel: number;
     pveXp: number;
     dailyStoryRuns: number;

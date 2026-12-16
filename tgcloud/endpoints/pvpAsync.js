@@ -12,6 +12,20 @@ import {
 import { ensureUserDailyReset } from '../lib/quests.js';
 
 const DAILY_RANKED_LIMIT = 5;
+const SPARRING_BOT_ID = -1;
+const SPARRING_BOT = {
+  telegramId: SPARRING_BOT_ID,
+  displayName: '🎺 Babaj (Entraînement PvP)',
+  username: 'babaj_bot',
+  pvpSeasonPoints: 100,
+  defenseTeam: [
+    { cardId: 'BAJ-008', row: 'front' },
+    { cardId: 'BAJ-004', row: 'front' },
+    { cardId: 'BAJ-005', row: 'back' },
+    { cardId: 'BAJ-018', row: 'back' },
+    { cardId: 'BAJ-011', row: 'back' },
+  ],
+};
 
 function parseDefense(jsonStr) {
   if (!jsonStr) return null;
@@ -53,6 +67,9 @@ export default async function (input, ctx) {
       })
       .filter(Boolean)
       .sort((a, b) => b.pvpSeasonPoints - a.pvpSeasonPoints);
+
+    // Ajoute toujours Babaj en adversaire d'entraînement pour tester le PvP seul à tout moment
+    opponents.push(SPARRING_BOT);
 
     const leaderboard = [...allUsers]
       .sort((a, b) => b.pvpSeasonPoints - a.pvpSeasonPoints)
@@ -110,12 +127,22 @@ export default async function (input, ctx) {
       seenBase.add(def.baseCardId);
     }
 
-    const oppRow = await db.select().from(users).where(eq(users.telegramId, opponentId)).get();
-    const oppDefense = parseDefense(oppRow?.defenseDeckJson);
-    if (!oppRow || !oppDefense) {
-      throw new EndpointError('Cet adversaire n’a pas encore enregistré d’équipe de défense.', {
-        code: 'NO_DEFENSE',
-      });
+    let oppName = '';
+    let oppDefense = null;
+    const effectiveMode = opponentId === SPARRING_BOT_ID ? 'friendly' : mode;
+
+    if (opponentId === SPARRING_BOT_ID) {
+      oppName = SPARRING_BOT.displayName;
+      oppDefense = SPARRING_BOT.defenseTeam;
+    } else {
+      const oppRow = await db.select().from(users).where(eq(users.telegramId, opponentId)).get();
+      oppDefense = parseDefense(oppRow?.defenseDeckJson);
+      if (!oppRow || !oppDefense) {
+        throw new EndpointError('Cet adversaire n’a pas encore enregistré d’équipe de défense.', {
+          code: 'NO_DEFENSE',
+        });
+      }
+      oppName = oppRow.displayName;
     }
 
     // Combat PvP pur (stats égales 1.0 vs 1.0, zéro bonus PvE)
@@ -132,7 +159,7 @@ export default async function (input, ctx) {
     let newSeasonPoints = me.pvpSeasonPoints;
     let nextRankedCount = me.dailyRankedCount;
 
-    if (mode === 'ranked') {
+    if (effectiveMode === 'ranked') {
       pointsDelta = battle.winner === 'player' ? 25 : 5;
       newSeasonPoints += pointsDelta;
       nextRankedCount += 1;
@@ -147,8 +174,8 @@ export default async function (input, ctx) {
     }
 
     return {
-      mode,
-      opponentName: oppRow.displayName,
+      mode: effectiveMode,
+      opponentName: oppName,
       battle,
       pointsDelta,
       newSeasonPoints,

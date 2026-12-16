@@ -10,6 +10,7 @@ export const users = table('users', {
   boosterEnergy: integer('booster_energy').notNull().default(6),
   lastBoosterAt: integer('last_booster_at').notNull(),
   welcomeClaimed: integer('welcome_claimed').notNull().default(0),
+  recycleTokens: integer('recycle_tokens').notNull().default(0),
   pveXp: integer('pve_xp').notNull().default(0),
   pveLevel: integer('pve_level').notNull().default(1),
   dailyStoryRuns: integer('daily_story_runs').notNull().default(0),
