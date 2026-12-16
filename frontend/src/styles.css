@@ -2601,6 +2601,42 @@ body {
   font-size: 0.8rem;
 }
 
+.scene-bg-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tour-art-overlay {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 76px 26px 96px;
+}
+
+.tour-center-stack {
+  width: 100%;
+  max-width: 280px;
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.tour-art-overlay .tower-bottom-btn {
+  max-width: 280px;
+}
+
 /* === PIONS HEXAGONES EN COMBAT 5v5 === */
 .battle-hex-shell {
   position: relative;

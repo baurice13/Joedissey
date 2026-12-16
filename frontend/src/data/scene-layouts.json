@@ -84,5 +84,11 @@
         "sizeKb": 6
       }
     }
+  },
+  "tour": {
+    "bgSrc": "/ui/bg-tour.webp",
+    "width": 1080,
+    "height": 1920,
+    "objects": {}
   }
 }

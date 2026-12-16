@@ -123,41 +123,47 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
     : 1;
 
   return (
-    <div className="scene-screen">
-      {/* Barre haute minimaliste (concept1.pdf : Étage X + 🏆) */}
-      <div className="scene-topbar">
-        <button type="button" className="chip" onClick={onBack}>
+    <div className="scene-fullscreen tour-fullscreen">
+      <img
+        src="/ui/bg-tour.webp"
+        alt="Tour des Combats"
+        className="scene-bg-cover"
+        draggable={false}
+      />
+
+      {/* Barre haute flottante (concept1.pdf : ← Monde | Étage X | 🏆 Top) */}
+      <div className="scene-floating-topbar">
+        <button type="button" className="floating-title-pill" onClick={onBack}>
           ← Monde
         </button>
-        <div className="scene-topbar-title">
-          {overview?.completed ? 'Tour · 30/30 👑' : `Étage ${displayFloor}`}
-        </div>
-        <button type="button" className="chip" onClick={() => setShowLeaderboard(true)}>
+        <span className="floating-title-pill">
+          {overview?.completed ? 'Tour · 30/30 👑' : `🗼 Étage ${displayFloor}`}
+        </span>
+        <button
+          type="button"
+          className="floating-title-pill"
+          onClick={() => setShowLeaderboard(true)}
+        >
           🏆 Top
         </button>
       </div>
 
-      {error && (
-        <div className="panel" style={{ borderColor: 'var(--joe-red)', background: '#fff5f5' }}>
-          <strong style={{ color: 'var(--joe-red)' }}>Oups :</strong> {error}
-        </div>
-      )}
-
-      {/* Scène verticale de la Tour (concept1.pdf) */}
-      <div className="scene-canvas tour-scene">
-        <div className="tower-building">
-          <div className="tower-windows">
-            <span />
-            <span />
-            <span />
-            <span />
+      {/* Boutons superposés sur la Tour dessinée */}
+      <div className="tour-art-overlay">
+        {error && (
+          <div
+            className="panel"
+            style={{ width: '100%', borderColor: 'var(--joe-red)', background: '#fff5f5' }}
+          >
+            <strong style={{ color: 'var(--joe-red)' }}>Oups :</strong> {error}
           </div>
+        )}
 
+        <div className="tour-center-stack">
           {overview?.nextFloor?.twistLabel && (
             <div className="tower-twist-chip">{overview.nextFloor.twistLabel}</div>
           )}
 
-          {/* Bouton central Combat étage actuel */}
           {overview?.completed ? (
             <div className="hotspot-pill tower-center-btn">👑 30/30 Terminée !</div>
           ) : (
@@ -181,23 +187,15 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
               )}
             </button>
           )}
-
-          <div className="tower-windows">
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-
-          {/* Bouton bas : Étages précédents / Paliers */}
-          <button
-            type="button"
-            className="hotspot-pill tower-bottom-btn"
-            onClick={() => setShowPastFloors(true)}
-          >
-            📜 Étages précédents ({overview?.currentFloor ?? 0}/30)
-          </button>
         </div>
+
+        <button
+          type="button"
+          className="hotspot-pill tower-bottom-btn"
+          onClick={() => setShowPastFloors(true)}
+        >
+          📜 Étages précédents ({overview?.currentFloor ?? 0}/30)
+        </button>
       </div>
 
       {/* Modale Étages précédents & Paliers */}
