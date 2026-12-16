@@ -102,6 +102,7 @@ export function simulateBattle({
   playerStatMult = 1,
   enemyStatMult = 1,
   seedStr = 'joedissey-v1',
+  twist = null,
 }) {
   const v1 = validateFormation(playerSlots);
   if (!v1.ok) throw new Error(v1.error);
@@ -406,6 +407,21 @@ export function simulateBattle({
         const t = pickPrimaryTarget(caster, nowMs);
         if (t) applyDamage(caster, t, atk * 1.3, nowMs, { skillId });
       }
+    }
+  }
+
+  // --- Twists éventuels de la Tour Mensuelle (t = 0) ---
+  if (twist === 'double_energy' || twist === 'boss_overdrive') {
+    for (const u of units) {
+      if (u.energyCost > 0) {
+        u.energy = Math.min(u.energyCost, u.energy + 1);
+        log(0, 'status', { target: u.uid, status: 'energy_up', energy: u.energy });
+      }
+    }
+  }
+  if (twist === 'shield_wall' || twist === 'boss_overdrive') {
+    for (const u of units) {
+      applyShield(u, u.maxHp * 0.2, 0, u.uid, 'tower_twist');
     }
   }
 

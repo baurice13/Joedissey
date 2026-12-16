@@ -29,10 +29,11 @@ import { ColocPanel } from './components/ColocPanel';
 import { DeckBuilderPanel } from './components/DeckBuilderPanel';
 import { PvpPanel } from './components/PvpPanel';
 import { StoryPanel } from './components/StoryPanel';
+import { TowerPanel } from './components/TowerPanel';
 
 type LocationTab = 'chambre' | 'bureau' | 'coloc' | 'monde';
 type BureauSubTab = 'classeur' | 'deck';
-type MondeSubTab = 'histoire' | 'pvp';
+type MondeSubTab = 'histoire' | 'tour' | 'pvp';
 type OwnershipFilter = 'all' | 'owned' | 'missing';
 
 const catalog = catalogRaw as unknown as CardsCatalog;
@@ -849,7 +850,7 @@ export const App: React.FC = () => {
               <p className="scene-desc" style={{ marginBottom: 12 }}>
                 Mode Histoire scénarisé ou combats PvP 5v5 contre tes potes de la fanfare !
               </p>
-              <div className="subtabs">
+              <div className="subtabs three">
                 <button
                   type="button"
                   className={`subtab-btn ${mondeSubTab === 'histoire' ? 'active' : ''}`}
@@ -859,10 +860,17 @@ export const App: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  className={`subtab-btn ${mondeSubTab === 'tour' ? 'active' : ''}`}
+                  onClick={() => setMondeSubTab('tour')}
+                >
+                  🗼 Tour (30)
+                </button>
+                <button
+                  type="button"
                   className={`subtab-btn ${mondeSubTab === 'pvp' ? 'active' : ''}`}
                   onClick={() => setMondeSubTab('pvp')}
                 >
-                  ⚔️ PvP (Draft & Classé)
+                  ⚔️ PvP
                 </button>
               </div>
             </section>
@@ -884,6 +892,41 @@ export const App: React.FC = () => {
                   setBureauSubTab('deck');
                 }}
                 onLaunchBattle={handleLaunchStoryBattle}
+              />
+            ) : mondeSubTab === 'tour' ? (
+              <TowerPanel
+                myTelegramId={state.user.telegramId}
+                deck={state.deck}
+                cardsById={CARDS_BY_ID}
+                skillsById={catalog.skills}
+                onGoDeckBuilder={() => {
+                  setTab('bureau');
+                  setBureauSubTab('deck');
+                }}
+                onTowerBattleDone={({ title, battle, rewards, boosters }) => {
+                  setActiveBattle({ stageTitle: title, battle, rewards });
+                  setState((prev) => {
+                    if (!prev) return prev;
+                    const nextCol = { ...prev.collection };
+                    if (rewards.exclusiveCardId) {
+                      nextCol[rewards.exclusiveCardId] =
+                        (nextCol[rewards.exclusiveCardId] || 0) + 1;
+                    }
+                    return {
+                      ...prev,
+                      user: {
+                        ...prev.user,
+                        pveLevel: rewards.newPveLevel,
+                        pveXp: rewards.newPveXp,
+                      },
+                      boosters,
+                      collection: nextCol,
+                      uniqueOwned: Object.keys(nextCol).length,
+                      totalCopies: Object.values(nextCol).reduce((a, b) => a + b, 0),
+                    };
+                  });
+                  setCountdownSec(boosters.nextBoosterInSeconds);
+                }}
               />
             ) : (
               <PvpPanel

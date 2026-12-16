@@ -52,8 +52,8 @@ Ce document sert de tableau de bord pour piloter le développement (fait dans d'
 ## Phase 4 — Tour Mensuelle (30 étages) & Lancement 1 000 Cartes (V1 Publique)
 *Objectif : contenu complet, équilibrage et ouverture à toute la fanfare.*
 
-- [ ] Implémenter la **Tour des Combats mensuelle** (30 étages, twists tous les 5/10 étages, ennemis boostés au-dessus du niveau max, carte Exclusive du mois, reset cron le 1er du mois)
-- [ ] Système de **codes secrets** (optionnel, pour distribuer des boosters/cartes en répèt' ou soirée)
+- [x] Implémenter la **Tour des Combats mensuelle** (`tower.js`, `tower-data.js`, `TowerPanel.tsx` : 30 étages, twists tous les 5 étages, ennemis boostés jusqu'à ×1.55, carte Exclusive `👑 BAJ-024 Gala de Centrale`, classement mensuel, reset cron `monthly-reset` le 1er du mois)
+- [ ] *(Reporté volontairement)* Système de **codes secrets** (optionnel, pour plus tard)
 - [ ] Production en masse des **1 000 cartes** via `data/cards.csv` + script générateur (vérification auto du budget de stats `≈ 100 pts`)
 - [ ] Session de **bêta-test** avec 10–15 membres de la Band'à Joe (équilibrage stats + ergonomie mobile)
 - [ ] **Lancement officiel** sur les groupes Telegram de la fanfare !

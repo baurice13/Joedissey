@@ -250,6 +250,32 @@ export interface PvpRoomState {
   battle: BattleLog | null;
 }
 
+export interface TowerFloorDef {
+  floor: number;
+  title: string;
+  enemyStatMult: number;
+  twist: string | null;
+  twistLabel: string | null;
+  rewardBoosters: number;
+  exclusiveCardId: string | null;
+  xpReward: number;
+  enemySlots: FormationSlot[];
+}
+
+export interface TowerOverviewResponse {
+  seasonId: string;
+  totalFloors: number;
+  currentFloor: number;
+  completed: boolean;
+  nextFloor: TowerFloorDef | null;
+  leaderboard: Array<{
+    rank: number;
+    telegramId: number;
+    displayName: string;
+    floor: number;
+  }>;
+}
+
 export interface DrawnCardResult {
   cardId: string;
   rarity: CardRarity;

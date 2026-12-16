@@ -17,6 +17,10 @@
     "daily-reset": {
       "cron": "0 0 * * *",
       "task": "dailyReset"
+    },
+    "monthly-reset": {
+      "cron": "0 0 1 * *",
+      "task": "monthlyReset"
     }
   }
 }

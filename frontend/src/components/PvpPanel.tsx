@@ -307,6 +307,13 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
     () => setPreviewCard(null),
   );
 
+  const bindEnemyHold = useCardHold<CardData>(
+    (card) => setPreviewCard(card),
+    (card) => setPreviewCard(card),
+    () => setPreviewCard(null),
+    120,
+  );
+
   if (deck.length !== 10) {
     return (
       <section className="panel welcome-panel">
@@ -572,7 +579,7 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
         </>
       )}
 
-      {/* Modale prépa PvP Asynchrone */}
+      {/* Modale prépa PvP Asynchrone (identique à l'Histoire) */}
       {selectedOpp && (
         <div className="modal-backdrop" onClick={() => !busy && setSelectedOpp(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
@@ -581,6 +588,34 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
               <button type="button" className="chip" onClick={() => setSelectedOpp(null)}>
                 ✕
               </button>
+            </div>
+
+            {/* Aperçu de la défense adverse */}
+            <div>
+              <div className="panel-meta" style={{ marginBottom: 6 }}>
+                Défense adverse (appui long = voir) :
+              </div>
+              <div className="mini-lineup">
+                {selectedOpp.defenseTeam.map((slot, i) => {
+                  const c = cardsById[slot.cardId];
+                  return (
+                    <div
+                      key={`${slot.cardId}-${i}`}
+                      className={`mini-lineup-item ${slot.row}`}
+                      {...(c ? bindEnemyHold(c) : {})}
+                    >
+                      {c && (
+                        <img
+                          src={getCardImageUrl(c.thumbPath)}
+                          alt={c.name}
+                          draggable={false}
+                        />
+                      )}
+                      <span>{slot.row === 'front' ? 'AV' : 'AR'}</span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="subtabs">
@@ -600,24 +635,49 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
               </button>
             </div>
 
-            <div className="panel-meta">
-              Tes 5 titulaires ({asyncChosenIds.length}/5 · appui long = voir) :
-            </div>
-            <div className="deck-slots-strip">
-              {deck.map((cid) => {
-                const c = cardsById[cid];
-                if (!c) return null;
-                const picked = asyncChosenIds.includes(cid);
-                return (
-                  <div
-                    key={cid}
-                    className={`deck-mini-slot filled ${picked ? 'picked' : ''}`}
-                    {...bindAsyncHold(c)}
-                  >
-                    <img src={getCardImageUrl(c.thumbPath)} alt={c.name} draggable={false} />
-                  </div>
-                );
-              })}
+            <div>
+              <div className="panel-meta" style={{ marginBottom: 6 }}>
+                Tes 5 titulaires ({asyncChosenIds.length}/5 — touche une carte pour la retirer) :
+              </div>
+              <div className="prep-chosen-row">
+                {asyncSlots.map((slot) => {
+                  const c = cardsById[slot.cardId];
+                  if (!c) return null;
+                  return (
+                    <button
+                      key={slot.cardId}
+                      type="button"
+                      className={`defense-pill ${slot.row}`}
+                      onClick={() =>
+                        setAsyncChosenIds(asyncChosenIds.filter((id) => id !== slot.cardId))
+                      }
+                    >
+                      <span>{c.name.split(' ')[0]}</span>
+                      <small>{slot.row === 'front' ? 'AVANT' : 'ARRIÈRE'}</small>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="panel-meta" style={{ margin: '10px 0 6px' }}>
+                Choisis dans ton deck (tap = choisir · appui long = voir) :
+              </div>
+              <div className="deck-slots-strip">
+                {deck.map((cid) => {
+                  const c = cardsById[cid];
+                  if (!c) return null;
+                  const picked = asyncChosenIds.includes(cid);
+                  return (
+                    <div
+                      key={cid}
+                      className={`deck-mini-slot filled ${picked ? 'picked' : ''}`}
+                      {...bindAsyncHold(c)}
+                    >
+                      <img src={getCardImageUrl(c.thumbPath)} alt={c.name} draggable={false} />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <button
@@ -628,9 +688,11 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
             >
               {busy
                 ? 'Simulation…'
-                : asyncMode === 'ranked'
-                  ? '🏆 Lancer en Classé'
-                  : '🤝 Lancer en Amical'}
+                : asyncChosenIds.length !== 5
+                  ? `Choisis encore ${5 - asyncChosenIds.length} carte(s)`
+                  : asyncMode === 'ranked' && selectedOpp.telegramId !== -1
+                    ? '🏆 Lancer en Classé'
+                    : '🤝 Lancer en Amical'}
             </button>
           </div>
         </div>

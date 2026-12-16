@@ -80,3 +80,15 @@ export const trades = table('trades', {
   status: text('status').notNull().default('pending'),
   createdAt: integer('created_at').notNull().default(sql`(unixepoch())`),
 });
+
+/**
+ * Progression de la Tour Mensuelle (30 étages, reset automatique le 1er du mois).
+ * Clé composite : `${telegramId}:${seasonId}` (ex. `123456:2026-12`).
+ */
+export const towerProgress = table('tower_progress', {
+  id: text('id').primaryKey(),
+  telegramId: integer('telegram_id').notNull(),
+  seasonId: text('season_id').notNull(),
+  currentFloor: integer('current_floor').notNull().default(0),
+  updatedAt: integer('updated_at').notNull().default(sql`(unixepoch())`),
+});
