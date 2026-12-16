@@ -41,11 +41,11 @@ Ce document sert de tableau de bord pour piloter le développement (fait dans d'
 ## Phase 3 — Social : PvP (Draft) & Échanges (MVP 3)
 *Objectif : jouer et échanger avec ses potes directement dans Telegram.*
 
-- [ ] **PvP Asynchrone** : affronter l'équipe de défense d'un ami
-- [ ] **PvP Temps Réel + Draft (10→5)** : invitation via lien Telegram (`startapp=pvp_...`), synchro `kv`/`cache`, draft alterné (1→2→2→2→2→1, timer 10–12s)
-- [ ] **Amical + Classement PvP** : mode libre + classement mensuel fair-play (plafond de matchs classés/jour)
-- [ ] **Salon de Coloc (Échanges)** : 1 contre 1 de même rareté, limite 3/jour, Exclusives (`👑`) non échangeables
-- [ ] **Recyclage (Option C)** : 15 doublons → 1 booster aléatoire OU 10 doublons → 1 Commune (`●`) manquante
+- [x] **PvP Asynchrone** : affronter l'équipe de défense d'un ami (`pvpAsync.js` + `PvpPanel.tsx`)
+- [x] **PvP Temps Réel + Draft (10→5)** : invitation via lien Telegram (`startapp=pvp_...`), synchro `kv` (`pvpRoom.js`), draft alterné (1→2→2→2→2→1, timer 12s + auto-pick)
+- [x] **Amical + Classement PvP** : mode Amical libre + classement mensuel fair-play (plafond 5 matchs classés/jour)
+- [x] **Salon de Coloc (Échanges)** : 1 contre 1 de même rareté, limite 3/jour, Exclusives (`👑`) non échangeables (`trades.js` + `ColocPanel.tsx`)
+- [x] **Recyclage (Option C)** : 15 doublons → 1 booster aléatoire OU 10 doublons → 1 Commune (`●`) manquante (`recycleDuplicates.js`)
 
 ---
 

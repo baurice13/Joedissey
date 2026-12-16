@@ -1769,3 +1769,96 @@ body {
   line-height: 1.35;
   color: var(--ink);
 }
+
+/* === PHASE 3 : COLOC (ÉCHANGES, RECYCLAGE, TOP) & PVP DRAFT === */
+.subtabs.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.trade-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.form-field select,
+.join-row input {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-med);
+  background: var(--bg-card);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.recycle-card-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+}
+
+.recycle-card-item img {
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.recycle-card-name {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.me-highlight {
+  background: var(--joe-yellow-soft);
+  border-color: var(--joe-gold);
+}
+
+.join-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.room-code-big {
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+  margin: 8px 0;
+}
+
+.draft-turn-banner {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.draft-turn-banner.mine {
+  background: var(--joe-yellow-soft);
+  border-color: var(--joe-gold);
+}

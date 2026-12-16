@@ -11,7 +11,12 @@ import { getCardImageUrl } from '../api/serverless';
 
 interface BattleReplayModalProps {
   stageTitle: string;
-  result: PlayStoryResponse;
+  battle: BattleLog;
+  rewards?: PlayStoryResponse['rewards'];
+  pvpSummary?: {
+    winnerLabel: string;
+    subtitle: string;
+  };
   cardsById: Record<string, CardData>;
   skillsById: Record<string, SkillDefinition>;
   onClose: () => void;
@@ -82,12 +87,13 @@ function applyAllEventsInstant(battle: BattleLog): Record<string, UnitRuntime> {
 
 export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
   stageTitle,
-  result,
+  battle,
+  rewards,
+  pvpSummary,
   cardsById,
   skillsById,
   onClose,
 }) => {
-  const { battle, rewards } = result;
   const [speed, setSpeed] = useState<1 | 2>(1);
   const [finished, setFinished] = useState(false);
   const [units, setUnits] = useState<Record<string, UnitRuntime>>(() =>
@@ -290,7 +296,7 @@ export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
     );
   };
 
-  const exclusiveCard = rewards.exclusiveCardId ? cardsById[rewards.exclusiveCardId] : null;
+  const exclusiveCard = rewards?.exclusiveCardId ? cardsById[rewards.exclusiveCardId] : null;
 
   return (
     <div className="battle-overlay">
@@ -340,17 +346,31 @@ export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
                 {battle.winner === 'player' ? '🏆' : '💥'}
               </div>
               <div className="battle-result-title">
-                {battle.winner === 'player' ? 'Victoire !' : 'Défaite…'}
+                {pvpSummary
+                  ? pvpSummary.winnerLabel
+                  : battle.winner === 'player'
+                    ? 'Victoire !'
+                    : 'Défaite…'}
               </div>
               <div className="battle-result-rewards">
-                <span>+{rewards.xpGained} XP PvE (Niv. {rewards.newPveLevel})</span>
-                {rewards.boostersGained > 0 && (
-                  <span>🎁 +{rewards.boostersGained} Booster(s)</span>
-                )}
-                {exclusiveCard && (
-                  <span style={{ color: 'var(--joe-gold)', fontWeight: 900 }}>
-                    👑 Carte Exclusive : {exclusiveCard.name} !
-                  </span>
+                {pvpSummary ? (
+                  <span>{pvpSummary.subtitle}</span>
+                ) : (
+                  rewards && (
+                    <>
+                      <span>
+                        +{rewards.xpGained} XP PvE (Niv. {rewards.newPveLevel})
+                      </span>
+                      {rewards.boostersGained > 0 && (
+                        <span>🎁 +{rewards.boostersGained} Booster(s)</span>
+                      )}
+                      {exclusiveCard && (
+                        <span style={{ color: 'var(--joe-gold)', fontWeight: 900 }}>
+                          👑 Carte Exclusive : {exclusiveCard.name} !
+                        </span>
+                      )}
+                    </>
+                  )
                 )}
               </div>
               <button type="button" className="btn btn-primary" onClick={onClose}>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import catalogRaw from '../../shared/data/cards.json';
 import storyRaw from '../../shared/data/story.json';
 import type {
+  BattleLog,
   CardData,
   CardRarity,
   CardsCatalog,
@@ -24,11 +25,14 @@ import {
 import { BattleReplayModal } from './components/BattleReplayModal';
 import { BoosterOpeningModal } from './components/BoosterOpeningModal';
 import { CardTile } from './components/CardTile';
+import { ColocPanel } from './components/ColocPanel';
 import { DeckBuilderPanel } from './components/DeckBuilderPanel';
+import { PvpPanel } from './components/PvpPanel';
 import { StoryPanel } from './components/StoryPanel';
 
 type LocationTab = 'chambre' | 'bureau' | 'coloc' | 'monde';
 type BureauSubTab = 'classeur' | 'deck';
+type MondeSubTab = 'histoire' | 'pvp';
 type OwnershipFilter = 'all' | 'owned' | 'missing';
 
 const catalog = catalogRaw as unknown as CardsCatalog;
@@ -58,6 +62,8 @@ function formatCountdown(totalSec: number | null): string {
 export const App: React.FC = () => {
   const [tab, setTab] = useState<LocationTab>('chambre');
   const [bureauSubTab, setBureauSubTab] = useState<BureauSubTab>('classeur');
+  const [mondeSubTab, setMondeSubTab] = useState<MondeSubTab>('histoire');
+  const [pendingPvpRoom, setPendingPvpRoom] = useState<string | null>(null);
   const [rarityFilter, setRarityFilter] = useState<'all' | CardRarity>('all');
   const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all');
 
@@ -74,7 +80,9 @@ export const App: React.FC = () => {
 
   const [activeBattle, setActiveBattle] = useState<{
     stageTitle: string;
-    result: PlayStoryResponse;
+    battle: BattleLog;
+    rewards?: PlayStoryResponse['rewards'];
+    pvpSummary?: { winnerLabel: string; subtitle: string };
   } | null>(null);
 
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
@@ -160,6 +168,15 @@ export const App: React.FC = () => {
     if (tg) {
       tg.ready();
       tg.expand();
+      const startParam = tg.initDataUnsafe?.start_param || '';
+      if (startParam.startsWith('pvp_')) {
+        const code = startParam.slice(4).trim().toUpperCase();
+        if (code) {
+          setPendingPvpRoom(code);
+          setTab('monde');
+          setMondeSubTab('pvp');
+        }
+      }
     }
     void loadState();
   }, [loadState]);
@@ -332,7 +349,8 @@ export const App: React.FC = () => {
       });
       setActiveBattle({
         stageTitle: `${stage.number} · ${stage.title}`,
-        result: res,
+        battle: res.battle,
+        rewards: res.rewards,
       });
       setState((prev) => {
         if (!prev) return prev;
@@ -673,66 +691,106 @@ export const App: React.FC = () => {
           </>
         )}
 
-        {/* 3. LE SALON DE COLOC */}
-        {tab === 'coloc' && (
+        {/* 3. LE SALON DE COLOC (ÉCHANGES, RECYCLAGE OPTION C, CLASSEMENT) */}
+        {tab === 'coloc' && state && (
           <>
             <section className="scene-banner coloc">
               <div className="scene-kicker">🛋️ Lieu 3 · Social & Échanges</div>
               <h2 className="scene-title">Le Salon de Coloc</h2>
               <p className="scene-desc">
-                Échanges entre amis, recyclage des doublons et codes secrets de répèt’.
+                Échanges 1v1 entre amis (3/jour), recyclage de doublons et classement PvP.
               </p>
             </section>
-            <section className="panel">
-              <h3 className="panel-title" style={{ marginBottom: 6 }}>
-                Prochaine étape : Phase 3
-              </h3>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: '0.86rem',
-                  color: 'var(--ink-muted)',
-                  lineHeight: 1.45,
-                }}
-              >
-                • <strong>Échanges 1 contre 1</strong> de même rareté (3/jour max)
-                <br />• <strong>Recyclage (Option C)</strong> : 15 doublons → 1 booster aléatoire ou
-                10 doublons → 1 Commune manquante
-                <br />• <strong>PvP Temps Réel (Draft) & Asynchrone</strong>
-              </p>
-            </section>
+            <ColocPanel
+              myTelegramId={state.user.telegramId}
+              allCards={catalog.cards}
+              collection={collection}
+              duplicatesCount={duplicatesCount}
+              onCollectionUpdated={(payload) => {
+                setState((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        collection: payload.collection,
+                        uniqueOwned: payload.uniqueOwned,
+                        totalCopies: payload.totalCopies,
+                        boosters: payload.boosters ?? prev.boosters,
+                      }
+                    : prev,
+                );
+                if (payload.boosters) {
+                  setCountdownSec(payload.boosters.nextBoosterInSeconds);
+                }
+              }}
+            />
           </>
         )}
 
-        {/* 4. LE MONDE (MODE HISTOIRE & COMBATS 5v5) */}
+        {/* 4. LE MONDE (HISTOIRE & PVP DRAFT / ASYNCHRONE) */}
         {tab === 'monde' && state && (
           <>
             <section className="scene-banner monde">
               <div className="scene-kicker">🗺️ Lieu 4 · Campus & Combats</div>
-              <h2 className="scene-title">Le Monde — Mode Histoire</h2>
-              <p className="scene-desc">
-                Affronte les chapitres de CentraleSupélec en 5v5 pour gagner des boosters et la
-                carte Exclusive 👑 La Band’à Joe !
+              <h2 className="scene-title">Le Monde — CentraleSupélec</h2>
+              <p className="scene-desc" style={{ marginBottom: 12 }}>
+                Mode Histoire scénarisé ou combats PvP 5v5 contre tes potes de la fanfare !
               </p>
+              <div className="subtabs">
+                <button
+                  type="button"
+                  className={`subtab-btn ${mondeSubTab === 'histoire' ? 'active' : ''}`}
+                  onClick={() => setMondeSubTab('histoire')}
+                >
+                  📖 Histoire
+                </button>
+                <button
+                  type="button"
+                  className={`subtab-btn ${mondeSubTab === 'pvp' ? 'active' : ''}`}
+                  onClick={() => setMondeSubTab('pvp')}
+                >
+                  ⚔️ PvP (Draft & Classé)
+                </button>
+              </div>
             </section>
 
-            <StoryPanel
-              story={story}
-              cardsById={CARDS_BY_ID}
-              skillsById={catalog.skills}
-              deck={state.deck}
-              clearedStages={state.clearedStages}
-              pveLevel={state.user.pveLevel}
-              pveXp={state.user.pveXp}
-              dailyRuns={state.user.dailyStoryRuns}
-              dailyLimit={state.user.dailyStoryLimit}
-              busy={busyAction}
-              onGoDeckBuilder={() => {
-                setTab('bureau');
-                setBureauSubTab('deck');
-              }}
-              onLaunchBattle={handleLaunchStoryBattle}
-            />
+            {mondeSubTab === 'histoire' ? (
+              <StoryPanel
+                story={story}
+                cardsById={CARDS_BY_ID}
+                skillsById={catalog.skills}
+                deck={state.deck}
+                clearedStages={state.clearedStages}
+                pveLevel={state.user.pveLevel}
+                pveXp={state.user.pveXp}
+                dailyRuns={state.user.dailyStoryRuns}
+                dailyLimit={state.user.dailyStoryLimit}
+                busy={busyAction}
+                onGoDeckBuilder={() => {
+                  setTab('bureau');
+                  setBureauSubTab('deck');
+                }}
+                onLaunchBattle={handleLaunchStoryBattle}
+              />
+            ) : (
+              <PvpPanel
+                deck={state.deck}
+                cardsById={CARDS_BY_ID}
+                skillsById={catalog.skills}
+                initialRoomCode={pendingPvpRoom}
+                onClearInitialRoom={() => setPendingPvpRoom(null)}
+                onGoDeckBuilder={() => {
+                  setTab('bureau');
+                  setBureauSubTab('deck');
+                }}
+                onShowBattle={(title, battle, winnerLabel, subtitle) => {
+                  setActiveBattle({
+                    stageTitle: title,
+                    battle,
+                    pvpSummary: { winnerLabel, subtitle },
+                  });
+                }}
+              />
+            )}
           </>
         )}
       </main>
@@ -773,7 +831,9 @@ export const App: React.FC = () => {
       {activeBattle && (
         <BattleReplayModal
           stageTitle={activeBattle.stageTitle}
-          result={activeBattle.result}
+          battle={activeBattle.battle}
+          rewards={activeBattle.rewards}
+          pvpSummary={activeBattle.pvpSummary}
           cardsById={CARDS_BY_ID}
           skillsById={catalog.skills}
           onClose={() => setActiveBattle(null)}

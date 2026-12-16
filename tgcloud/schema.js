@@ -66,3 +66,16 @@ export const dailyQuests = table('daily_quests', {
   target: integer('target').notNull().default(1),
   claimed: integer('claimed').notNull().default(0),
 });
+
+/**
+ * Échanges 1 contre 1 entre amis (même rareté, 3/jour max, hors Exclusives 👑).
+ */
+export const trades = table('trades', {
+  id: text('id').primaryKey(),
+  fromUserId: integer('from_user_id').notNull(),
+  toUserId: integer('to_user_id').notNull(),
+  offeredCardId: text('offered_card_id').notNull(),
+  requestedCardId: text('requested_card_id').notNull(),
+  status: text('status').notNull().default('pending'),
+  createdAt: integer('created_at').notNull().default(sql`(unixepoch())`),
+});

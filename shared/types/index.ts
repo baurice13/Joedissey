@@ -195,6 +195,60 @@ export interface StoryCatalog {
   chapters: StoryChapterDef[];
 }
 
+export interface TradeItem {
+  id: string;
+  fromUserId: number;
+  fromName: string;
+  toUserId: number;
+  toName: string;
+  offeredCardId: string;
+  requestedCardId: string;
+  status: 'pending' | 'accepted' | 'cancelled';
+  createdAt: number;
+}
+
+export interface FriendSummary {
+  telegramId: number;
+  displayName: string;
+  username: string | null;
+}
+
+export interface PvpOpponent {
+  telegramId: number;
+  displayName: string;
+  username: string | null;
+  pvpSeasonPoints: number;
+  defenseTeam: FormationSlot[];
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  telegramId: number;
+  displayName: string;
+  username: string | null;
+  pvpSeasonPoints: number;
+}
+
+export interface PvpRoomPlayer {
+  telegramId: number;
+  displayName: string;
+  deck: string[];
+  picked: string[];
+  formation: '2-3' | '3-2';
+}
+
+export interface PvpRoomState {
+  roomId: string;
+  rev: number;
+  status: 'waiting' | 'drafting' | 'finished';
+  createdAt: number;
+  stepIndex: number;
+  turnDeadline: number | null;
+  p1: PvpRoomPlayer;
+  p2: PvpRoomPlayer | null;
+  battle: BattleLog | null;
+}
+
 export interface DrawnCardResult {
   cardId: string;
   rarity: CardRarity;
