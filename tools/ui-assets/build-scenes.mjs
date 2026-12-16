@@ -1,0 +1,150 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..', '..');
+
+const RAW_DIR = path.join(ROOT, 'assets-raw');
+const OUT_UI_DIR = path.join(ROOT, 'frontend', 'public', 'ui');
+const LAYOUT_JSON_PATH = path.join(ROOT, 'frontend', 'src', 'data', 'scene-layouts.json');
+
+const SCENES = {
+  chambre: {
+    bg: 'bg-chambre.png',
+    objects: ['obj-porte', 'obj-tableau', 'obj-bureau', 'obj-carton'],
+  },
+  coloc: {
+    bg: 'bg-3dkr.png',
+    objects: ['obj-canape', 'obj-table'],
+  },
+  monde: {
+    bg: 'bg-monde.png',
+    objects: ['obj-histoire', 'obj-tour', 'obj-events'],
+  },
+  histoire: {
+    bg: 'bg-histoire.png',
+    objects: [],
+  },
+  tour: {
+    bg: 'bg-tour.png',
+    objects: ['obj-tour-combat', 'obj-tour-prev'],
+  },
+};
+
+const TARGET_WIDTH = 720;
+
+async function processObjectLayer(rawPath, bgWidth, bgHeight, outWebpPath) {
+  // Assure la même dimension que le fond puis détecte la boîte englobante non-transparente
+  const { data, info } = await sharp(rawPath)
+    .ensureAlpha()
+    .resize(bgWidth, bgHeight, { fit: 'fill' })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  let minX = bgWidth;
+  let minY = bgHeight;
+  let maxX = -1;
+  let maxY = -1;
+
+  for (let y = 0; y < bgHeight; y++) {
+    for (let x = 0; x < bgWidth; x++) {
+      const alpha = data[(y * bgWidth + x) * info.channels + 3];
+      if (alpha > 15) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX < minX || maxY < minY) {
+    throw new Error(`Calque entièrement transparent : ${rawPath}`);
+  }
+
+  const pad = 6;
+  const left = Math.max(0, minX - pad);
+  const top = Math.max(0, minY - pad);
+  const right = Math.min(bgWidth - 1, maxX + pad);
+  const bottom = Math.min(bgHeight - 1, maxY + pad);
+  const cropW = right - left + 1;
+  const cropH = bottom - top + 1;
+
+  const scale = TARGET_WIDTH / bgWidth;
+  const outW = Math.max(1, Math.round(cropW * scale));
+  const outH = Math.max(1, Math.round(cropH * scale));
+
+  const outInfo = await sharp(data, {
+    raw: { width: bgWidth, height: bgHeight, channels: info.channels },
+  })
+    .extract({ left, top, width: cropW, height: cropH })
+    .resize(outW, outH)
+    .webp({ quality: 88, alphaQuality: 95 })
+    .toFile(outWebpPath);
+
+  return {
+    src: `/ui/${path.basename(outWebpPath)}`,
+    leftPct: Number(((left / bgWidth) * 100).toFixed(3)),
+    topPct: Number(((top / bgHeight) * 100).toFixed(3)),
+    widthPct: Number(((cropW / bgWidth) * 100).toFixed(3)),
+    heightPct: Number(((cropH / bgHeight) * 100).toFixed(3)),
+    sizeKb: Math.round(outInfo.size / 1024),
+  };
+}
+
+async function main() {
+  fs.mkdirSync(OUT_UI_DIR, { recursive: true });
+  fs.mkdirSync(path.dirname(LAYOUT_JSON_PATH), { recursive: true });
+
+  const layouts = {};
+
+  for (const [sceneKey, cfg] of Object.entries(SCENES)) {
+    const bgPath = path.join(RAW_DIR, cfg.bg);
+    if (!fs.existsSync(bgPath)) continue;
+
+    const meta = await sharp(bgPath).metadata();
+    const bgW = meta.width;
+    const bgH = meta.height;
+    const outBgH = Math.round((bgH / bgW) * TARGET_WIDTH);
+    const outBgFile = `${cfg.bg.replace(/\.[^.]+$/, '')}.webp`;
+
+    const bgInfo = await sharp(bgPath)
+      .resize(TARGET_WIDTH, outBgH)
+      .webp({ quality: 82 })
+      .toFile(path.join(OUT_UI_DIR, outBgFile));
+
+    console.log(
+      `✅ Scène "${sceneKey}" : ${outBgFile} (${TARGET_WIDTH}x${outBgH}, ${Math.round(bgInfo.size / 1024)} Ko)`,
+    );
+
+    const objects = {};
+    for (const objName of cfg.objects) {
+      const objPath = path.join(RAW_DIR, `${objName}.png`);
+      if (!fs.existsSync(objPath)) continue;
+      const outObjPath = path.join(OUT_UI_DIR, `${objName}.webp`);
+      const rect = await processObjectLayer(objPath, bgW, bgH, outObjPath);
+      objects[objName] = rect;
+      console.log(
+        `   ↳ ${objName}.webp (${rect.sizeKb} Ko) @ left:${rect.leftPct}% top:${rect.topPct}% (${rect.widthPct}% × ${rect.heightPct}%)`,
+      );
+    }
+
+    layouts[sceneKey] = {
+      bgSrc: `/ui/${outBgFile}`,
+      width: bgW,
+      height: bgH,
+      objects,
+    };
+  }
+
+  fs.writeFileSync(LAYOUT_JSON_PATH, JSON.stringify(layouts, null, 2), 'utf8');
+  console.log(`📄 Coordonnées enregistrées dans ${path.relative(ROOT, LAYOUT_JSON_PATH)}`);
+}
+
+main().catch((err) => {
+  console.error('❌ Erreur build-scenes :', err);
+  process.exit(1);
+});

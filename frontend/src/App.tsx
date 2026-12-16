@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import catalogRaw from '../../shared/data/cards.json';
 import storyRaw from '../../shared/data/story.json';
+import sceneLayoutsRaw from './data/scene-layouts.json';
 import type {
   BattleLog,
   CardData,
@@ -38,6 +39,7 @@ type OwnershipFilter = 'all' | 'owned' | 'missing';
 
 const catalog = catalogRaw as unknown as CardsCatalog;
 const story = storyRaw as unknown as StoryCatalog;
+const chambreLayout = sceneLayoutsRaw.chambre;
 const CARDS_BY_ID: Record<string, CardData> = Object.fromEntries(
   catalog.cards.map((c) => [c.id, c]),
 );
@@ -601,58 +603,118 @@ export const App: React.FC = () => {
             </span>
           </div>
 
-          <div className="scene-canvas chambre-scene has-art">
-            {/* 1. La Porte bleue -> Futurs Events */}
-            <button
-              type="button"
-              className="hotspot-art hs-door"
-              aria-label="Ouvrir les Événements"
-              onClick={() => setShowEventsModal(true)}
+          <div className="scene-canvas-fit">
+            <div
+              className="scene-stage-art"
+              style={{ aspectRatio: `${chambreLayout.width} / ${chambreLayout.height}` }}
             >
-              <span className="hs-tag">🚪 Events</span>
-            </button>
+              <img
+                src={chambreLayout.bgSrc}
+                alt="Ta Chambre"
+                className="scene-bg-img"
+                draggable={false}
+              />
 
-            {/* 2. Mur au-dessus du lit -> Tableau de Quêtes */}
-            <button
-              type="button"
-              className="hotspot-art hs-board whiteboard-pin"
-              aria-label="Ouvrir le Tableau de Quêtes"
-              onClick={() => setShowQuestsModal(true)}
-            >
-              {claimableQuests > 0 && <span className="hs-notif">{claimableQuests}</span>}
-              <span className="wb-title">📋 Quêtes</span>
-              <span className="wb-sub">
-                {claimableQuests > 0
-                  ? `${claimableQuests} prête${claimableQuests > 1 ? 's' : ''} !`
-                  : 'Objectifs du jour'}
-              </span>
-            </button>
-
-            {/* 3. Le Bureau dessiné (bas gauche) -> Onglet Bureau */}
-            <button
-              type="button"
-              className="hotspot-art hs-desk"
-              aria-label="Aller au Bureau"
-              onClick={() => setTab('bureau')}
-            >
-              <span className="hs-tag">📚 Bureau</span>
-            </button>
-
-            {/* 4. Le Carton sur le lit -> Réserve de Boosters */}
-            <button
-              type="button"
-              className="hotspot-art hs-bed"
-              aria-label="Ouvrir la Réserve de Boosters"
-              onClick={() => setShowBoostersModal(true)}
-            >
-              {state && !state.user.welcomeClaimed && (
-                <span className="hs-notif welcome">🎁</span>
+              {/* 1. Porte -> Futurs Events */}
+              {chambreLayout.objects['obj-porte'] && (
+                <button
+                  type="button"
+                  className="scene-obj-btn"
+                  aria-label="Ouvrir les Événements"
+                  style={{
+                    left: `${chambreLayout.objects['obj-porte'].leftPct}%`,
+                    top: `${chambreLayout.objects['obj-porte'].topPct}%`,
+                    width: `${chambreLayout.objects['obj-porte'].widthPct}%`,
+                    height: `${chambreLayout.objects['obj-porte'].heightPct}%`,
+                  }}
+                  onClick={() => setShowEventsModal(true)}
+                >
+                  <img
+                    src={chambreLayout.objects['obj-porte'].src}
+                    alt="Porte Events"
+                    draggable={false}
+                  />
+                </button>
               )}
-              <span className="hs-tag booster-tag">
-                🎺 {state?.boosters.energy ?? 0}/{state?.boosters.maxEnergy ?? 6} ·{' '}
-                {formatShortTimer(countdownSec)}
-              </span>
-            </button>
+
+              {/* 2. Tableau blanc -> Quêtes du jour */}
+              {chambreLayout.objects['obj-tableau'] && (
+                <button
+                  type="button"
+                  className={`scene-obj-btn ${claimableQuests > 0 ? 'highlight' : ''}`}
+                  aria-label="Ouvrir le Tableau de Quêtes"
+                  style={{
+                    left: `${chambreLayout.objects['obj-tableau'].leftPct}%`,
+                    top: `${chambreLayout.objects['obj-tableau'].topPct}%`,
+                    width: `${chambreLayout.objects['obj-tableau'].widthPct}%`,
+                    height: `${chambreLayout.objects['obj-tableau'].heightPct}%`,
+                  }}
+                  onClick={() => setShowQuestsModal(true)}
+                >
+                  <img
+                    src={chambreLayout.objects['obj-tableau'].src}
+                    alt="Tableau de Quêtes"
+                    draggable={false}
+                  />
+                  {claimableQuests > 0 && <span className="hs-notif">{claimableQuests}</span>}
+                </button>
+              )}
+
+              {/* 3. Bureau -> Onglet Bureau */}
+              {chambreLayout.objects['obj-bureau'] && (
+                <button
+                  type="button"
+                  className="scene-obj-btn"
+                  aria-label="Aller au Bureau"
+                  style={{
+                    left: `${chambreLayout.objects['obj-bureau'].leftPct}%`,
+                    top: `${chambreLayout.objects['obj-bureau'].topPct}%`,
+                    width: `${chambreLayout.objects['obj-bureau'].widthPct}%`,
+                    height: `${chambreLayout.objects['obj-bureau'].heightPct}%`,
+                  }}
+                  onClick={() => setTab('bureau')}
+                >
+                  <img
+                    src={chambreLayout.objects['obj-bureau'].src}
+                    alt="Le Bureau"
+                    draggable={false}
+                  />
+                </button>
+              )}
+
+              {/* 4. Carton de Boosters sur le lit */}
+              {chambreLayout.objects['obj-carton'] && (
+                <button
+                  type="button"
+                  className={`scene-obj-btn ${
+                    (state?.boosters.energy ?? 0) > 0 || (state && !state.user.welcomeClaimed)
+                      ? 'highlight'
+                      : ''
+                  }`}
+                  aria-label="Ouvrir la Réserve de Boosters"
+                  style={{
+                    left: `${chambreLayout.objects['obj-carton'].leftPct}%`,
+                    top: `${chambreLayout.objects['obj-carton'].topPct}%`,
+                    width: `${chambreLayout.objects['obj-carton'].widthPct}%`,
+                    height: `${chambreLayout.objects['obj-carton'].heightPct}%`,
+                  }}
+                  onClick={() => setShowBoostersModal(true)}
+                >
+                  <img
+                    src={chambreLayout.objects['obj-carton'].src}
+                    alt="Carton de Boosters"
+                    draggable={false}
+                  />
+                  {state && !state.user.welcomeClaimed && (
+                    <span className="hs-notif welcome">🎁</span>
+                  )}
+                  <span className="obj-mini-timer">
+                    {state?.boosters.energy ?? 0}/{state?.boosters.maxEnergy ?? 6} ·{' '}
+                    {formatShortTimer(countdownSec)}
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

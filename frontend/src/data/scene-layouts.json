@@ -1,0 +1,41 @@
+{
+  "chambre": {
+    "bgSrc": "/ui/bg-chambre.webp",
+    "width": 1080,
+    "height": 1920,
+    "objects": {
+      "obj-porte": {
+        "src": "/ui/obj-porte.webp",
+        "leftPct": 17.87,
+        "topPct": 23.333,
+        "widthPct": 26.111,
+        "heightPct": 29.948,
+        "sizeKb": 15
+      },
+      "obj-tableau": {
+        "src": "/ui/obj-tableau.webp",
+        "leftPct": 53.241,
+        "topPct": 25.677,
+        "widthPct": 36.296,
+        "heightPct": 15.99,
+        "sizeKb": 13
+      },
+      "obj-bureau": {
+        "src": "/ui/obj-bureau.webp",
+        "leftPct": 0,
+        "topPct": 59.062,
+        "widthPct": 29.907,
+        "heightPct": 29.063,
+        "sizeKb": 17
+      },
+      "obj-carton": {
+        "src": "/ui/obj-carton.webp",
+        "leftPct": 61.852,
+        "topPct": 55.208,
+        "widthPct": 28.333,
+        "heightPct": 11.146,
+        "sizeKb": 8
+      }
+    }
+  }
+}
