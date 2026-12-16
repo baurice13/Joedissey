@@ -1899,9 +1899,69 @@ body {
 }
 
 .chambre-scene {
-  background:
-    radial-gradient(circle at 80% 78%, rgba(246, 201, 39, 0.25), transparent 45%),
-    linear-gradient(180deg, #fffdf6 0%, #f4ecd8 65%, #ebe0c7 100%);
+  background-color: #f4ecd8;
+  background-image: url('/ui/bg-chambre.webp');
+  background-size: cover;
+  background-position: center;
+  aspect-ratio: 9 / 15.2;
+}
+
+/* Hotspots transparents calés directement sur ton dessin iPad */
+.hotspot-art {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease;
+}
+
+.hotspot-art:active {
+  transform: scale(0.95);
+}
+
+.hs-tag {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(29, 27, 24, 0.18);
+  white-space: nowrap;
+}
+
+.hs-tag.booster-tag {
+  background: var(--joe-yellow);
+}
+
+.whiteboard-pin {
+  justify-content: center;
+  background: rgba(255, 253, 248, 0.92);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(29, 27, 24, 0.14);
+}
+
+.wb-title {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.wb-sub {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 2px;
 }
 
 .coloc-scene {
@@ -2002,35 +2062,33 @@ body {
   color: var(--ink);
 }
 
-/* Positions exactes inspirées de concept1.pdf */
+/* Positions exactes calées sur bg-chambre.png */
 .hs-door {
-  left: 8%;
-  top: 12%;
-  width: 34%;
-  height: 36%;
+  left: 19%;
+  top: 23%;
+  width: 26%;
+  height: 30%;
 }
 
 .hs-board {
-  right: 8%;
-  top: 12%;
-  width: 44%;
-  height: 26%;
+  left: 54%;
+  top: 16%;
+  width: 34%;
+  height: 19%;
 }
 
 .hs-desk {
-  left: 8%;
-  bottom: 10%;
-  width: 36%;
-  height: 34%;
+  left: 0%;
+  top: 57%;
+  width: 33%;
+  height: 30%;
 }
 
 .hs-bed {
-  right: 8%;
-  bottom: 10%;
+  left: 52%;
+  top: 50%;
   width: 46%;
-  height: 44%;
-  border-color: rgba(217, 155, 0, 0.7);
-  background: rgba(254, 244, 204, 0.85);
+  height: 28%;
 }
 
 .hs-sofa {

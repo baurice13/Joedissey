@@ -601,52 +601,57 @@ export const App: React.FC = () => {
             </span>
           </div>
 
-          <div className="scene-canvas chambre-scene">
-            {/* 1. La Porte (haut gauche) -> Futurs Events */}
+          <div className="scene-canvas chambre-scene has-art">
+            {/* 1. La Porte bleue -> Futurs Events */}
             <button
               type="button"
-              className="hotspot-zone hs-door"
+              className="hotspot-art hs-door"
+              aria-label="Ouvrir les Événements"
               onClick={() => setShowEventsModal(true)}
             >
-              <span className="hs-emoji">🚪</span>
-              <span className="hs-label">Events</span>
+              <span className="hs-tag">🚪 Events</span>
             </button>
 
-            {/* 2. Tableau blanc (haut droite) -> Quêtes du jour */}
+            {/* 2. Mur au-dessus du lit -> Tableau de Quêtes */}
             <button
               type="button"
-              className="hotspot-zone hs-board"
+              className="hotspot-art hs-board whiteboard-pin"
+              aria-label="Ouvrir le Tableau de Quêtes"
               onClick={() => setShowQuestsModal(true)}
             >
               {claimableQuests > 0 && <span className="hs-notif">{claimableQuests}</span>}
-              <span className="hs-emoji">📋</span>
-              <span className="hs-label">Quêtes</span>
+              <span className="wb-title">📋 Quêtes</span>
+              <span className="wb-sub">
+                {claimableQuests > 0
+                  ? `${claimableQuests} prête${claimableQuests > 1 ? 's' : ''} !`
+                  : 'Objectifs du jour'}
+              </span>
             </button>
 
-            {/* 3. Le Bureau (bas gauche) -> Raccourci onglet Bureau */}
+            {/* 3. Le Bureau dessiné (bas gauche) -> Onglet Bureau */}
             <button
               type="button"
-              className="hotspot-zone hs-desk"
+              className="hotspot-art hs-desk"
+              aria-label="Aller au Bureau"
               onClick={() => setTab('bureau')}
             >
-              <span className="hs-emoji">📚</span>
-              <span className="hs-label">Le Bureau</span>
+              <span className="hs-tag">📚 Bureau</span>
             </button>
 
-            {/* 4. Le Lit / Réserve de Boosters (bas droite) */}
+            {/* 4. Le Carton sur le lit -> Réserve de Boosters */}
             <button
               type="button"
-              className="hotspot-zone hs-bed"
+              className="hotspot-art hs-bed"
+              aria-label="Ouvrir la Réserve de Boosters"
               onClick={() => setShowBoostersModal(true)}
             >
               {state && !state.user.welcomeClaimed && (
                 <span className="hs-notif welcome">🎁</span>
               )}
-              <span className="hs-emoji">🎺</span>
-              <span className="hs-label">
-                Boosters ({state?.boosters.energy ?? 0}/{state?.boosters.maxEnergy ?? 6})
+              <span className="hs-tag booster-tag">
+                🎺 {state?.boosters.energy ?? 0}/{state?.boosters.maxEnergy ?? 6} ·{' '}
+                {formatShortTimer(countdownSec)}
               </span>
-              <span className="hs-timer-badge">{formatShortTimer(countdownSec)}</span>
             </button>
           </div>
         </div>
