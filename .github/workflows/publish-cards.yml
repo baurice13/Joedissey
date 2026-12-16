@@ -1,0 +1,61 @@
+name: Publier les cartes WebP sur GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/cards.csv'
+      - 'assets-raw/**'
+      - 'tools/card-generator/**'
+      - '.github/workflows/publish-cards.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances (sharp)
+        run: npm install
+
+      - name: Générer les cartes WebP (thumb + full)
+        run: npm run generate:cards
+
+      - name: Préparer le dossier GitHub Pages
+        run: |
+          mkdir -p _site/cards
+          cp -r dist-cards/thumb _site/cards/thumb
+          cp -r dist-cards/full _site/cards/full
+          echo "Joedissey Cards CDN" > _site/index.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

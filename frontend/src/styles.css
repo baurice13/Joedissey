@@ -1,0 +1,409 @@
+:root {
+  --joe-yellow: #ffd600;
+  --joe-gold: #f5b700;
+  --joe-ink: #111111;
+  --joe-paper: #fffdf5;
+  --joe-red: #e63946;
+  --joe-green: #2a9d8f;
+  --joe-shadow: 4px 4px 0 #111111;
+  --joe-shadow-sm: 2px 2px 0 #111111;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--joe-paper);
+  color: var(--joe-ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Motif léger papier/fanzine */
+body {
+  background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 560px;
+  margin: 0 auto;
+  padding-bottom: 84px;
+}
+
+/* Header affiche de concert */
+.top-banner {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--joe-yellow);
+  border-bottom: 3px solid var(--joe-ink);
+  box-shadow: 0 3px 0 var(--joe-ink);
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 900;
+  border: 2px solid var(--joe-ink);
+  border-radius: 999px;
+  background: var(--joe-paper);
+  box-shadow: var(--joe-shadow-sm);
+}
+
+.pill.ok {
+  background: #b7f7d8;
+}
+
+.pill.local {
+  background: #ffe97f;
+}
+
+.pill.err {
+  background: #ffb4b4;
+}
+
+/* Panneaux néo-brutalistes */
+.main-content {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.neo-card {
+  background: var(--joe-paper);
+  border: 3px solid var(--joe-ink);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: var(--joe-shadow);
+}
+
+.neo-card.yellow {
+  background: var(--joe-yellow);
+}
+
+.neo-card h2 {
+  margin: 0 0 8px 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.neo-card p {
+  margin: 0 0 8px 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.neo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--joe-ink);
+  background: var(--joe-yellow);
+  border: 3px solid var(--joe-ink);
+  border-radius: 10px;
+  box-shadow: var(--joe-shadow);
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.neo-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--joe-ink);
+}
+
+.neo-btn.dark {
+  background: var(--joe-ink);
+  color: var(--joe-yellow);
+}
+
+/* Filtres rareté */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-chip {
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  background: var(--joe-paper);
+  color: var(--joe-ink);
+  border: 2px solid var(--joe-ink);
+  border-radius: 8px;
+  box-shadow: var(--joe-shadow-sm);
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  background: var(--joe-ink);
+  color: var(--joe-yellow);
+}
+
+/* Grille du Classeur (Bureau) */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 440px) {
+  .cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Carte Option A : image WebP + surcouche stats + bouton pouvoir appui long */
+.card-tile {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  border-radius: 10px;
+  overflow: visible;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.card-image-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2.5px solid var(--joe-ink);
+  box-shadow: var(--joe-shadow-sm);
+  background: #111111;
+}
+
+.card-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Surcouche Option A : icône de compétence en haut à droite (appui long sans menu natif) */
+.skill-hold-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  background: var(--joe-yellow);
+  border: 2.5px solid var(--joe-ink);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--joe-ink);
+  cursor: help;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  padding: 0;
+}
+
+.skill-hold-btn:active {
+  transform: scale(0.92);
+}
+
+/* Surcouche Option A : badges PV / ATQ / VIT au-dessus du pied de carte */
+.stats-overlay {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 9.5%;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.stat-badge {
+  flex: 1;
+  text-align: center;
+  font-size: 0.64rem;
+  font-weight: 900;
+  padding: 2px 3px;
+  border: 2px solid var(--joe-ink);
+  border-radius: 5px;
+  background: var(--joe-paper);
+  color: var(--joe-ink);
+  line-height: 1.1;
+}
+
+.stat-badge.hp {
+  background: #c7f9cc;
+}
+
+.stat-badge.atk {
+  background: #ffd6a5;
+}
+
+.stat-badge.spd {
+  background: #bde0fe;
+}
+
+/* Info-bulle d'appui long (pouvoir) */
+.skill-tooltip {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  width: min(92vw, 420px);
+  z-index: 50;
+  background: var(--joe-ink);
+  color: var(--joe-paper);
+  border: 3px solid var(--joe-yellow);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 5px 5px 0 rgba(17, 17, 17, 0.35);
+  pointer-events: none;
+}
+
+.skill-tooltip-title {
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: var(--joe-yellow);
+  margin-bottom: 4px;
+}
+
+.skill-tooltip-desc {
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+/* Modale carte Full */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(17, 17, 17, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-box {
+  width: min(92vw, 380px);
+  background: var(--joe-paper);
+  border: 3px solid var(--joe-ink);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 6px 6px 0 var(--joe-yellow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-card-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 3px solid var(--joe-ink);
+}
+
+.modal-card-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Navigation basse : les 4 lieux étudiants */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 560px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--joe-paper);
+  border-top: 3px solid var(--joe-ink);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px 10px;
+  background: transparent;
+  border: none;
+  border-right: 2px solid var(--joe-ink);
+  color: var(--joe-ink);
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.nav-item:last-child {
+  border-right: none;
+}
+
+.nav-item .nav-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.nav-item.active {
+  background: var(--joe-yellow);
+}

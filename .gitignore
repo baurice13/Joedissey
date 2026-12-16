@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+tools/card-generator/node_modules/
+
+# Build outputs
+frontend/dist/
+.tgcloud/
+
+# Generated cards (published via GitHub Pages workflow or kept out of tgcloud)
+# Note: dist-cards/ is ignored in git if generated in CI, OR committed if using branch gh-pages.
+# We keep dist-cards/ ignored locally and let CI or local dev generate it cleanly,
+# while frontend/public/cards/ is a dev copy ignored by git.
+frontend/public/cards/
+dist-cards/
+
+# Local env & secrets
+.env
+.env.local
+frontend/.env.local
+tgcloud.local.jsonc
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

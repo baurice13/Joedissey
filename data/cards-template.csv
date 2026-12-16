@@ -1,0 +1,8 @@
+id,base_card_id,set_code,number,name,render_mode,rarity,category,info_line1,info_line2,logo,photo_file,family,hp,atk,spd,energy_cost,active_skill_id,passive_skill_id,exclusive_source
+BAJ-001,BAJ-001,BAJ-2026-01,001,Fresco (BAJ),standard,common,member,P27 - Alto - Vpusso,La Band'à Joe,baj,fresco_baj.jpg,bois,120,24,12,3,shield_front,,
+BAJ-002,BAJ-002,BAJ-2026-01,002,Fresco (OBB),standard,common,member,OBB - PerQ - Soutien,Otter Blast Band,obb,fresco_obb.jpg,perq,130,22,11,3,shield_front,,
+BAJ-003,BAJ-003,BAJ-2026-01,003,Volcanic Cocopuls,standard,rare,fanfare,Fanfare amie,Gros son & énergie,vcp,volcanic_cocopuls.jpg,cuivres_gros,140,30,10,4,aoe_front,,
+BAJ-004,BAJ-004,BAJ-2026-01,004,Le Chigre,fullart,ultra_rare,mascot,Mascotte officielle,Regard vide mais redoutable,baj,le_chigre_fullart.png,joker,125,28,15,2,stun_single,reflect_15,
+BAJ-005,BAJ-005,BAJ-2026-01,005,babaj,fullart,ultra_rare,mascot,Éléphant-Abeille,Âme de la Band'à Joe,baj,babaj_fullart.png,joker,130,26,14,3,buff_team_atk,start_shield,
+BAJ-006,BAJ-001,BAJ-2026-01,006,Fresco (Alt Art),fullart,ultra_rare,member,Illustration Alternative,Même stats que BAJ-001,baj,fresco_alt.png,bois,120,24,12,3,shield_front,,
+BAJ-007,BAJ-007,BAJ-2026-01,007,La Band'à Joe,fullart,secret,fanfare,Toute la fanfare réunie,Carte Exclusive Histoire,baj,la_band_a_joe_fullart.png,joker,145,28,13,4,heal_all,,story_ch3

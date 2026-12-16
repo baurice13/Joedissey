@@ -1,0 +1,19 @@
+{
+  "name": "joedissey",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Joedissey - Jeu de cartes & Autobattler 5v5 (La Band'à Joe) en Mini App Telegram",
+  "scripts": {
+    "dev:front": "npm --prefix frontend run dev",
+    "build:front": "npm --prefix frontend run build",
+    "generate:cards": "node tools/card-generator/index.mjs",
+    "tg:login": "npx tgcloud login",
+    "tg:push": "npm run build:front && npx tgcloud push",
+    "tg:migrate": "npx tgcloud migrate",
+    "tg:test:me": "npx tgcloud run endpoints/getMe '{}' --ctx '{\"initData\":{\"user\":{\"id\":123456,\"first_name\":\"Joe\",\"username\":\"fanfaron_test\"}}}'"
+  },
+  "devDependencies": {
+    "@tgcloud/cli": "latest",
+    "sharp": "^0.34.2"
+  }
+}
