@@ -144,6 +144,7 @@ export const App: React.FC = () => {
         boosters: {
           energy: 6,
           maxEnergy: 6,
+          bonusBoosters: 1,
           rechargeSeconds: 7200,
           nextBoosterInSeconds: null,
         },
@@ -268,15 +269,20 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleOpenBooster = async () => {
-    if (!state || busyAction || state.boosters.energy < 1) return;
+  const handleOpenBooster = async (source: 'gauge' | 'bonus' = 'gauge') => {
+    if (!state || busyAction) return;
+    if (source === 'gauge' && state.boosters.energy < 1) return;
+    if (source === 'bonus' && (state.boosters.bonusBoosters || 0) < 1) return;
     setBusyAction(true);
     setErrorMsg(null);
     try {
-      const res = await callServerless<OpenBoosterResponse>('openBooster');
+      const res = await callServerless<OpenBoosterResponse>('openBooster', { source });
       applyDrawToLocalState(res, false);
       setShowBoostersModal(false);
-      setOpeningPack({ title: '🎺 Booster La Band’à Joe', cards: res.cards });
+      setOpeningPack({
+        title: source === 'bonus' ? '🎁 Booster Quête / Bonus' : '🎺 Booster La Band’à Joe',
+        cards: res.cards,
+      });
       void loadState();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -720,8 +726,10 @@ export const App: React.FC = () => {
                   <span className="hs-notif welcome">🎁</span>
                 )}
                 <span className="obj-mini-timer">
-                  {state?.boosters.energy ?? 0}/{state?.boosters.maxEnergy ?? 6} ·{' '}
-                  {formatShortTimer(countdownSec)}
+                  {state?.boosters.energy ?? 0}/{state?.boosters.maxEnergy ?? 6}
+                  {(state?.boosters.bonusBoosters ?? 0) > 0
+                    ? ` +${state?.boosters.bonusBoosters}🎁`
+                    : ` · ${formatShortTimer(countdownSec)}`}
                 </span>
               </button>
             )}
@@ -996,12 +1004,12 @@ export const App: React.FC = () => {
           MODALES SUPERPOSÉES (concept1.pdf)
          ================================================================ */}
 
-      {/* Modale Boosters (clic sur le Lit dans Ta Chambre) */}
+      {/* Modale Boosters (clic sur le Carton dans Ta Chambre : aperçu booster + choix Jauge vs Quêtes) */}
       {showBoostersModal && state && (
         <div className="modal-backdrop" onClick={() => setShowBoostersModal(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
-              <h3 className="panel-title">🎺 Réserve de Boosters</h3>
+              <h3 className="panel-title">📦 Carton de Boosters</h3>
               <button type="button" className="chip" onClick={() => setShowBoostersModal(false)}>
                 ✕
               </button>
@@ -1018,7 +1026,48 @@ export const App: React.FC = () => {
               </button>
             )}
 
-            <div className="gauge-slots" style={{ margin: '4px 0' }}>
+            <div className="booster-choice-grid">
+              {/* Option 1 : Boosters Jauge 6/6 */}
+              <button
+                type="button"
+                className={`booster-choice-card ${state.boosters.energy > 0 ? 'ready' : ''}`}
+                disabled={busyAction || state.boosters.energy < 1}
+                onClick={() => void handleOpenBooster('gauge')}
+              >
+                <img
+                  src="/ui/booster-full.webp"
+                  alt="Booster BAJ 01"
+                  className="booster-choice-img"
+                  draggable={false}
+                />
+                <div className="booster-choice-title">
+                  Jauge ({state.boosters.energy}/{state.boosters.maxEnergy})
+                </div>
+                <div className="booster-choice-sub">{formatShortTimer(countdownSec)}</div>
+              </button>
+
+              {/* Option 2 : Boosters Quêtes / Bonus */}
+              <button
+                type="button"
+                className={`booster-choice-card ${(state.boosters.bonusBoosters || 0) > 0 ? 'ready bonus' : ''}`}
+                disabled={busyAction || (state.boosters.bonusBoosters || 0) < 1}
+                onClick={() => void handleOpenBooster('bonus')}
+              >
+                <span className="booster-bonus-tag">🎁 Quêtes</span>
+                <img
+                  src="/ui/booster-full.webp"
+                  alt="Booster Quêtes"
+                  className="booster-choice-img"
+                  draggable={false}
+                />
+                <div className="booster-choice-title">
+                  Bonus ({state.boosters.bonusBoosters || 0})
+                </div>
+                <div className="booster-choice-sub">Quêtes · Histoire · Tour</div>
+              </button>
+            </div>
+
+            <div className="gauge-slots" style={{ margin: '2px 0 0' }}>
               {Array.from({ length: state.boosters.maxEnergy }, (_, i) => (
                 <div
                   key={i}
@@ -1026,26 +1075,6 @@ export const App: React.FC = () => {
                 />
               ))}
             </div>
-
-            <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', textAlign: 'center' }}>
-              <strong>
-                {state.boosters.energy} / {state.boosters.maxEnergy}
-              </strong>{' '}
-              dispo · Prochain : <strong>{formatShortTimer(countdownSec)}</strong>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busyAction || state.boosters.energy < 1}
-              onClick={() => void handleOpenBooster()}
-            >
-              {busyAction
-                ? 'Tirage…'
-                : state.boosters.energy > 0
-                  ? '✨ Ouvrir un Booster (5 cartes)'
-                  : `⏳ Recharge (${formatShortTimer(countdownSec)})`}
-            </button>
           </div>
         </div>
       )}

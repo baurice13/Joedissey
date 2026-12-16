@@ -42,6 +42,7 @@ const STANDALONE_ICONS = [
   { src: 'Icon-chambre.png', out: 'nav-chambre.webp', maxDim: 112 },
   { src: 'icon-3dkr.png', out: 'nav-3dkr.webp', maxDim: 112 },
   { src: 'icon-monde.png', out: 'nav-monde.webp', maxDim: 112 },
+  { src: 'Booster-pack-full.png', out: 'booster-full.webp', maxDim: 380 },
 ];
 
 /**

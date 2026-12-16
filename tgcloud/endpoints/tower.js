@@ -135,19 +135,19 @@ export default async function (input, ctx) {
 
     const newPveXp = row.pveXp + xpGained;
     const newPveLevel = 1 + Math.floor(newPveXp / 100);
-    const nextBoosterEnergy = booster.energy + boostersGained;
+    const nextBonusBoosters = (row.bonusBoosters || 0) + boostersGained;
 
     await db
       .update(users)
       .set({
         pveXp: newPveXp,
         pveLevel: newPveLevel,
-        boosterEnergy: nextBoosterEnergy,
+        bonusBoosters: nextBonusBoosters,
       })
       .where(eq(users.telegramId, tgUser.id))
       .run();
 
-    const updatedBooster = computeBoosterState(nextBoosterEnergy, booster.lastBoosterAt, nowSec);
+    const updatedBooster = computeBoosterState(booster.energy, booster.lastBoosterAt, nowSec);
     return {
       seasonId,
       floor: floorDef.floor,
@@ -167,6 +167,7 @@ export default async function (input, ctx) {
       boosters: {
         energy: updatedBooster.energy,
         maxEnergy: updatedBooster.maxEnergy,
+        bonusBoosters: nextBonusBoosters,
         rechargeSeconds: updatedBooster.rechargeSeconds,
         nextBoosterInSeconds: updatedBooster.nextBoosterInSeconds,
       },

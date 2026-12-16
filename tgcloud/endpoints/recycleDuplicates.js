@@ -84,15 +84,15 @@ export default async function (input, ctx) {
     }
 
     const nextTokens = currentTokens - COST_BOOSTER;
-    const nextEnergy = booster.energy + 1;
+    const nextBonus = (row.bonusBoosters || 0) + 1;
 
     await db
       .update(users)
-      .set({ recycleTokens: nextTokens, boosterEnergy: nextEnergy })
+      .set({ recycleTokens: nextTokens, bonusBoosters: nextBonus })
       .where(eq(users.telegramId, tgUser.id))
       .run();
 
-    const updatedBooster = computeBoosterState(nextEnergy, booster.lastBoosterAt, nowSec);
+    const updatedBooster = computeBoosterState(booster.energy, booster.lastBoosterAt, nowSec);
     return {
       ok: true,
       action: 'spendBooster',
@@ -100,6 +100,7 @@ export default async function (input, ctx) {
       boosters: {
         energy: updatedBooster.energy,
         maxEnergy: updatedBooster.maxEnergy,
+        bonusBoosters: nextBonus,
         rechargeSeconds: updatedBooster.rechargeSeconds,
         nextBoosterInSeconds: updatedBooster.nextBoosterInSeconds,
       },

@@ -134,19 +134,19 @@ export default async function (input, ctx) {
 
   await incrementQuest(tgUser.id, 'play_story', 1);
 
-  const nextBoosterEnergy = booster.energy + boostersGained;
+  const nextBonusBoosters = (row.bonusBoosters || 0) + boostersGained;
   await db
     .update(users)
     .set({
       dailyStoryRuns: nextDailyRuns,
       pveXp: newPveXp,
       pveLevel: newPveLevel,
-      boosterEnergy: nextBoosterEnergy,
+      bonusBoosters: nextBonusBoosters,
     })
     .where(eq(users.telegramId, tgUser.id))
     .run();
 
-  const updatedBooster = computeBoosterState(nextBoosterEnergy, booster.lastBoosterAt, nowSec);
+  const updatedBooster = computeBoosterState(booster.energy, booster.lastBoosterAt, nowSec);
   const clearedRows = await db
     .select()
     .from(pveProgress)
@@ -168,6 +168,7 @@ export default async function (input, ctx) {
     boosters: {
       energy: updatedBooster.energy,
       maxEnergy: updatedBooster.maxEnergy,
+      bonusBoosters: nextBonusBoosters,
       rechargeSeconds: updatedBooster.rechargeSeconds,
       nextBoosterInSeconds: updatedBooster.nextBoosterInSeconds,
     },

@@ -67,6 +67,7 @@ export default async function (_input, ctx) {
     boosters: {
       energy: booster.energy,
       maxEnergy: booster.maxEnergy,
+      bonusBoosters: row.bonusBoosters || 0,
       rechargeSeconds: booster.rechargeSeconds,
       nextBoosterInSeconds: booster.nextBoosterInSeconds,
     },

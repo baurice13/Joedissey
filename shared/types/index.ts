@@ -74,6 +74,7 @@ export interface TelegramMeResponse {
 export interface BoosterState {
   energy: number;
   maxEnergy: number;
+  bonusBoosters: number;
   rechargeSeconds: number;
   nextBoosterInSeconds: number | null;
 }

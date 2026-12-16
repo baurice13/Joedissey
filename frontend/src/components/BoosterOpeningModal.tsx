@@ -191,6 +191,19 @@ export const BoosterOpeningModal: React.FC<BoosterOpeningModalProps> = ({
                 draggable={false}
               />
 
+              {/* Trait de lumière dorée façon Pokémon TCG qui suit l'ouverture */}
+              {(ripProgress > 3 || phase === 'ripping') && (
+                <div
+                  className="tcg-light-slit"
+                  style={{ width: `${Math.min(92, Math.max(8, ripProgress * 0.92))}%` }}
+                >
+                  <span className="tcg-light-spark" />
+                </div>
+              )}
+
+              {/* Flash lumineux au moment où le haut s'envole */}
+              {phase === 'ripping' && autoFrame === 5 && <div className="tcg-light-burst" />}
+
               {/* Zone interactive de déchirure calée exactement sur la ligne du haut */}
               <div
                 ref={ripTrackRef}

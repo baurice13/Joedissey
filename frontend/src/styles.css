@@ -2727,6 +2727,136 @@ body {
   }
 }
 
+/* Trait de lumière dorée qui suit l'ouverture du booster (style Pokémon TCG) */
+.tcg-light-slit {
+  position: absolute;
+  left: 4%;
+  top: 29.8%;
+  height: 7px;
+  z-index: 4;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 214, 0, 0.25), #fff9d6 65%, #ffffff 100%);
+  box-shadow:
+    0 0 12px 3px rgba(255, 214, 0, 0.95),
+    0 0 26px 8px rgba(255, 238, 150, 0.75);
+  pointer-events: none;
+}
+
+.tcg-light-spark {
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #fff2a6 45%, rgba(255, 214, 0, 0) 75%);
+  box-shadow: 0 0 18px 6px rgba(255, 230, 110, 0.95);
+}
+
+.tcg-light-burst {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 280px;
+  height: 280px;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 224, 90, 0.85) 35%,
+    rgba(255, 214, 0, 0) 72%
+  );
+  pointer-events: none;
+  animation: lightBurstFlash 360ms ease-out forwards;
+}
+
+@keyframes lightBurstFlash {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* Choix Jauge 6/6 vs Boosters Quêtes/Bonus dans le Carton */
+.booster-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.booster-choice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-med);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 110ms ease, border-color 120ms ease;
+}
+
+.booster-choice-card.ready {
+  background: var(--bg-card);
+  border-color: var(--joe-gold);
+  box-shadow: 0 4px 12px rgba(217, 155, 0, 0.16);
+}
+
+.booster-choice-card.ready.bonus {
+  background: linear-gradient(180deg, #fff9e3 0%, #fffdf8 100%);
+}
+
+.booster-choice-card:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.booster-choice-card:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.booster-choice-img {
+  width: 84px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 5px 8px rgba(29, 27, 24, 0.2));
+  pointer-events: none;
+}
+
+.booster-choice-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.booster-choice-sub {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.booster-bonus-tag {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--joe-yellow);
+  border: 1px solid var(--ink);
+  font-size: 0.62rem;
+  font-weight: 900;
+}
+
 /* === PIONS HEXAGONES EN COMBAT 5v5 === */
 .battle-hex-shell {
   position: relative;

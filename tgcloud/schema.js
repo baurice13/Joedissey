@@ -8,6 +8,7 @@ export const users = table('users', {
   username: text('username'),
   displayName: text('display_name').notNull(),
   boosterEnergy: integer('booster_energy').notNull().default(6),
+  bonusBoosters: integer('bonus_boosters').notNull().default(0),
   lastBoosterAt: integer('last_booster_at').notNull(),
   welcomeClaimed: integer('welcome_claimed').notNull().default(0),
   recycleTokens: integer('recycle_tokens').notNull().default(0),

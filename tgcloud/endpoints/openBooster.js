@@ -13,30 +13,49 @@ import { incrementQuest } from '../lib/quests.js';
 
 /**
  * Ouvre 1 booster (5 cartes, dont 1 ◆ ou mieux garantie) côté serveur (100 % anti-cheat).
+ * - input.source === 'bonus' -> consomme 1 booster de Quête/Bonus (`bonusBoosters`)
+ * - sinon ('gauge')          -> consomme 1 booster de la jauge 6/6 (`boosterEnergy`)
  */
-export default async function (_input, ctx) {
+export default async function (input, ctx) {
   const tgUser = requireTelegramUser(ctx);
-  const { booster, nowSec } = await getOrCreateSyncedUser(tgUser);
+  const { row, booster, nowSec } = await getOrCreateSyncedUser(tgUser);
+  const source = input?.source === 'bonus' ? 'bonus' : 'gauge';
+  const currentBonus = row.bonusBoosters || 0;
 
-  if (booster.energy < 1) {
-    throw new EndpointError('Aucun booster disponible pour le moment. Reviens bientôt !', {
-      code: 'NO_BOOSTER_ENERGY',
-      nextBoosterInSeconds: booster.nextBoosterInSeconds,
-    });
+  let nextEnergy = booster.energy;
+  let nextLastAt = booster.lastBoosterAt;
+  let nextBonus = currentBonus;
+
+  if (source === 'bonus') {
+    if (currentBonus < 1) {
+      throw new EndpointError('Aucun booster de quête / bonus disponible !', {
+        code: 'NO_BONUS_BOOSTER',
+      });
+    }
+    nextBonus = currentBonus - 1;
+    await db
+      .update(users)
+      .set({ bonusBoosters: nextBonus })
+      .where(eq(users.telegramId, tgUser.id))
+      .run();
+  } else {
+    if (booster.energy < 1) {
+      throw new EndpointError('Aucun booster disponible dans la jauge 6/6. Reviens bientôt !', {
+        code: 'NO_BOOSTER_ENERGY',
+        nextBoosterInSeconds: booster.nextBoosterInSeconds,
+      });
+    }
+    nextEnergy = booster.energy - 1;
+    nextLastAt = booster.energy >= MAX_BOOSTERS ? nowSec : booster.lastBoosterAt;
+    await db
+      .update(users)
+      .set({
+        boosterEnergy: nextEnergy,
+        lastBoosterAt: nextLastAt,
+      })
+      .where(eq(users.telegramId, tgUser.id))
+      .run();
   }
-
-  const nextEnergy = booster.energy - 1;
-  // Si la jauge était pleine (6/6), le chrono de 2h repart maintenant.
-  const nextLastAt = booster.energy >= MAX_BOOSTERS ? nowSec : booster.lastBoosterAt;
-
-  await db
-    .update(users)
-    .set({
-      boosterEnergy: nextEnergy,
-      lastBoosterAt: nextLastAt,
-    })
-    .where(eq(users.telegramId, tgUser.id))
-    .run();
 
   const drawnIds = drawBoosterCardIds();
   const granted = await grantCardsToUser(tgUser.id, drawnIds);
@@ -48,6 +67,7 @@ export default async function (_input, ctx) {
     boosters: {
       energy: updatedBooster.energy,
       maxEnergy: updatedBooster.maxEnergy,
+      bonusBoosters: nextBonus,
       rechargeSeconds: updatedBooster.rechargeSeconds,
       nextBoosterInSeconds: updatedBooster.nextBoosterInSeconds,
     },

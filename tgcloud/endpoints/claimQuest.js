@@ -13,7 +13,7 @@ import { getOrInitDailyQuests, QUEST_DEFS, todayUtcDate } from '../lib/quests.js
  */
 export default async function (input, ctx) {
   const tgUser = requireTelegramUser(ctx);
-  const { booster, nowSec } = await getOrCreateSyncedUser(tgUser);
+  const { row, booster, nowSec } = await getOrCreateSyncedUser(tgUser);
 
   const questType = input?.questType;
   const def = QUEST_DEFS.find((q) => q.questType === questType);
@@ -34,14 +34,14 @@ export default async function (input, ctx) {
 
   await db.update(dailyQuests).set({ claimed: 1 }).where(eq(dailyQuests.id, id)).run();
 
-  const nextEnergy = booster.energy + def.rewardBoosters;
+  const nextBonus = (row.bonusBoosters || 0) + def.rewardBoosters;
   await db
     .update(users)
-    .set({ boosterEnergy: nextEnergy })
+    .set({ bonusBoosters: nextBonus })
     .where(eq(users.telegramId, tgUser.id))
     .run();
 
-  const updatedBooster = computeBoosterState(nextEnergy, booster.lastBoosterAt, nowSec);
+  const updatedBooster = computeBoosterState(booster.energy, booster.lastBoosterAt, nowSec);
   const quests = await getOrInitDailyQuests(tgUser.id);
 
   return {
@@ -49,6 +49,7 @@ export default async function (input, ctx) {
     boosters: {
       energy: updatedBooster.energy,
       maxEnergy: updatedBooster.maxEnergy,
+      bonusBoosters: nextBonus,
       rechargeSeconds: updatedBooster.rechargeSeconds,
       nextBoosterInSeconds: updatedBooster.nextBoosterInSeconds,
     },
