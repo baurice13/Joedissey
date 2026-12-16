@@ -20,9 +20,16 @@ interface StoryPanelProps {
   dailyRuns: number;
   dailyLimit: number;
   busy: boolean;
+  onBack: () => void;
   onGoDeckBuilder: () => void;
   onLaunchBattle: (stage: StoryStageDef, playerSlots: FormationSlot[]) => Promise<void>;
 }
+
+const NODE_POSITIONS = [
+  { left: '26%', top: '76%' },
+  { left: '66%', top: '53%' },
+  { left: '34%', top: '28%' },
+];
 
 export const StoryPanel: React.FC<StoryPanelProps> = ({
   story,
@@ -31,13 +38,15 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   deck,
   clearedStages,
   pveLevel,
-  pveXp,
   dailyRuns,
   dailyLimit,
   busy,
+  onBack,
   onGoDeckBuilder,
   onLaunchBattle,
 }) => {
+  const [chapterIdx, setChapterIdx] = useState(0);
+  const [showChapterPicker, setShowChapterPicker] = useState(false);
   const [selectedStage, setSelectedStage] = useState<StoryStageDef | null>(null);
   const [formation, setFormation] = useState<'2-3' | '3-2'>('2-3');
   const [chosenIds, setChosenIds] = useState<string[]>([]);
@@ -45,6 +54,8 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   const [previewCard, setPreviewCard] = useState<CardData | null>(null);
 
   const clearedSet = useMemo(() => new Set(clearedStages), [clearedStages]);
+  const chapter = story.chapters[chapterIdx] || story.chapters[0];
+  const remainingRuns = Math.max(0, dailyLimit - dailyRuns);
 
   const frontSize = formation === '2-3' ? 2 : 3;
   const chosenSlots: FormationSlot[] = useMemo(
@@ -57,6 +68,10 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   );
 
   const openStagePrep = (stage: StoryStageDef) => {
+    if (deck.length !== 10) {
+      onGoDeckBuilder();
+      return;
+    }
     setSelectedStage(stage);
     setFormation('2-3');
     setPrepError(null);
@@ -102,86 +117,92 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
     }
   };
 
-  const xpInLevel = pveXp % 100;
-  const pveBonusPct = Math.max(0, pveLevel - 1) * 3;
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {/* Statut Niveau PvE & Limite quotidienne */}
-      <section className="panel">
-        <div className="panel-header">
-          <h3 className="panel-title">🎺 Niveau Fanfaron : Niv. {pveLevel}</h3>
-          <span className="panel-meta">
-            Combats du jour : {dailyRuns} / {dailyLimit}
-          </span>
-        </div>
-        <div className="progress-track">
-          <div className="progress-fill" style={{ width: `${xpInLevel}%` }} />
-        </div>
-        <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: 6 }}>
-          {xpInLevel}/100 XP · Bonus PvE uniquement : <strong>+{pveBonusPct} % PV & ATQ</strong>
-        </div>
-      </section>
+    <div className="scene-screen">
+      {/* Barre haute minimaliste (concept1.pdf) */}
+      <div className="scene-topbar">
+        <button type="button" className="chip" onClick={onBack}>
+          ← Monde
+        </button>
+        <div className="scene-topbar-title">Histoire</div>
+        <span className="status-badge">
+          ⚡ {remainingRuns}/{dailyLimit} · Niv.{pveLevel}
+        </span>
+      </div>
 
-      {deck.length !== 10 && (
-        <section className="panel welcome-panel">
-          <h3 className="panel-title" style={{ marginBottom: 6 }}>
-            Assemble d’abord ton Deck de 10 cartes
-          </h3>
-          <p style={{ margin: '0 0 10px', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-            Tu pourras ensuite choisir tes 5 titulaires avant chaque combat !
-          </p>
-          <button type="button" className="btn btn-primary" onClick={onGoDeckBuilder}>
-            📚 Aller au Deckbuilder
+      {/* Carte au trésor interactive avec chemin pointillé et croix cliquables */}
+      <div className="scene-canvas histoire-scene">
+        {/* Sélecteur Chapitre en haut à gauche */}
+        <button
+          type="button"
+          className="hotspot-pill chapter-btn"
+          onClick={() => setShowChapterPicker((v) => !v)}
+        >
+          📖 Chapitre {chapter.number} · {chapter.title} ▾
+        </button>
+
+        {showChapterPicker && (
+          <div className="chapter-dropdown">
+            {story.chapters.map((ch, idx) => (
+              <button
+                key={ch.id}
+                type="button"
+                className={`chapter-opt ${idx === chapterIdx ? 'active' : ''}`}
+                onClick={() => {
+                  setChapterIdx(idx);
+                  setShowChapterPicker(false);
+                }}
+              >
+                Chapitre {ch.number} — {ch.title}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Chemin pointillé SVG */}
+        <svg className="story-trail-svg" viewBox="0 0 360 520" preserveAspectRatio="none">
+          <path
+            d="M 95 400 C 165 365, 240 330, 238 275 C 236 220, 140 200, 122 145"
+            fill="none"
+            stroke="rgba(29,27,24,0.38)"
+            strokeWidth="4"
+            strokeDasharray="10 10"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        {/* Croix / Pastilles de combats cliquables */}
+        {chapter.stages.map((stage, idx) => {
+          const pos = NODE_POSITIONS[idx] || { left: '50%', top: '50%' };
+          const cleared = clearedSet.has(stage.id);
+          const isBoss = idx === chapter.stages.length - 1;
+          return (
+            <button
+              key={stage.id}
+              type="button"
+              className={`map-node ${cleared ? 'cleared' : ''} ${isBoss ? 'boss' : ''}`}
+              style={{ left: pos.left, top: pos.top }}
+              disabled={busy}
+              onClick={() => openStagePrep(stage)}
+            >
+              <span className="map-node-mark">{cleared ? '✓' : isBoss ? '👑' : '✕'}</span>
+              <span className="map-node-label">
+                {stage.number} · {stage.title}
+              </span>
+            </button>
+          );
+        })}
+
+        {deck.length !== 10 && (
+          <button
+            type="button"
+            className="hotspot-pill bottom-cta"
+            onClick={onGoDeckBuilder}
+          >
+            🃏 Crée ton Deck (10 cartes) dans le Bureau
           </button>
-        </section>
-      )}
-
-      {/* Liste des 3 chapitres */}
-      {story.chapters.map((chapter) => (
-        <section key={chapter.id} className="panel">
-          <div className="panel-header">
-            <div>
-              <h3 className="panel-title">
-                Chapitre {chapter.number} — {chapter.title}
-              </h3>
-              <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                {chapter.subtitle}
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {chapter.stages.map((stage) => {
-              const cleared = clearedSet.has(stage.id);
-              return (
-                <button
-                  key={stage.id}
-                  type="button"
-                  className={`story-stage-btn ${cleared ? 'cleared' : ''}`}
-                  disabled={deck.length !== 10 || busy}
-                  onClick={() => openStagePrep(stage)}
-                >
-                  <div style={{ textAlign: 'left' }}>
-                    <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>
-                      {cleared ? '✅ ' : '⚔️ '}
-                      {stage.number} · {stage.title}
-                    </div>
-                    <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', marginTop: 2 }}>
-                      {cleared
-                        ? 'Déjà validé (rejouable pour l’XP PvE)'
-                        : `1re victoire : +${stage.firstClearBoosters} booster(s)${
-                            stage.exclusiveCardId ? ' + 👑 Carte Exclusive !' : ''
-                          }`}
-                    </div>
-                  </div>
-                  <span className="chip">{cleared ? 'Rejouer' : 'Jouer'}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+        )}
+      </div>
 
       {/* Modale de préparation 5v5 + dialogue narratif */}
       {selectedStage && (
@@ -201,13 +222,11 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
               </button>
             </div>
 
-            {/* Dialogue court */}
             <div className="story-dialogue">
               <div className="story-speaker">💬 {selectedStage.speaker}</div>
               <div className="story-quote">« {selectedStage.dialogue} »</div>
             </div>
 
-            {/* Aperçu équipe adverse */}
             <div>
               <div className="panel-meta" style={{ marginBottom: 6 }}>
                 Équipe adverse (×{selectedStage.enemyStatMult} · appui long = voir) :
@@ -221,7 +240,9 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                       className={`mini-lineup-item ${slot.row}`}
                       {...(c ? bindEnemyHold(c) : {})}
                     >
-                      {c && <img src={getCardImageUrl(c.thumbPath)} alt={c.name} draggable={false} />}
+                      {c && (
+                        <img src={getCardImageUrl(c.thumbPath)} alt={c.name} draggable={false} />
+                      )}
                       <span>{slot.row === 'front' ? 'AV' : 'AR'}</span>
                     </div>
                   );
@@ -229,7 +250,6 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
               </div>
             </div>
 
-            {/* Choix rapide des 5 titulaires + formation 2-3 ou 3-2 */}
             <div>
               <div className="subtabs" style={{ marginBottom: 8 }}>
                 <button
@@ -249,7 +269,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
               </div>
 
               <div className="panel-meta" style={{ marginBottom: 6 }}>
-                Tes 5 titulaires ({chosenIds.length}/5 — touche une carte pour la retirer) :
+                Tes 5 titulaires ({chosenIds.length}/5 — touche pour retirer) :
               </div>
               <div className="prep-chosen-row">
                 {chosenSlots.map((slot) => {

@@ -31,9 +31,9 @@ import { PvpPanel } from './components/PvpPanel';
 import { StoryPanel } from './components/StoryPanel';
 import { TowerPanel } from './components/TowerPanel';
 
-type LocationTab = 'chambre' | 'bureau' | 'coloc' | 'monde';
+type LocationTab = 'bureau' | 'chambre' | 'coloc' | 'monde';
 type BureauSubTab = 'classeur' | 'deck';
-type MondeSubTab = 'histoire' | 'tour' | 'pvp';
+type MondeView = 'hub' | 'histoire' | 'tour';
 type OwnershipFilter = 'all' | 'owned' | 'missing';
 
 const catalog = catalogRaw as unknown as CardsCatalog;
@@ -52,27 +52,37 @@ const RARITY_TOKEN_VALUE: Record<CardRarity, number> = {
 
 const RARITY_FILTERS: Array<{ key: 'all' | CardRarity; label: string }> = [
   { key: 'all', label: 'Toutes' },
-  { key: 'common', label: '● Commune' },
-  { key: 'uncommon', label: '◆ Peu com.' },
-  { key: 'rare', label: '★ Rare' },
-  { key: 'ultra_rare', label: '★★ Ultra' },
-  { key: 'secret', label: '👑 Secrète' },
+  { key: 'common', label: '●' },
+  { key: 'uncommon', label: '◆' },
+  { key: 'rare', label: '★' },
+  { key: 'ultra_rare', label: '★★' },
+  { key: 'secret', label: '👑' },
 ];
 
-function formatCountdown(totalSec: number | null): string {
-  if (totalSec === null || totalSec <= 0) return 'Jauge pleine !';
+function formatShortTimer(totalSec: number | null): string {
+  if (totalSec === null || totalSec <= 0) return 'FULL';
   const h = Math.floor(totalSec / 3600);
   const m = Math.floor((totalSec % 3600) / 60);
+  if (h > 0) return `${h}h${String(m).padStart(2, '0')}`;
   const s = totalSec % 60;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${h}h ${pad(m)}m ${pad(s)}s`;
+  return `${m}m${String(s).padStart(2, '0')}`;
 }
 
 export const App: React.FC = () => {
+  // Écran d'accueil par défaut : Ta Chambre (concept1.pdf)
   const [tab, setTab] = useState<LocationTab>('chambre');
   const [bureauSubTab, setBureauSubTab] = useState<BureauSubTab>('classeur');
-  const [mondeSubTab, setMondeSubTab] = useState<MondeSubTab>('histoire');
+  const [mondeView, setMondeView] = useState<MondeView>('hub');
   const [pendingPvpRoom, setPendingPvpRoom] = useState<string | null>(null);
+
+  // Overlays / Popups superposés (concept1.pdf)
+  const [showQuestsModal, setShowQuestsModal] = useState(false);
+  const [showBoostersModal, setShowBoostersModal] = useState(false);
+  const [showEventsModal, setShowEventsModal] = useState(false);
+  const [showSocialModal, setShowSocialModal] = useState(false);
+  const [showPvpModal, setShowPvpModal] = useState(false);
+  const [showTokenShop, setShowTokenShop] = useState(false);
+
   const [rarityFilter, setRarityFilter] = useState<'all' | CardRarity>('all');
   const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all');
 
@@ -95,7 +105,6 @@ export const App: React.FC = () => {
   } | null>(null);
 
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
-  const [showTokenShop, setShowTokenShop] = useState(false);
   const [tokenNotice, setTokenNotice] = useState<string | null>(null);
   const [heldSkill, setHeldSkill] = useState<{
     card: CardData;
@@ -106,11 +115,11 @@ export const App: React.FC = () => {
   const loadState = useCallback(async () => {
     setErrorMsg(null);
     if (!isInsideTelegram()) {
-      const localState: PlayerStateResponse = {
+      setState({
         user: {
           telegramId: 0,
           username: 'dev_preview',
-          displayName: 'Fanfaron (Aperçu local)',
+          displayName: 'Fanfaron',
           welcomeClaimed: false,
           recycleTokens: 0,
           pveLevel: 1,
@@ -157,8 +166,7 @@ export const App: React.FC = () => {
           },
         ],
         serverTime: new Date().toISOString(),
-      };
-      setState(localState);
+      });
       setCountdownSec(null);
       setStatus('local');
       return;
@@ -185,8 +193,8 @@ export const App: React.FC = () => {
         const code = startParam.slice(4).trim().toUpperCase();
         if (code) {
           setPendingPvpRoom(code);
-          setTab('monde');
-          setMondeSubTab('pvp');
+          setTab('coloc');
+          setShowPvpModal(true);
         }
       }
     }
@@ -235,23 +243,10 @@ export const App: React.FC = () => {
     setBusyAction(true);
     setErrorMsg(null);
     try {
-      if (status === 'local') {
-        const sample = catalog.cards.slice(0, 10).map((c) => ({
-          cardId: c.id,
-          rarity: c.rarity,
-          isNew: true,
-          newQuantity: 1,
-        }));
-        applyDrawToLocalState(
-          { cards: sample, boosters: state.boosters, uniqueOwned: 10, totalCopies: 10 },
-          true,
-        );
-        setOpeningPack({ title: '🎁 Pack de Bienvenue de Babaj', cards: sample });
-      } else {
-        const res = await callServerless<OpenBoosterResponse>('claimWelcomePack');
-        applyDrawToLocalState(res, true);
-        setOpeningPack({ title: '🎁 Pack de Bienvenue de Babaj', cards: res.cards });
-      }
+      const res = await callServerless<OpenBoosterResponse>('claimWelcomePack');
+      applyDrawToLocalState(res, true);
+      setShowBoostersModal(false);
+      setOpeningPack({ title: '🎁 Pack de Bienvenue de Babaj', cards: res.cards });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
     } finally {
@@ -264,36 +259,11 @@ export const App: React.FC = () => {
     setBusyAction(true);
     setErrorMsg(null);
     try {
-      if (status === 'local') {
-        const nextCollection = { ...state.collection };
-        const drawn: DrawnCardResult[] = Array.from({ length: 5 }, () => {
-          const c = catalog.cards[Math.floor(Math.random() * catalog.cards.length)];
-          const prevQty = nextCollection[c.id] || 0;
-          const newQuantity = prevQty + 1;
-          nextCollection[c.id] = newQuantity;
-          return { cardId: c.id, rarity: c.rarity, isNew: prevQty === 0, newQuantity };
-        });
-        applyDrawToLocalState(
-          {
-            cards: drawn,
-            boosters: {
-              ...state.boosters,
-              energy: state.boosters.energy - 1,
-              nextBoosterInSeconds: 7200,
-            },
-            uniqueOwned: Object.keys(nextCollection).length,
-            totalCopies: Object.values(nextCollection).reduce((a, b) => a + b, 0),
-          },
-          false,
-        );
-        setOpeningPack({ title: '🎺 Booster La Band’à Joe', cards: drawn });
-      } else {
-        const res = await callServerless<OpenBoosterResponse>('openBooster');
-        applyDrawToLocalState(res, false);
-        setOpeningPack({ title: '🎺 Booster La Band’à Joe', cards: res.cards });
-        // Rafraîchit les quêtes quotidiennes (open_booster)
-        void loadState();
-      }
+      const res = await callServerless<OpenBoosterResponse>('openBooster');
+      applyDrawToLocalState(res, false);
+      setShowBoostersModal(false);
+      setOpeningPack({ title: '🎺 Booster La Band’à Joe', cards: res.cards });
+      void loadState();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
     } finally {
@@ -306,18 +276,14 @@ export const App: React.FC = () => {
     setBusyAction(true);
     setErrorMsg(null);
     try {
-      if (status === 'telegram') {
-        const res = await callServerless<{
-          boosters: PlayerStateResponse['boosters'];
-          dailyQuests: DailyQuestItem[];
-        }>('claimQuest', { questType: quest.questType });
-        setState((prev) =>
-          prev
-            ? { ...prev, boosters: res.boosters, dailyQuests: res.dailyQuests }
-            : prev,
-        );
-        setCountdownSec(res.boosters.nextBoosterInSeconds);
-      }
+      const res = await callServerless<{
+        boosters: PlayerStateResponse['boosters'];
+        dailyQuests: DailyQuestItem[];
+      }>('claimQuest', { questType: quest.questType });
+      setState((prev) =>
+        prev ? { ...prev, boosters: res.boosters, dailyQuests: res.dailyQuests } : prev,
+      );
+      setCountdownSec(res.boosters.nextBoosterInSeconds);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
     } finally {
@@ -329,17 +295,13 @@ export const App: React.FC = () => {
     setBusyAction(true);
     setErrorMsg(null);
     try {
-      if (status === 'local') {
-        setState((prev) => (prev ? { ...prev, deck: cardIds, defenseTeam } : prev));
-      } else {
-        const res = await callServerless<{ deck: string[]; defenseTeam: FormationSlot[] }>(
-          'saveDeck',
-          { cardIds, defenseTeam },
-        );
-        setState((prev) =>
-          prev ? { ...prev, deck: res.deck, defenseTeam: res.defenseTeam } : prev,
-        );
-      }
+      const res = await callServerless<{ deck: string[]; defenseTeam: FormationSlot[] }>(
+        'saveDeck',
+        { cardIds, defenseTeam },
+      );
+      setState((prev) =>
+        prev ? { ...prev, deck: res.deck, defenseTeam: res.defenseTeam } : prev,
+      );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
       throw err;
@@ -396,6 +358,8 @@ export const App: React.FC = () => {
     }
   };
 
+  const collection = state?.collection ?? {};
+
   const handleBurnDuplicate = async (card: CardData) => {
     if (busyAction || (collection[card.id] || 0) < 2) return;
     setBusyAction(true);
@@ -421,7 +385,7 @@ export const App: React.FC = () => {
             }
           : prev,
       );
-      setTokenNotice(`♻️ +${res.gainedTokens} jeton(s) gagné(s) ! (Total : ${res.recycleTokens} 🪙)`);
+      setTokenNotice(`♻️ +${res.gainedTokens} jeton(s) ! (Total : ${res.recycleTokens} 🪙)`);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
     } finally {
@@ -458,8 +422,8 @@ export const App: React.FC = () => {
       if (res.boosters) setCountdownSec(res.boosters.nextBoosterInSeconds);
       setTokenNotice(
         action === 'spendBooster'
-          ? '🎺 +1 Booster ajouté dans ta Chambre !'
-          : `✅ ${CARDS_BY_ID[targetCardId || '']?.name || 'Commune'} ajoutée à ton classeur !`,
+          ? '🎺 +1 Booster ajouté sur ton lit !'
+          : `✅ ${CARDS_BY_ID[targetCardId || '']?.name || 'Commune'} ajoutée !`,
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -467,8 +431,6 @@ export const App: React.FC = () => {
       setBusyAction(false);
     }
   };
-
-  const collection = state?.collection ?? {};
 
   const missingCommons = useMemo(
     () =>
@@ -492,331 +454,470 @@ export const App: React.FC = () => {
     id ? (catalog.skills[id] ?? null) : null;
 
   const uniqueOwned = state?.uniqueOwned ?? 0;
-  const totalCopies = state?.totalCopies ?? 0;
-  const duplicatesCount = Math.max(0, totalCopies - uniqueOwned);
-  const completionPct = Math.round((uniqueOwned / Math.max(1, catalog.totalCards)) * 100);
+  const claimableQuests =
+    state?.dailyQuests.filter((q) => !q.claimed && q.progress >= q.target).length ?? 0;
 
   return (
     <div className="app-shell">
-      <header className="top-header">
-        <div className="brand-wrap">
-          <div className="brand-emblem">🎺</div>
-          <div>
-            <h1 className="brand-title">Joedissey</h1>
-            <div className="brand-sub">La Band'à Joe · Set 1</div>
-          </div>
+      {errorMsg && (
+        <div
+          className="panel"
+          style={{
+            margin: '10px 14px 0',
+            borderColor: 'var(--joe-red)',
+            background: '#fff5f5',
+          }}
+        >
+          <strong style={{ color: 'var(--joe-red)' }}>Oups :</strong> {errorMsg}
         </div>
-        <span className="status-badge">
-          <span
-            className={`status-dot ${
-              status === 'telegram' ? 'ok' : status === 'error' ? 'err' : ''
-            }`}
-          />
-          {state ? `${uniqueOwned}/${catalog.totalCards}` : '…'}
-        </span>
-      </header>
+      )}
 
-      <main className="main-content">
-        {errorMsg && (
-          <div className="panel" style={{ borderColor: 'var(--joe-red)', background: '#fff5f5' }}>
-            <strong style={{ color: 'var(--joe-red)' }}>Oups :</strong> {errorMsg}
+      {/* ================================================================
+          1. LE BUREAU (Classeur + Deck 10 cartes)
+         ================================================================ */}
+      {tab === 'bureau' && (
+        <main className="main-content">
+          <div className="scene-topbar" style={{ padding: 0 }}>
+            <div className="scene-topbar-title">📚 Le Bureau</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <button
+                type="button"
+                className="chip active"
+                onClick={() => {
+                  setTokenNotice(null);
+                  setShowTokenShop(true);
+                }}
+              >
+                🪙 {state?.user.recycleTokens ?? 0}
+              </button>
+              <span className="status-badge">
+                {uniqueOwned}/{catalog.totalCards}
+              </span>
+            </div>
           </div>
-        )}
 
-        {/* 1. LA CHAMBRE ÉTUDIANTE */}
-        {tab === 'chambre' && (
-          <>
-            <section className="scene-banner chambre">
-              <div className="scene-kicker">🛏️ Lieu 1 · Accueil</div>
-              <h2 className="scene-title">
-                {state ? `Chambre de ${state.user.displayName}` : 'Ta Chambre étudiante'}
-              </h2>
-              <p className="scene-desc">
-                Ouvre tes boosters, valide tes quêtes du jour et prépare ta prochaine répèt’.
-              </p>
-            </section>
+          <div className="subtabs">
+            <button
+              type="button"
+              className={`subtab-btn ${bureauSubTab === 'classeur' ? 'active' : ''}`}
+              onClick={() => setBureauSubTab('classeur')}
+            >
+              📖 Classeur
+            </button>
+            <button
+              type="button"
+              className={`subtab-btn ${bureauSubTab === 'deck' ? 'active' : ''}`}
+              onClick={() => setBureauSubTab('deck')}
+            >
+              🃏 Deck ({state?.deck.length ?? 0}/10)
+            </button>
+          </div>
 
-            {state && !state.user.welcomeClaimed && (
-              <section className="panel welcome-panel">
-                <div className="panel-header">
-                  <h3 className="panel-title">🎁 Pack de Bienvenue de Babaj</h3>
-                  <span className="panel-meta">10 cartes uniques</span>
+          {bureauSubTab === 'classeur' ? (
+            <>
+              <div className="filter-group" style={{ marginTop: 0 }}>
+                <div className="filter-row">
+                  <button
+                    type="button"
+                    className={`chip ${ownershipFilter === 'all' ? 'active' : ''}`}
+                    onClick={() => setOwnershipFilter('all')}
+                  >
+                    Toutes
+                  </button>
+                  <button
+                    type="button"
+                    className={`chip ${ownershipFilter === 'owned' ? 'active' : ''}`}
+                    onClick={() => setOwnershipFilter('owned')}
+                  >
+                    Possédées ({uniqueOwned})
+                  </button>
+                  <button
+                    type="button"
+                    className={`chip ${ownershipFilter === 'missing' ? 'active' : ''}`}
+                    onClick={() => setOwnershipFilter('missing')}
+                  >
+                    Manquantes
+                  </button>
                 </div>
-                <p style={{ margin: '0 0 12px', fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
-                  Bienvenue dans la fanfare ! Récupère tes 10 premières cartes offertes pour
-                  démarrer ton classeur et ton premier deck.
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={busyAction}
-                  onClick={() => void handleClaimWelcome()}
-                >
-                  {busyAction ? 'Ouverture…' : '🎁 Ouvrir le Pack de Bienvenue'}
-                </button>
-              </section>
-            )}
-
-            <section className="panel">
-              <div className="panel-header">
-                <h3 className="panel-title">Boosters Fanfare</h3>
-                <span className="panel-meta">
-                  {state ? `${state.boosters.energy} / ${state.boosters.maxEnergy}` : '…'}
-                </span>
+                <div className="filter-row">
+                  {RARITY_FILTERS.map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      className={`chip ${rarityFilter === f.key ? 'active' : ''}`}
+                      onClick={() => setRarityFilter(f.key)}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="gauge-slots" aria-label="Jauge de boosters">
-                {Array.from({ length: state?.boosters.maxEnergy ?? 6 }, (_, i) => (
-                  <div
-                    key={i}
-                    className={`gauge-slot ${state && i < state.boosters.energy ? 'filled' : ''}`}
+              <section className="cards-grid">
+                {filteredCards.map((card) => (
+                  <CardTile
+                    key={card.id}
+                    card={card}
+                    quantity={collection[card.id] || 0}
+                    activeSkill={getSkill(card.activeSkillId)}
+                    passiveSkill={getSkill(card.passiveSkillId)}
+                    onSelect={setSelectedCard}
+                    onSkillHoldStart={(c, active, passive) =>
+                      setHeldSkill({ card: c, active, passive })
+                    }
+                    onSkillHoldEnd={() => setHeldSkill(null)}
                   />
                 ))}
+              </section>
+            </>
+          ) : (
+            <DeckBuilderPanel
+              allCards={catalog.cards}
+              skillsById={catalog.skills}
+              collection={collection}
+              savedDeck={state?.deck ?? []}
+              savedDefense={state?.defenseTeam ?? []}
+              busy={busyAction}
+              onSave={handleSaveDeck}
+            />
+          )}
+        </main>
+      )}
+
+      {/* ================================================================
+          2. TA CHAMBRE (Écran d'accueil illustré à zones cliquables)
+         ================================================================ */}
+      {tab === 'chambre' && (
+        <div className="scene-screen">
+          <div className="scene-topbar">
+            <div className="scene-topbar-title">🛏️ Ta Chambre</div>
+            <span className="status-badge">
+              <span
+                className={`status-dot ${
+                  status === 'telegram' ? 'ok' : status === 'error' ? 'err' : ''
+                }`}
+              />
+              {uniqueOwned}/{catalog.totalCards}
+            </span>
+          </div>
+
+          <div className="scene-canvas chambre-scene">
+            {/* 1. La Porte (haut gauche) -> Futurs Events */}
+            <button
+              type="button"
+              className="hotspot-zone hs-door"
+              onClick={() => setShowEventsModal(true)}
+            >
+              <span className="hs-emoji">🚪</span>
+              <span className="hs-label">Events</span>
+            </button>
+
+            {/* 2. Tableau blanc (haut droite) -> Quêtes du jour */}
+            <button
+              type="button"
+              className="hotspot-zone hs-board"
+              onClick={() => setShowQuestsModal(true)}
+            >
+              {claimableQuests > 0 && <span className="hs-notif">{claimableQuests}</span>}
+              <span className="hs-emoji">📋</span>
+              <span className="hs-label">Quêtes</span>
+            </button>
+
+            {/* 3. Le Bureau (bas gauche) -> Raccourci onglet Bureau */}
+            <button
+              type="button"
+              className="hotspot-zone hs-desk"
+              onClick={() => setTab('bureau')}
+            >
+              <span className="hs-emoji">📚</span>
+              <span className="hs-label">Le Bureau</span>
+            </button>
+
+            {/* 4. Le Lit / Réserve de Boosters (bas droite) */}
+            <button
+              type="button"
+              className="hotspot-zone hs-bed"
+              onClick={() => setShowBoostersModal(true)}
+            >
+              {state && !state.user.welcomeClaimed && (
+                <span className="hs-notif welcome">🎁</span>
+              )}
+              <span className="hs-emoji">🎺</span>
+              <span className="hs-label">
+                Boosters ({state?.boosters.energy ?? 0}/{state?.boosters.maxEnergy ?? 6})
+              </span>
+              <span className="hs-timer-badge">{formatShortTimer(countdownSec)}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================
+          3. LE 3DKR (La Coloc : Canapé Social + Table PvP)
+         ================================================================ */}
+      {tab === 'coloc' && (
+        <div className="scene-screen">
+          <div className="scene-topbar">
+            <div className="scene-topbar-title">🛋️ Le 3DKR</div>
+            <span className="status-badge">
+              <span className="status-dot ok" /> Coloc ouverte
+            </span>
+          </div>
+
+          <div className="scene-canvas coloc-scene">
+            {/* Canapé à gauche -> Menu Social (Échanges & Classement) */}
+            <button
+              type="button"
+              className="hotspot-zone hs-sofa"
+              onClick={() => setShowSocialModal(true)}
+            >
+              <span className="hs-emoji">🤝</span>
+              <span className="hs-label">Social & Échanges</span>
+            </button>
+
+            {/* Table basse au centre -> Menu PvP (Draft & Asynchrone) */}
+            <button
+              type="button"
+              className="hotspot-zone hs-table"
+              onClick={() => setShowPvpModal(true)}
+            >
+              <span className="hs-emoji">⚔️</span>
+              <span className="hs-label">Table PvP</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================
+          4. LE MONDE (Hub -> Histoire / Tour / Events)
+         ================================================================ */}
+      {tab === 'monde' && state && (
+        <>
+          {mondeView === 'hub' && (
+            <div className="scene-screen">
+              <div className="scene-topbar">
+                <div className="scene-topbar-title">🗺️ Le Monde</div>
+                <span className="status-badge">Niv. PvE {state.user.pveLevel}</span>
               </div>
 
-              <div className="booster-pack-visual">
-                <div className="booster-foil-icon">
-                  🎺
-                  <span>5 CARTES</span>
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 800, fontSize: '0.92rem', marginBottom: 3 }}>
-                    Booster Set 1 (BAJ-2026)
+              <div className="scene-canvas monde-scene">
+                <button
+                  type="button"
+                  className="world-big-btn"
+                  onClick={() => setMondeView('histoire')}
+                >
+                  <span className="world-big-icon">🗺️</span>
+                  <div>
+                    <div className="world-big-title">Histoire</div>
+                    <div className="world-big-sub">
+                      {state.clearedStages.length}/9 combats · ⚡{' '}
+                      {Math.max(0, state.user.dailyStoryLimit - state.user.dailyStoryRuns)}/
+                      {state.user.dailyStoryLimit}
+                    </div>
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', lineHeight: 1.35 }}>
-                    5 cartes dont <strong>1 ◆ Peu commune ou mieux</strong> garantie.
-                    <br />
-                    Prochain booster : <strong>{formatCountdown(countdownSec)}</strong>
-                  </div>
-                </div>
-              </div>
+                </button>
 
+                <button
+                  type="button"
+                  className="world-big-btn"
+                  onClick={() => setMondeView('tour')}
+                >
+                  <span className="world-big-icon">🗼</span>
+                  <div>
+                    <div className="world-big-title">Tour Mensuelle</div>
+                    <div className="world-big-sub">30 étages · Twists & 👑 Exclusive</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className="world-big-btn muted"
+                  onClick={() => setShowEventsModal(true)}
+                >
+                  <span className="world-big-icon">❓</span>
+                  <div>
+                    <div className="world-big-title">Events</div>
+                    <div className="world-big-sub">Bientôt : Boss & Tournois</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {mondeView === 'histoire' && (
+            <StoryPanel
+              story={story}
+              cardsById={CARDS_BY_ID}
+              skillsById={catalog.skills}
+              deck={state.deck}
+              clearedStages={state.clearedStages}
+              pveLevel={state.user.pveLevel}
+              pveXp={state.user.pveXp}
+              dailyRuns={state.user.dailyStoryRuns}
+              dailyLimit={state.user.dailyStoryLimit}
+              busy={busyAction}
+              onBack={() => setMondeView('hub')}
+              onGoDeckBuilder={() => {
+                setTab('bureau');
+                setBureauSubTab('deck');
+              }}
+              onLaunchBattle={handleLaunchStoryBattle}
+            />
+          )}
+
+          {mondeView === 'tour' && (
+            <TowerPanel
+              myTelegramId={state.user.telegramId}
+              deck={state.deck}
+              cardsById={CARDS_BY_ID}
+              skillsById={catalog.skills}
+              onBack={() => setMondeView('hub')}
+              onGoDeckBuilder={() => {
+                setTab('bureau');
+                setBureauSubTab('deck');
+              }}
+              onTowerBattleDone={({ title, battle, rewards, boosters }) => {
+                setActiveBattle({ stageTitle: title, battle, rewards });
+                setState((prev) => {
+                  if (!prev) return prev;
+                  const nextCol = { ...prev.collection };
+                  if (rewards.exclusiveCardId) {
+                    nextCol[rewards.exclusiveCardId] =
+                      (nextCol[rewards.exclusiveCardId] || 0) + 1;
+                  }
+                  return {
+                    ...prev,
+                    user: {
+                      ...prev.user,
+                      pveLevel: rewards.newPveLevel,
+                      pveXp: rewards.newPveXp,
+                    },
+                    boosters,
+                    collection: nextCol,
+                    uniqueOwned: Object.keys(nextCol).length,
+                    totalCopies: Object.values(nextCol).reduce((a, b) => a + b, 0),
+                  };
+                });
+                setCountdownSec(boosters.nextBoosterInSeconds);
+              }}
+            />
+          )}
+        </>
+      )}
+
+      {/* ================================================================
+          MODALES SUPERPOSÉES (concept1.pdf)
+         ================================================================ */}
+
+      {/* Modale Boosters (clic sur le Lit dans Ta Chambre) */}
+      {showBoostersModal && state && (
+        <div className="modal-backdrop" onClick={() => setShowBoostersModal(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="panel-header" style={{ marginBottom: 0 }}>
+              <h3 className="panel-title">🎺 Réserve de Boosters</h3>
+              <button type="button" className="chip" onClick={() => setShowBoostersModal(false)}>
+                ✕
+              </button>
+            </div>
+
+            {!state.user.welcomeClaimed && (
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={!state || busyAction || state.boosters.energy < 1}
-                onClick={() => void handleOpenBooster()}
+                disabled={busyAction}
+                onClick={() => void handleClaimWelcome()}
               >
-                {busyAction
-                  ? 'Tirage en cours…'
-                  : state && state.boosters.energy > 0
-                    ? `✨ Ouvrir un booster (${state.boosters.energy} dispo)`
-                    : `⏳ Recharge dans ${formatCountdown(countdownSec)}`}
+                🎁 Ouvrir le Pack de Bienvenue (10 cartes)
               </button>
-            </section>
-
-            {/* Quêtes quotidiennes plafonnées */}
-            {state && state.dailyQuests.length > 0 && (
-              <section className="panel">
-                <div className="panel-header">
-                  <h3 className="panel-title">📋 Quêtes du jour</h3>
-                  <span className="panel-meta">Max +3 boosters/jour</span>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {state.dailyQuests.map((q) => {
-                    const done = q.progress >= q.target;
-                    return (
-                      <div key={q.questType} className="quest-row">
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{q.label}</div>
-                          <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
-                            {q.progress} / {q.target} · Récompense : +{q.rewardBoosters} booster
-                          </div>
-                        </div>
-                        {q.claimed ? (
-                          <span className="panel-meta">✅ Fait</span>
-                        ) : done ? (
-                          <button
-                            type="button"
-                            className="quest-claim-btn"
-                            disabled={busyAction}
-                            onClick={() => void handleClaimQuest(q)}
-                          >
-                            Réclamer
-                          </button>
-                        ) : (
-                          <span className="panel-meta">
-                            {q.progress}/{q.target}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
             )}
 
-            <section className="panel">
-              <div className="panel-header">
-                <h3 className="panel-title">Progression du Classeur</h3>
-                <span className="panel-meta">{completionPct} %</span>
-              </div>
-              <div className="progress-track">
-                <div className="progress-fill" style={{ width: `${completionPct}%` }} />
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  marginTop: 8,
-                  fontSize: '0.8rem',
-                  color: 'var(--ink-muted)',
-                }}
-              >
-                <span>
-                  <strong>{uniqueOwned}</strong> / {catalog.totalCards} uniques
-                </span>
-                <span>
-                  <strong>{duplicatesCount}</strong> doublon{duplicatesCount > 1 ? 's' : ''}
-                </span>
-              </div>
-            </section>
-          </>
-        )}
+            <div className="gauge-slots" style={{ margin: '4px 0' }}>
+              {Array.from({ length: state.boosters.maxEnergy }, (_, i) => (
+                <div
+                  key={i}
+                  className={`gauge-slot ${i < state.boosters.energy ? 'filled' : ''}`}
+                />
+              ))}
+            </div>
 
-        {/* 2. LE BUREAU D'ÉTUDIANT (CLASSEUR + DECKBUILDER 10 CARTES) */}
-        {tab === 'bureau' && (
-          <>
-            <section className="scene-banner bureau">
-              <div className="scene-kicker">📚 Lieu 2 · Collection & Decks</div>
-              <h2 className="scene-title">Le Bureau d’étudiant</h2>
-              <p className="scene-desc" style={{ marginBottom: 12 }}>
-                Consulte ton classeur ({uniqueOwned}/{catalog.totalCards}) ou prépare ton deck de 10
-                cartes uniques.
-              </p>
+            <div style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', textAlign: 'center' }}>
+              <strong>
+                {state.boosters.energy} / {state.boosters.maxEnergy}
+              </strong>{' '}
+              dispo · Prochain : <strong>{formatShortTimer(countdownSec)}</strong>
+            </div>
 
-              <div className="subtabs">
-                <button
-                  type="button"
-                  className={`subtab-btn ${bureauSubTab === 'classeur' ? 'active' : ''}`}
-                  onClick={() => setBureauSubTab('classeur')}
-                >
-                  📖 Classeur
-                </button>
-                <button
-                  type="button"
-                  className={`subtab-btn ${bureauSubTab === 'deck' ? 'active' : ''}`}
-                  onClick={() => setBureauSubTab('deck')}
-                >
-                  🃏 Mon Deck ({state?.deck.length ?? 0}/10)
-                </button>
-              </div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busyAction || state.boosters.energy < 1}
+              onClick={() => void handleOpenBooster()}
+            >
+              {busyAction
+                ? 'Tirage…'
+                : state.boosters.energy > 0
+                  ? '✨ Ouvrir un Booster (5 cartes)'
+                  : `⏳ Recharge (${formatShortTimer(countdownSec)})`}
+            </button>
+          </div>
+        </div>
+      )}
 
-              {bureauSubTab === 'classeur' && (
-                <>
-                  <div
-                    className="quest-row"
-                    style={{ marginTop: 10, background: 'var(--bg-card)' }}
-                  >
-                    <div style={{ fontSize: '0.82rem' }}>
-                      <strong>🪙 {state?.user.recycleTokens ?? 0} jetons</strong>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
-                        Touche une carte en doublon (×2) pour la recycler sans erreur
+      {/* Modale Quêtes (clic sur le Tableau blanc dans Ta Chambre) */}
+      {showQuestsModal && state && (
+        <div className="modal-backdrop" onClick={() => setShowQuestsModal(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="panel-header" style={{ marginBottom: 0 }}>
+              <h3 className="panel-title">📋 Tableau de Quêtes</h3>
+              <button type="button" className="chip" onClick={() => setShowQuestsModal(false)}>
+                ✕
+              </button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {state.dailyQuests.map((q) => {
+                const done = q.progress >= q.target;
+                return (
+                  <div key={q.questType} className="quest-row">
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{q.label}</div>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
+                        {q.progress}/{q.target} · +{q.rewardBoosters} booster
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      className="quest-claim-btn"
-                      onClick={() => {
-                        setTokenNotice(null);
-                        setShowTokenShop(true);
-                      }}
-                    >
-                      Dépenser
-                    </button>
-                  </div>
-
-                  <div className="filter-group">
-                  <div className="filter-row">
-                    <button
-                      type="button"
-                      className={`chip ${ownershipFilter === 'all' ? 'active' : ''}`}
-                      onClick={() => setOwnershipFilter('all')}
-                    >
-                      Toutes ({catalog.totalCards})
-                    </button>
-                    <button
-                      type="button"
-                      className={`chip ${ownershipFilter === 'owned' ? 'active' : ''}`}
-                      onClick={() => setOwnershipFilter('owned')}
-                    >
-                      Possédées ({uniqueOwned})
-                    </button>
-                    <button
-                      type="button"
-                      className={`chip ${ownershipFilter === 'missing' ? 'active' : ''}`}
-                      onClick={() => setOwnershipFilter('missing')}
-                    >
-                      Manquantes ({catalog.totalCards - uniqueOwned})
-                    </button>
-                  </div>
-
-                  <div className="filter-row">
-                    {RARITY_FILTERS.map((f) => (
+                    {q.claimed ? (
+                      <span className="panel-meta">✅</span>
+                    ) : done ? (
                       <button
-                        key={f.key}
                         type="button"
-                        className={`chip ${rarityFilter === f.key ? 'active' : ''}`}
-                        onClick={() => setRarityFilter(f.key)}
+                        className="quest-claim-btn"
+                        disabled={busyAction}
+                        onClick={() => void handleClaimQuest(q)}
                       >
-                        {f.label}
+                        Réclamer
                       </button>
-                    ))}
+                    ) : (
+                      <span className="panel-meta">
+                        {q.progress}/{q.target}
+                      </span>
+                    )}
                   </div>
-                </div>
-                </>
-              )}
-            </section>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
-            {bureauSubTab === 'classeur' ? (
-              filteredCards.length === 0 ? (
-                <section className="panel" style={{ textAlign: 'center', padding: 28 }}>
-                  <p style={{ margin: 0, color: 'var(--ink-muted)' }}>
-                    Aucune carte ne correspond à ces filtres pour l’instant.
-                  </p>
-                </section>
-              ) : (
-                <section className="cards-grid">
-                  {filteredCards.map((card) => (
-                    <CardTile
-                      key={card.id}
-                      card={card}
-                      quantity={collection[card.id] || 0}
-                      activeSkill={getSkill(card.activeSkillId)}
-                      passiveSkill={getSkill(card.passiveSkillId)}
-                      onSelect={setSelectedCard}
-                      onSkillHoldStart={(c, active, passive) =>
-                        setHeldSkill({ card: c, active, passive })
-                      }
-                      onSkillHoldEnd={() => setHeldSkill(null)}
-                    />
-                  ))}
-                </section>
-              )
-            ) : (
-              <DeckBuilderPanel
-                allCards={catalog.cards}
-                skillsById={catalog.skills}
-                collection={collection}
-                savedDeck={state?.deck ?? []}
-                savedDefense={state?.defenseTeam ?? []}
-                busy={busyAction}
-                onSave={handleSaveDeck}
-              />
-            )}
-          </>
-        )}
-
-        {/* 3. LE SALON DE COLOC (ÉCHANGES, RECYCLAGE OPTION C, CLASSEMENT) */}
-        {tab === 'coloc' && state && (
-          <>
-            <section className="scene-banner coloc">
-              <div className="scene-kicker">🛋️ Lieu 3 · Social & Échanges</div>
-              <h2 className="scene-title">Le Salon de Coloc</h2>
-              <p className="scene-desc">
-                Échanges 1v1 entre amis (3/jour), recyclage de doublons et classement PvP.
-              </p>
-            </section>
+      {/* Modale Social (clic sur le Canapé du 3DKR) */}
+      {showSocialModal && state && (
+        <div className="modal-backdrop" onClick={() => setShowSocialModal(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="panel-header" style={{ marginBottom: 0 }}>
+              <h3 className="panel-title">🤝 Le 3DKR · Social</h3>
+              <button type="button" className="chip" onClick={() => setShowSocialModal(false)}>
+                ✕
+              </button>
+            </div>
             <ColocPanel
               myTelegramId={state.user.telegramId}
               allCards={catalog.cards}
@@ -833,138 +934,79 @@ export const App: React.FC = () => {
                       }
                     : prev,
                 );
-                if (payload.boosters) {
-                  setCountdownSec(payload.boosters.nextBoosterInSeconds);
-                }
               }}
             />
-          </>
-        )}
+          </div>
+        </div>
+      )}
 
-        {/* 4. LE MONDE (HISTOIRE & PVP DRAFT / ASYNCHRONE) */}
-        {tab === 'monde' && state && (
-          <>
-            <section className="scene-banner monde">
-              <div className="scene-kicker">🗺️ Lieu 4 · Campus & Combats</div>
-              <h2 className="scene-title">Le Monde — CentraleSupélec</h2>
-              <p className="scene-desc" style={{ marginBottom: 12 }}>
-                Mode Histoire scénarisé ou combats PvP 5v5 contre tes potes de la fanfare !
-              </p>
-              <div className="subtabs three">
-                <button
-                  type="button"
-                  className={`subtab-btn ${mondeSubTab === 'histoire' ? 'active' : ''}`}
-                  onClick={() => setMondeSubTab('histoire')}
-                >
-                  📖 Histoire
-                </button>
-                <button
-                  type="button"
-                  className={`subtab-btn ${mondeSubTab === 'tour' ? 'active' : ''}`}
-                  onClick={() => setMondeSubTab('tour')}
-                >
-                  🗼 Tour (30)
-                </button>
-                <button
-                  type="button"
-                  className={`subtab-btn ${mondeSubTab === 'pvp' ? 'active' : ''}`}
-                  onClick={() => setMondeSubTab('pvp')}
-                >
-                  ⚔️ PvP
-                </button>
-              </div>
-            </section>
+      {/* Modale PvP (clic sur la Table basse du 3DKR) */}
+      {showPvpModal && state && (
+        <div className="modal-backdrop" onClick={() => setShowPvpModal(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="panel-header" style={{ marginBottom: 0 }}>
+              <h3 className="panel-title">⚔️ Le 3DKR · Table PvP</h3>
+              <button type="button" className="chip" onClick={() => setShowPvpModal(false)}>
+                ✕
+              </button>
+            </div>
+            <PvpPanel
+              deck={state.deck}
+              cardsById={CARDS_BY_ID}
+              skillsById={catalog.skills}
+              initialRoomCode={pendingPvpRoom}
+              onClearInitialRoom={() => setPendingPvpRoom(null)}
+              onGoDeckBuilder={() => {
+                setShowPvpModal(false);
+                setTab('bureau');
+                setBureauSubTab('deck');
+              }}
+              onShowBattle={(title, battle, winnerLabel, subtitle) => {
+                setShowPvpModal(false);
+                setActiveBattle({
+                  stageTitle: title,
+                  battle,
+                  pvpSummary: { winnerLabel, subtitle },
+                });
+              }}
+            />
+          </div>
+        </div>
+      )}
 
-            {mondeSubTab === 'histoire' ? (
-              <StoryPanel
-                story={story}
-                cardsById={CARDS_BY_ID}
-                skillsById={catalog.skills}
-                deck={state.deck}
-                clearedStages={state.clearedStages}
-                pveLevel={state.user.pveLevel}
-                pveXp={state.user.pveXp}
-                dailyRuns={state.user.dailyStoryRuns}
-                dailyLimit={state.user.dailyStoryLimit}
-                busy={busyAction}
-                onGoDeckBuilder={() => {
-                  setTab('bureau');
-                  setBureauSubTab('deck');
-                }}
-                onLaunchBattle={handleLaunchStoryBattle}
-              />
-            ) : mondeSubTab === 'tour' ? (
-              <TowerPanel
-                myTelegramId={state.user.telegramId}
-                deck={state.deck}
-                cardsById={CARDS_BY_ID}
-                skillsById={catalog.skills}
-                onGoDeckBuilder={() => {
-                  setTab('bureau');
-                  setBureauSubTab('deck');
-                }}
-                onTowerBattleDone={({ title, battle, rewards, boosters }) => {
-                  setActiveBattle({ stageTitle: title, battle, rewards });
-                  setState((prev) => {
-                    if (!prev) return prev;
-                    const nextCol = { ...prev.collection };
-                    if (rewards.exclusiveCardId) {
-                      nextCol[rewards.exclusiveCardId] =
-                        (nextCol[rewards.exclusiveCardId] || 0) + 1;
-                    }
-                    return {
-                      ...prev,
-                      user: {
-                        ...prev.user,
-                        pveLevel: rewards.newPveLevel,
-                        pveXp: rewards.newPveXp,
-                      },
-                      boosters,
-                      collection: nextCol,
-                      uniqueOwned: Object.keys(nextCol).length,
-                      totalCopies: Object.values(nextCol).reduce((a, b) => a + b, 0),
-                    };
-                  });
-                  setCountdownSec(boosters.nextBoosterInSeconds);
-                }}
-              />
-            ) : (
-              <PvpPanel
-                deck={state.deck}
-                cardsById={CARDS_BY_ID}
-                skillsById={catalog.skills}
-                initialRoomCode={pendingPvpRoom}
-                onClearInitialRoom={() => setPendingPvpRoom(null)}
-                onGoDeckBuilder={() => {
-                  setTab('bureau');
-                  setBureauSubTab('deck');
-                }}
-                onShowBattle={(title, battle, winnerLabel, subtitle) => {
-                  setActiveBattle({
-                    stageTitle: title,
-                    battle,
-                    pvpSummary: { winnerLabel, subtitle },
-                  });
-                }}
-              />
-            )}
-          </>
-        )}
-      </main>
+      {/* Modale Futurs Events */}
+      {showEventsModal && (
+        <div className="modal-backdrop" onClick={() => setShowEventsModal(false)}>
+          <div className="modal-box" style={{ textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ fontSize: '2rem' }}>🎉</div>
+            <h3 className="panel-title">Futurs Événements</h3>
+            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--ink-muted)' }}>
+              Boss communautaires, tournois de la fanfare et soirées spéciales arrivent bientôt ici !
+            </p>
+            <button
+              type="button"
+              className="btn btn-dark"
+              onClick={() => setShowEventsModal(false)}
+            >
+              Compris
+            </button>
+          </div>
+        </div>
+      )}
 
-      {/* Info-bulle d'appui long (Option A) */}
+      {/* Info-bulle appui long Option A */}
       {heldSkill && (
         <div className="skill-tooltip" role="tooltip">
           <div className="skill-tooltip-title">
             {heldSkill.card.name} —{' '}
             {heldSkill.active
-              ? `${heldSkill.active.icon} ${heldSkill.active.name} (Énergie ${heldSkill.card.energyCost})`
+              ? `${heldSkill.active.icon} ${heldSkill.active.name} (Én. ${heldSkill.card.energyCost})`
               : '💪 Carte Pures Stats'}
           </div>
           <div className="skill-tooltip-desc">
             {heldSkill.active
               ? heldSkill.active.shortDesc
-              : 'Pas de compétence active : tout le budget passe en stats brutes (PV/ATQ/VIT).'}
+              : 'Pas de compétence active : stats brutes maximisées.'}
             {heldSkill.passive && (
               <div style={{ marginTop: 6, color: 'var(--joe-yellow)' }}>
                 <strong>Passif ({heldSkill.passive.name}) :</strong> {heldSkill.passive.shortDesc}
@@ -974,7 +1016,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Modale Ouverture de Booster style Pokémon TCG Pocket */}
+      {/* Ouverture de Booster style Pokémon TCG Pocket */}
       {openingPack && (
         <BoosterOpeningModal
           title={openingPack.title}
@@ -984,7 +1026,7 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Modale Replay Combat 5v5 */}
+      {/* Replay Combat 5v5 (Pions Hexagones) */}
       {activeBattle && (
         <BattleReplayModal
           stageTitle={activeBattle.stageTitle}
@@ -997,7 +1039,7 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Modale détail Full d'une carte */}
+      {/* Modale détail Full d'une carte (+ Recyclage ciblé) */}
       {selectedCard && (
         <div className="modal-backdrop" onClick={() => setSelectedCard(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
@@ -1019,26 +1061,20 @@ export const App: React.FC = () => {
                     : 'Non possédée'}
                 </span>
               </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: 2 }}>
-                {selectedCard.id} · Score équilibrage {selectedCard.powerScore}
-              </div>
-
               {getSkill(selectedCard.activeSkillId) && (
-                <p style={{ margin: '8px 0 0', fontSize: '0.84rem', lineHeight: 1.4 }}>
+                <p style={{ margin: '6px 0 0', fontSize: '0.84rem', lineHeight: 1.4 }}>
                   {getSkill(selectedCard.activeSkillId)?.icon}{' '}
                   <strong>{getSkill(selectedCard.activeSkillId)?.name} :</strong>{' '}
                   {getSkill(selectedCard.activeSkillId)?.shortDesc}
                 </p>
               )}
               {getSkill(selectedCard.passiveSkillId) && (
-                <p style={{ margin: '5px 0 0', fontSize: '0.84rem', lineHeight: 1.4 }}>
-                  <strong>Passif ({getSkill(selectedCard.passiveSkillId)?.name}) :</strong>{' '}
-                  {getSkill(selectedCard.passiveSkillId)?.shortDesc}
+                <p style={{ margin: '4px 0 0', fontSize: '0.84rem', lineHeight: 1.4 }}>
+                  <strong>Passif :</strong> {getSkill(selectedCard.passiveSkillId)?.shortDesc}
                 </p>
               )}
-
               {tokenNotice && (
-                <p style={{ margin: '8px 0 0', fontSize: '0.8rem', fontWeight: 700, color: 'var(--joe-green)' }}>
+                <p style={{ margin: '6px 0 0', fontSize: '0.8rem', fontWeight: 700, color: 'var(--joe-green)' }}>
                   {tokenNotice}
                 </p>
               )}
@@ -1069,27 +1105,21 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Modale Boutique Jetons (dépenser les jetons recyclés) */}
+      {/* Modale Boutique Jetons */}
       {showTokenShop && state && (
         <div className="modal-backdrop" onClick={() => setShowTokenShop(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
-              <h3 className="panel-title">🪙 Boutique Jetons ({state.user.recycleTokens} 🪙)</h3>
+              <h3 className="panel-title">🪙 Jetons ({state.user.recycleTokens} 🪙)</h3>
               <button type="button" className="chip" onClick={() => setShowTokenShop(false)}>
                 ✕
               </button>
             </div>
-
-            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-              Valeur de recyclage : ● +1 · ◆ +3 · ★ +8 · ★★ +20 · 👑 +40 jetons.
-            </p>
-
             {tokenNotice && (
               <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--joe-green)' }}>
                 {tokenNotice}
               </div>
             )}
-
             <button
               type="button"
               className="btn btn-primary"
@@ -1097,17 +1127,17 @@ export const App: React.FC = () => {
               onClick={() => void handleSpendTokens('spendBooster')}
             >
               {state.user.recycleTokens >= 15
-                ? '🎺 15 jetons → +1 Booster aléatoire'
-                : `15 jetons requis pour 1 Booster (${state.user.recycleTokens}/15)`}
+                ? '🎺 15 🪙 → +1 Booster aléatoire'
+                : `15 🪙 requis pour 1 Booster (${state.user.recycleTokens}/15)`}
             </button>
 
             <div>
               <div className="panel-meta" style={{ marginBottom: 6 }}>
-                ● Finir une Commune manquante (10 jetons) :
+                ● Finir une Commune manquante (10 🪙) :
               </div>
               {missingCommons.length === 0 ? (
                 <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--joe-green)', fontWeight: 700 }}>
-                  Tu as déjà toutes les Communes du Set !
+                  Toutes les Communes possédées !
                 </p>
               ) : (
                 <div className="cards-grid">
@@ -1133,16 +1163,8 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Navigation basse : 4 lieux étudiants */}
-      <nav className="bottom-nav" aria-label="Lieux étudiants">
-        <button
-          type="button"
-          className={`nav-item ${tab === 'chambre' ? 'active' : ''}`}
-          onClick={() => setTab('chambre')}
-        >
-          <span className="nav-icon">🛏️</span>
-          <span>Chambre</span>
-        </button>
+      {/* Navigation basse (ordre exact de concept1.pdf : Bureau | Chambre | Le 3DKR | Monde) */}
+      <nav className="bottom-nav" aria-label="Navigation principale">
         <button
           type="button"
           className={`nav-item ${tab === 'bureau' ? 'active' : ''}`}
@@ -1153,16 +1175,27 @@ export const App: React.FC = () => {
         </button>
         <button
           type="button"
+          className={`nav-item ${tab === 'chambre' ? 'active' : ''}`}
+          onClick={() => setTab('chambre')}
+        >
+          <span className="nav-icon">🛏️</span>
+          <span>Chambre</span>
+        </button>
+        <button
+          type="button"
           className={`nav-item ${tab === 'coloc' ? 'active' : ''}`}
           onClick={() => setTab('coloc')}
         >
           <span className="nav-icon">🛋️</span>
-          <span>Coloc</span>
+          <span>Le 3DKR</span>
         </button>
         <button
           type="button"
           className={`nav-item ${tab === 'monde' ? 'active' : ''}`}
-          onClick={() => setTab('monde')}
+          onClick={() => {
+            setTab('monde');
+            setMondeView('hub');
+          }}
         >
           <span className="nav-icon">🗺️</span>
           <span>Monde</span>

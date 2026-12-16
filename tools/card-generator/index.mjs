@@ -10,10 +10,10 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 const CSV_PATH = path.join(ROOT, 'data', 'cards.csv');
 const RAW_PHOTOS_DIR = path.join(ROOT, 'assets-raw', 'photos');
+const RAW_TOKENS_DIR = path.join(ROOT, 'assets-raw', 'tokens');
 const DIST_FULL_DIR = path.join(ROOT, 'dist-cards', 'full');
 const DIST_THUMB_DIR = path.join(ROOT, 'dist-cards', 'thumb');
-const FRONT_PUBLIC_FULL_DIR = path.join(ROOT, 'frontend', 'public', 'cards', 'full');
-const FRONT_PUBLIC_THUMB_DIR = path.join(ROOT, 'frontend', 'public', 'cards', 'thumb');
+const DIST_TOKEN_DIR = path.join(ROOT, 'dist-cards', 'token');
 const SHARED_JSON_PATH = path.join(ROOT, 'shared', 'data', 'cards.json');
 const TGCLOUD_CARDS_DATA_PATH = path.join(ROOT, 'tgcloud', 'lib', 'cards-data.js');
 
@@ -278,16 +278,40 @@ async function generateCardImages(card, photoFile) {
   const fullBuffer = await pipeline.webp({ quality: 82 }).toBuffer();
   const thumbBuffer = await sharp(fullBuffer).resize(220, 308).webp({ quality: 75 }).toBuffer();
 
-  const fullOut = path.join(DIST_FULL_DIR, `${card.id}.webp`);
-  const thumbOut = path.join(DIST_THUMB_DIR, `${card.id}.webp`);
-  fs.writeFileSync(fullOut, fullBuffer);
-  fs.writeFileSync(thumbOut, thumbBuffer);
+  // Pion hexagone pré-recadré (160x160) : utilise assets-raw/tokens/<id>.png si présent,
+  // sinon recadre intelligemment la photo brute ou le haut de la carte.
+  const customTokenPath = path.join(RAW_TOKENS_DIR, `${card.id}.png`);
+  let tokenBuffer;
+  if (fs.existsSync(customTokenPath)) {
+    tokenBuffer = await sharp(customTokenPath)
+      .resize(160, 160, { fit: 'cover', position: 'centre' })
+      .webp({ quality: 78 })
+      .toBuffer();
+  } else if (hasPhoto) {
+    tokenBuffer = await sharp(photoPath)
+      .resize(160, 160, { fit: 'cover', position: 'attention' })
+      .webp({ quality: 78 })
+      .toBuffer();
+  } else {
+    // Recadre sur l'emblème central de la carte placeholder (zone photo)
+    const cropTop = card.renderMode === 'fullart' ? 75 : 96;
+    tokenBuffer = await sharp(fullBuffer)
+      .extract({ left: 40, top: cropTop, width: 420, height: 370 })
+      .resize(160, 160, { fit: 'cover', position: 'centre' })
+      .webp({ quality: 78 })
+      .toBuffer();
+  }
 
-  // Copie dans frontend/public/cards pour le dev local instantané
-  fs.writeFileSync(path.join(FRONT_PUBLIC_FULL_DIR, `${card.id}.webp`), fullBuffer);
-  fs.writeFileSync(path.join(FRONT_PUBLIC_THUMB_DIR, `${card.id}.webp`), thumbBuffer);
+  fs.writeFileSync(path.join(DIST_FULL_DIR, `${card.id}.webp`), fullBuffer);
+  fs.writeFileSync(path.join(DIST_THUMB_DIR, `${card.id}.webp`), thumbBuffer);
+  fs.writeFileSync(path.join(DIST_TOKEN_DIR, `${card.id}.webp`), tokenBuffer);
 
-  return { fullBytes: fullBuffer.length, thumbBytes: thumbBuffer.length, hasPhoto };
+  return {
+    fullBytes: fullBuffer.length,
+    thumbBytes: thumbBuffer.length,
+    tokenBytes: tokenBuffer.length,
+    hasPhoto,
+  };
 }
 
 async function main() {
@@ -299,8 +323,7 @@ async function main() {
   for (const dir of [
     DIST_FULL_DIR,
     DIST_THUMB_DIR,
-    FRONT_PUBLIC_FULL_DIR,
-    FRONT_PUBLIC_THUMB_DIR,
+    DIST_TOKEN_DIR,
     path.dirname(SHARED_JSON_PATH),
   ]) {
     fs.mkdirSync(dir, { recursive: true });
@@ -312,6 +335,7 @@ async function main() {
   const warnings = [];
   let totalFullBytes = 0;
   let totalThumbBytes = 0;
+  let totalTokenBytes = 0;
 
   for (const row of rows) {
     const id = row.id;
@@ -371,11 +395,13 @@ async function main() {
       powerScore,
       thumbPath: `thumb/${id}.webp`,
       fullPath: `full/${id}.webp`,
+      tokenPath: `token/${id}.webp`,
     };
 
     const stats = await generateCardImages(card, row.photo_file);
     totalFullBytes += stats.fullBytes;
     totalThumbBytes += stats.thumbBytes;
+    totalTokenBytes += stats.tokenBytes;
     cards.push(card);
   }
 
@@ -420,6 +446,7 @@ async function main() {
   console.log(`✅ ${cards.length} cartes générées avec succès !`);
   console.log(`   - full/  : ${(totalFullBytes / 1024).toFixed(1)} Ko total (moy. ${(totalFullBytes / cards.length / 1024).toFixed(1)} Ko/carte)`);
   console.log(`   - thumb/ : ${(totalThumbBytes / 1024).toFixed(1)} Ko total (moy. ${(totalThumbBytes / cards.length / 1024).toFixed(1)} Ko/carte)`);
+  console.log(`   - token/ : ${(totalTokenBytes / 1024).toFixed(1)} Ko total (moy. ${(totalTokenBytes / cards.length / 1024).toFixed(1)} Ko/pion)`);
   console.log(`   - JSON   : ${path.relative(ROOT, SHARED_JSON_PATH)}`);
   if (warnings.length > 0) {
     console.log('\nAvertissements d’équilibrage :');

@@ -16,6 +16,7 @@ interface TowerPanelProps {
   deck: string[];
   cardsById: Record<string, CardData>;
   skillsById: Record<string, SkillDefinition>;
+  onBack: () => void;
   onGoDeckBuilder: () => void;
   onTowerBattleDone: (payload: {
     title: string;
@@ -30,6 +31,7 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
   deck,
   cardsById,
   skillsById,
+  onBack,
   onGoDeckBuilder,
   onTowerBattleDone,
 }) => {
@@ -38,6 +40,8 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const [showPrep, setShowPrep] = useState(false);
+  const [showPastFloors, setShowPastFloors] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [formation, setFormation] = useState<'2-3' | '3-2'>('2-3');
   const [chosenIds, setChosenIds] = useState<string[]>([]);
   const [previewCard, setPreviewCard] = useState<CardData | null>(null);
@@ -114,138 +118,161 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
     }
   };
 
-  if (deck.length !== 10) {
-    return (
-      <section className="panel welcome-panel">
-        <h3 className="panel-title" style={{ marginBottom: 6 }}>
-          Deck de 10 cartes requis pour la Tour
-        </h3>
-        <p style={{ margin: '0 0 10px', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-          Enregistre ton deck de 10 cartes dans le Bureau pour grimper les 30 étages !
-        </p>
-        <button type="button" className="btn btn-primary" onClick={onGoDeckBuilder}>
-          📚 Aller au Deckbuilder
-        </button>
-      </section>
-    );
-  }
-
-  const pct = overview
-    ? Math.round((overview.currentFloor / Math.max(1, overview.totalFloors)) * 100)
-    : 0;
+  const displayFloor = overview
+    ? Math.min(overview.totalFloors, overview.currentFloor + 1)
+    : 1;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="scene-screen">
+      {/* Barre haute minimaliste (concept1.pdf : Étage X + 🏆) */}
+      <div className="scene-topbar">
+        <button type="button" className="chip" onClick={onBack}>
+          ← Monde
+        </button>
+        <div className="scene-topbar-title">
+          {overview?.completed ? 'Tour · 30/30 👑' : `Étage ${displayFloor}`}
+        </div>
+        <button type="button" className="chip" onClick={() => setShowLeaderboard(true)}>
+          🏆 Top
+        </button>
+      </div>
+
       {error && (
         <div className="panel" style={{ borderColor: 'var(--joe-red)', background: '#fff5f5' }}>
           <strong style={{ color: 'var(--joe-red)' }}>Oups :</strong> {error}
         </div>
       )}
 
-      <section className="panel">
-        <div className="panel-header">
-          <h3 className="panel-title">🗼 Tour Mensuelle ({overview?.seasonId || '…'})</h3>
-          <span className="panel-meta">
-            {overview ? `${overview.currentFloor} / ${overview.totalFloors} étages` : '…'}
-          </span>
-        </div>
-        <div className="progress-track">
-          <div className="progress-fill" style={{ width: `${pct}%` }} />
-        </div>
-        <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-          Reset le 1er de chaque mois · +1 Booster tous les 5 étages ·{' '}
-          <strong>👑 Gala de Centrale</strong> à l’étage 30 !
-        </p>
-      </section>
+      {/* Scène verticale de la Tour (concept1.pdf) */}
+      <div className="scene-canvas tour-scene">
+        <div className="tower-building">
+          <div className="tower-windows">
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
 
-      {overview?.completed ? (
-        <section className="panel welcome-panel" style={{ textAlign: 'center' }}>
-          <h3 className="panel-title">👑 Tour terminée (30/30) !</h3>
-          <p style={{ margin: '6px 0 0', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-            Bravo, tu as vaincu le Boss Gala de Centrale ! Rendez-vous le 1er du mois prochain pour
-            la nouvelle saison.
-          </p>
-        </section>
-      ) : (
-        overview?.nextFloor && (
-          <section className="panel">
-            <div className="panel-header">
-              <h3 className="panel-title">{overview.nextFloor.title}</h3>
-              <span className="panel-meta">Ennemis ×{overview.nextFloor.enemyStatMult}</span>
-            </div>
+          {overview?.nextFloor?.twistLabel && (
+            <div className="tower-twist-chip">{overview.nextFloor.twistLabel}</div>
+          )}
 
-            {overview.nextFloor.twistLabel && (
-              <div className="story-dialogue" style={{ marginBottom: 10 }}>
-                <div className="story-speaker">🎲 Twist de l’étage</div>
-                <div className="story-quote">{overview.nextFloor.twistLabel}</div>
-              </div>
-            )}
-
-            <div className="panel-meta" style={{ marginBottom: 6 }}>
-              Équipe de l’étage (appui long = voir) :
-            </div>
-            <div className="mini-lineup" style={{ marginBottom: 12 }}>
-              {overview.nextFloor.enemySlots.map((slot, i) => {
-                const c = cardsById[slot.cardId];
-                return (
-                  <div
-                    key={`${slot.cardId}-${i}`}
-                    className={`mini-lineup-item ${slot.row}`}
-                    {...(c ? bindEnemyHold(c) : {})}
-                  >
-                    {c && (
-                      <img src={getCardImageUrl(c.thumbPath)} alt={c.name} draggable={false} />
-                    )}
-                    <span>{slot.row === 'front' ? 'AV' : 'AR'}</span>
-                  </div>
-                );
-              })}
-            </div>
-
+          {/* Bouton central Combat étage actuel */}
+          {overview?.completed ? (
+            <div className="hotspot-pill tower-center-btn">👑 30/30 Terminée !</div>
+          ) : (
             <button
               type="button"
-              className="btn btn-primary"
+              className="hotspot-pill tower-center-btn"
               disabled={busy}
               onClick={() => {
+                if (deck.length !== 10) {
+                  onGoDeckBuilder();
+                  return;
+                }
                 setFormation('2-3');
                 setChosenIds(deck.slice(0, 5));
                 setShowPrep(true);
               }}
             >
-              ⚔️ Attaquer l’étage {overview.nextFloor.floor}
+              ⚔️ Combat · Étage {displayFloor}
+              {overview?.nextFloor && (
+                <small>Ennemis ×{overview.nextFloor.enemyStatMult}</small>
+              )}
             </button>
-          </section>
-        )
+          )}
+
+          <div className="tower-windows">
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
+
+          {/* Bouton bas : Étages précédents / Paliers */}
+          <button
+            type="button"
+            className="hotspot-pill tower-bottom-btn"
+            onClick={() => setShowPastFloors(true)}
+          >
+            📜 Étages précédents ({overview?.currentFloor ?? 0}/30)
+          </button>
+        </div>
+      </div>
+
+      {/* Modale Étages précédents & Paliers */}
+      {showPastFloors && (
+        <div className="modal-backdrop" onClick={() => setShowPastFloors(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="panel-header" style={{ marginBottom: 0 }}>
+              <h3 className="panel-title">📜 Étages & Paliers ({overview?.seasonId})</h3>
+              <button type="button" className="chip" onClick={() => setShowPastFloors(false)}>
+                ✕
+              </button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: '55vh', overflowY: 'auto' }}>
+              {Array.from({ length: 30 }, (_, i) => {
+                const floor = i + 1;
+                const cleared = (overview?.currentFloor ?? 0) >= floor;
+                const isMilestone = floor % 5 === 0;
+                return (
+                  <div
+                    key={floor}
+                    className={`quest-row ${cleared ? 'me-highlight' : ''}`}
+                    style={{ opacity: cleared || floor === displayFloor ? 1 : 0.6 }}
+                  >
+                    <span>
+                      {cleared ? '✅' : floor === displayFloor ? '⚔️' : '🔒'} Étage {floor}
+                    </span>
+                    <span className="panel-meta">
+                      {floor === 30
+                        ? '👑 Gala de Centrale + 2 Boosters'
+                        : isMilestone
+                          ? '🎁 +1 Booster + Twist'
+                          : 'XP PvE'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
 
-      {/* Classement mensuel de la Tour */}
-      {overview && overview.leaderboard.length > 0 && (
-        <section className="panel">
-          <div className="panel-header">
-            <h3 className="panel-title">🏆 Classement de la Tour</h3>
-            <span className="panel-meta">Saison {overview.seasonId}</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {overview.leaderboard.map((entry) => (
-              <div
-                key={entry.telegramId}
-                className={`quest-row ${entry.telegramId === myTelegramId ? 'me-highlight' : ''}`}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <strong>#{entry.rank}</strong>
-                  <span>
-                    {entry.displayName}
-                    {entry.telegramId === myTelegramId ? ' (Toi)' : ''}
-                  </span>
-                </div>
-                <strong>Étage {entry.floor}/30</strong>
+      {/* Modale Classement Tour */}
+      {showLeaderboard && (
+        <div className="modal-backdrop" onClick={() => setShowLeaderboard(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="panel-header" style={{ marginBottom: 0 }}>
+              <h3 className="panel-title">🏆 Classement Tour ({overview?.seasonId})</h3>
+              <button type="button" className="chip" onClick={() => setShowLeaderboard(false)}>
+                ✕
+              </button>
+            </div>
+            {overview && overview.leaderboard.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {overview.leaderboard.map((entry) => (
+                  <div
+                    key={entry.telegramId}
+                    className={`quest-row ${entry.telegramId === myTelegramId ? 'me-highlight' : ''}`}
+                  >
+                    <span>
+                      <strong>#{entry.rank}</strong> {entry.displayName}
+                    </span>
+                    <strong>Étage {entry.floor}/30</strong>
+                  </div>
+                ))}
               </div>
-            ))}
+            ) : (
+              <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                Personne n’a encore gravi la Tour ce mois-ci. Sois le premier !
+              </p>
+            )}
           </div>
-        </section>
+        </div>
       )}
 
-      {/* Modale prépa 5v5 identique à l'Histoire */}
+      {/* Modale prépa 5v5 */}
       {showPrep && overview?.nextFloor && (
         <div className="modal-backdrop" onClick={() => !busy && setShowPrep(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
@@ -254,6 +281,36 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
               <button type="button" className="chip" onClick={() => setShowPrep(false)}>
                 ✕
               </button>
+            </div>
+
+            {overview.nextFloor.twistLabel && (
+              <div className="story-dialogue">
+                <div className="story-speaker">🎲 Twist de l’étage</div>
+                <div className="story-quote">{overview.nextFloor.twistLabel}</div>
+              </div>
+            )}
+
+            <div>
+              <div className="panel-meta" style={{ marginBottom: 6 }}>
+                Équipe de l’étage (×{overview.nextFloor.enemyStatMult} · appui long = voir) :
+              </div>
+              <div className="mini-lineup">
+                {overview.nextFloor.enemySlots.map((slot, i) => {
+                  const c = cardsById[slot.cardId];
+                  return (
+                    <div
+                      key={`${slot.cardId}-${i}`}
+                      className={`mini-lineup-item ${slot.row}`}
+                      {...(c ? bindEnemyHold(c) : {})}
+                    >
+                      {c && (
+                        <img src={getCardImageUrl(c.thumbPath)} alt={c.name} draggable={false} />
+                      )}
+                      <span>{slot.row === 'front' ? 'AV' : 'AR'}</span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="subtabs">
@@ -275,7 +332,7 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
 
             <div>
               <div className="panel-meta" style={{ marginBottom: 6 }}>
-                Tes 5 titulaires ({chosenIds.length}/5 — touche une carte pour la retirer) :
+                Tes 5 titulaires ({chosenIds.length}/5 — touche pour retirer) :
               </div>
               <div className="prep-chosen-row">
                 {chosenSlots.map((slot) => {

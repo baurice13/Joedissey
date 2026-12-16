@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T11:20:30.874Z",
+  "generatedAt": "2026-12-16T14:51:53.142Z",
   "setCode": "BAJ-2026-01",
   "totalCards": 24,
   "skills": {
@@ -211,7 +211,8 @@
       "exclusiveSource": null,
       "powerScore": 96.8,
       "thumbPath": "thumb/BAJ-001.webp",
-      "fullPath": "full/BAJ-001.webp"
+      "fullPath": "full/BAJ-001.webp",
+      "tokenPath": "token/BAJ-001.webp"
     },
     {
       "id": "BAJ-002",
@@ -235,7 +236,8 @@
       "exclusiveSource": null,
       "powerScore": 95.4,
       "thumbPath": "thumb/BAJ-002.webp",
-      "fullPath": "full/BAJ-002.webp"
+      "fullPath": "full/BAJ-002.webp",
+      "tokenPath": "token/BAJ-002.webp"
     },
     {
       "id": "BAJ-003",
@@ -259,7 +261,8 @@
       "exclusiveSource": null,
       "powerScore": 108,
       "thumbPath": "thumb/BAJ-003.webp",
-      "fullPath": "full/BAJ-003.webp"
+      "fullPath": "full/BAJ-003.webp",
+      "tokenPath": "token/BAJ-003.webp"
     },
     {
       "id": "BAJ-004",
@@ -283,7 +286,8 @@
       "exclusiveSource": null,
       "powerScore": 115.4,
       "thumbPath": "thumb/BAJ-004.webp",
-      "fullPath": "full/BAJ-004.webp"
+      "fullPath": "full/BAJ-004.webp",
+      "tokenPath": "token/BAJ-004.webp"
     },
     {
       "id": "BAJ-005",
@@ -307,7 +311,8 @@
       "exclusiveSource": null,
       "powerScore": 112.7,
       "thumbPath": "thumb/BAJ-005.webp",
-      "fullPath": "full/BAJ-005.webp"
+      "fullPath": "full/BAJ-005.webp",
+      "tokenPath": "token/BAJ-005.webp"
     },
     {
       "id": "BAJ-006",
@@ -331,7 +336,8 @@
       "exclusiveSource": null,
       "powerScore": 96.8,
       "thumbPath": "thumb/BAJ-006.webp",
-      "fullPath": "full/BAJ-006.webp"
+      "fullPath": "full/BAJ-006.webp",
+      "tokenPath": "token/BAJ-006.webp"
     },
     {
       "id": "BAJ-007",
@@ -355,7 +361,8 @@
       "exclusiveSource": "story_ch3",
       "powerScore": 112.4,
       "thumbPath": "thumb/BAJ-007.webp",
-      "fullPath": "full/BAJ-007.webp"
+      "fullPath": "full/BAJ-007.webp",
+      "tokenPath": "token/BAJ-007.webp"
     },
     {
       "id": "BAJ-008",
@@ -379,7 +386,8 @@
       "exclusiveSource": null,
       "powerScore": 99,
       "thumbPath": "thumb/BAJ-008.webp",
-      "fullPath": "full/BAJ-008.webp"
+      "fullPath": "full/BAJ-008.webp",
+      "tokenPath": "token/BAJ-008.webp"
     },
     {
       "id": "BAJ-009",
@@ -403,7 +411,8 @@
       "exclusiveSource": null,
       "powerScore": 99,
       "thumbPath": "thumb/BAJ-009.webp",
-      "fullPath": "full/BAJ-009.webp"
+      "fullPath": "full/BAJ-009.webp",
+      "tokenPath": "token/BAJ-009.webp"
     },
     {
       "id": "BAJ-010",
@@ -427,7 +436,8 @@
       "exclusiveSource": null,
       "powerScore": 102.6,
       "thumbPath": "thumb/BAJ-010.webp",
-      "fullPath": "full/BAJ-010.webp"
+      "fullPath": "full/BAJ-010.webp",
+      "tokenPath": "token/BAJ-010.webp"
     },
     {
       "id": "BAJ-011",
@@ -451,7 +461,8 @@
       "exclusiveSource": null,
       "powerScore": 94.9,
       "thumbPath": "thumb/BAJ-011.webp",
-      "fullPath": "full/BAJ-011.webp"
+      "fullPath": "full/BAJ-011.webp",
+      "tokenPath": "token/BAJ-011.webp"
     },
     {
       "id": "BAJ-012",
@@ -475,7 +486,8 @@
       "exclusiveSource": null,
       "powerScore": 100.5,
       "thumbPath": "thumb/BAJ-012.webp",
-      "fullPath": "full/BAJ-012.webp"
+      "fullPath": "full/BAJ-012.webp",
+      "tokenPath": "token/BAJ-012.webp"
     },
     {
       "id": "BAJ-013",
@@ -499,7 +511,8 @@
       "exclusiveSource": null,
       "powerScore": 101.2,
       "thumbPath": "thumb/BAJ-013.webp",
-      "fullPath": "full/BAJ-013.webp"
+      "fullPath": "full/BAJ-013.webp",
+      "tokenPath": "token/BAJ-013.webp"
     },
     {
       "id": "BAJ-014",
@@ -523,7 +536,8 @@
       "exclusiveSource": null,
       "powerScore": 99,
       "thumbPath": "thumb/BAJ-014.webp",
-      "fullPath": "full/BAJ-014.webp"
+      "fullPath": "full/BAJ-014.webp",
+      "tokenPath": "token/BAJ-014.webp"
     },
     {
       "id": "BAJ-015",
@@ -547,7 +561,8 @@
       "exclusiveSource": null,
       "powerScore": 97.1,
       "thumbPath": "thumb/BAJ-015.webp",
-      "fullPath": "full/BAJ-015.webp"
+      "fullPath": "full/BAJ-015.webp",
+      "tokenPath": "token/BAJ-015.webp"
     },
     {
       "id": "BAJ-016",
@@ -571,7 +586,8 @@
       "exclusiveSource": null,
       "powerScore": 98.9,
       "thumbPath": "thumb/BAJ-016.webp",
-      "fullPath": "full/BAJ-016.webp"
+      "fullPath": "full/BAJ-016.webp",
+      "tokenPath": "token/BAJ-016.webp"
     },
     {
       "id": "BAJ-017",
@@ -595,7 +611,8 @@
       "exclusiveSource": null,
       "powerScore": 97.8,
       "thumbPath": "thumb/BAJ-017.webp",
-      "fullPath": "full/BAJ-017.webp"
+      "fullPath": "full/BAJ-017.webp",
+      "tokenPath": "token/BAJ-017.webp"
     },
     {
       "id": "BAJ-018",
@@ -619,7 +636,8 @@
       "exclusiveSource": null,
       "powerScore": 104.1,
       "thumbPath": "thumb/BAJ-018.webp",
-      "fullPath": "full/BAJ-018.webp"
+      "fullPath": "full/BAJ-018.webp",
+      "tokenPath": "token/BAJ-018.webp"
     },
     {
       "id": "BAJ-019",
@@ -643,7 +661,8 @@
       "exclusiveSource": null,
       "powerScore": 104.6,
       "thumbPath": "thumb/BAJ-019.webp",
-      "fullPath": "full/BAJ-019.webp"
+      "fullPath": "full/BAJ-019.webp",
+      "tokenPath": "token/BAJ-019.webp"
     },
     {
       "id": "BAJ-020",
@@ -667,7 +686,8 @@
       "exclusiveSource": null,
       "powerScore": 104.9,
       "thumbPath": "thumb/BAJ-020.webp",
-      "fullPath": "full/BAJ-020.webp"
+      "fullPath": "full/BAJ-020.webp",
+      "tokenPath": "token/BAJ-020.webp"
     },
     {
       "id": "BAJ-021",
@@ -691,7 +711,8 @@
       "exclusiveSource": null,
       "powerScore": 97.8,
       "thumbPath": "thumb/BAJ-021.webp",
-      "fullPath": "full/BAJ-021.webp"
+      "fullPath": "full/BAJ-021.webp",
+      "tokenPath": "token/BAJ-021.webp"
     },
     {
       "id": "BAJ-022",
@@ -715,7 +736,8 @@
       "exclusiveSource": null,
       "powerScore": 109.8,
       "thumbPath": "thumb/BAJ-022.webp",
-      "fullPath": "full/BAJ-022.webp"
+      "fullPath": "full/BAJ-022.webp",
+      "tokenPath": "token/BAJ-022.webp"
     },
     {
       "id": "BAJ-023",
@@ -739,7 +761,8 @@
       "exclusiveSource": null,
       "powerScore": 112.7,
       "thumbPath": "thumb/BAJ-023.webp",
-      "fullPath": "full/BAJ-023.webp"
+      "fullPath": "full/BAJ-023.webp",
+      "tokenPath": "token/BAJ-023.webp"
     },
     {
       "id": "BAJ-024",
@@ -763,7 +786,8 @@
       "exclusiveSource": "tower_s1",
       "powerScore": 121.6,
       "thumbPath": "thumb/BAJ-024.webp",
-      "fullPath": "full/BAJ-024.webp"
+      "fullPath": "full/BAJ-024.webp",
+      "tokenPath": "token/BAJ-024.webp"
     }
   ]
 }

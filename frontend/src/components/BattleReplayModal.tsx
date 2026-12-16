@@ -254,8 +254,16 @@ export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
           </span>
         )}
 
-        <div className="battle-unit-frame">
-          {card && <img src={getCardImageUrl(card.thumbPath)} alt={u.name} draggable={false} />}
+        <div className={`battle-hex-shell rarity-${card?.rarity || 'common'}`}>
+          <div className="battle-hex-inner">
+            {card && (
+              <img
+                src={getCardImageUrl(card.tokenPath || card.thumbPath)}
+                alt={u.name}
+                draggable={false}
+              />
+            )}
+          </div>
 
           {/* Icône de pouvoir Option A avec appui long en combat */}
           <button

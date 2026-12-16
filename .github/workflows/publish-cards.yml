@@ -46,6 +46,7 @@ jobs:
           mkdir -p _site/cards
           cp -r dist-cards/thumb _site/cards/thumb
           cp -r dist-cards/full _site/cards/full
+          cp -r dist-cards/token _site/cards/token
           echo "Joedissey Cards CDN" > _site/index.html
 
       - name: Configure Pages

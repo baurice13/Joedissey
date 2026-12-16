@@ -50,6 +50,7 @@ export interface CardData {
   powerScore: number;
   thumbPath: string;
   fullPath: string;
+  tokenPath: string;
 }
 
 export interface CardsCatalog {
