@@ -15,6 +15,7 @@ const DIST_THUMB_DIR = path.join(ROOT, 'dist-cards', 'thumb');
 const FRONT_PUBLIC_FULL_DIR = path.join(ROOT, 'frontend', 'public', 'cards', 'full');
 const FRONT_PUBLIC_THUMB_DIR = path.join(ROOT, 'frontend', 'public', 'cards', 'thumb');
 const SHARED_JSON_PATH = path.join(ROOT, 'shared', 'data', 'cards.json');
+const TGCLOUD_CARDS_DATA_PATH = path.join(ROOT, 'tgcloud', 'lib', 'cards-data.js');
 
 const RARITY_META = {
   common: {
@@ -387,6 +388,34 @@ async function main() {
   };
 
   fs.writeFileSync(SHARED_JSON_PATH, JSON.stringify(catalog, null, 2), 'utf8');
+
+  // Génère un module JS léger côté serveur tgcloud (pour tirage anti-cheat + moteur combat)
+  fs.mkdirSync(path.dirname(TGCLOUD_CARDS_DATA_PATH), { recursive: true });
+  const boosterPool = { common: [], uncommon: [], rare: [], ultra_rare: [], secret: [] };
+  const allCardsLite = [];
+  const cardsById = {};
+  for (const c of cards) {
+    const lite = {
+      id: c.id,
+      baseCardId: c.baseCardId,
+      name: c.name,
+      rarity: c.rarity,
+      hp: c.hp,
+      atk: c.atk,
+      spd: c.spd,
+      energyCost: c.energyCost,
+      activeSkillId: c.activeSkillId,
+      passiveSkillId: c.passiveSkillId,
+      exclusiveSource: c.exclusiveSource,
+    };
+    allCardsLite.push(lite);
+    cardsById[c.id] = lite;
+    if (!c.exclusiveSource && boosterPool[c.rarity]) {
+      boosterPool[c.rarity].push(c.id);
+    }
+  }
+  const serverModule = `// Généré automatiquement par tools/card-generator/index.mjs — ne pas éditer à la main.\nexport const BOOSTER_POOL = ${JSON.stringify(boosterPool, null, 2)};\nexport const CARDS_META = ${JSON.stringify(allCardsLite)};\nexport const CARDS_BY_ID = ${JSON.stringify(cardsById)};\n`;
+  fs.writeFileSync(TGCLOUD_CARDS_DATA_PATH, serverModule, 'utf8');
 
   console.log(`✅ ${cards.length} cartes générées avec succès !`);
   console.log(`   - full/  : ${(totalFullBytes / 1024).toFixed(1)} Ko total (moy. ${(totalFullBytes / cards.length / 1024).toFixed(1)} Ko/carte)`);

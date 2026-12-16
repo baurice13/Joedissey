@@ -12,5 +12,11 @@
         }
       }
     ]
+  },
+  "schedules": {
+    "daily-reset": {
+      "cron": "0 0 * * *",
+      "task": "dailyReset"
+    }
   }
 }

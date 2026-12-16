@@ -1,11 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import catalogRaw from '../../shared/data/cards.json';
+import storyRaw from '../../shared/data/story.json';
 import type {
   CardData,
   CardRarity,
   CardsCatalog,
+  DailyQuestItem,
+  DrawnCardResult,
+  FormationSlot,
+  OpenBoosterResponse,
+  PlayerStateResponse,
+  PlayStoryResponse,
   SkillDefinition,
-  TelegramMeResponse,
+  StoryCatalog,
+  StoryStageDef,
 } from '../../shared/types';
 import {
   callServerless,
@@ -13,24 +21,62 @@ import {
   getTelegramWebApp,
   isInsideTelegram,
 } from './api/serverless';
+import { BattleReplayModal } from './components/BattleReplayModal';
+import { BoosterOpeningModal } from './components/BoosterOpeningModal';
 import { CardTile } from './components/CardTile';
+import { DeckBuilderPanel } from './components/DeckBuilderPanel';
+import { StoryPanel } from './components/StoryPanel';
 
 type LocationTab = 'chambre' | 'bureau' | 'coloc' | 'monde';
+type BureauSubTab = 'classeur' | 'deck';
+type OwnershipFilter = 'all' | 'owned' | 'missing';
 
 const catalog = catalogRaw as unknown as CardsCatalog;
+const story = storyRaw as unknown as StoryCatalog;
+const CARDS_BY_ID: Record<string, CardData> = Object.fromEntries(
+  catalog.cards.map((c) => [c.id, c]),
+);
 
 const RARITY_FILTERS: Array<{ key: 'all' | CardRarity; label: string }> = [
   { key: 'all', label: 'Toutes' },
-  { key: 'common', label: '●' },
-  { key: 'uncommon', label: '◆' },
-  { key: 'rare', label: '★' },
-  { key: 'ultra_rare', label: '★★' },
-  { key: 'secret', label: '👑' },
+  { key: 'common', label: '● Commune' },
+  { key: 'uncommon', label: '◆ Peu com.' },
+  { key: 'rare', label: '★ Rare' },
+  { key: 'ultra_rare', label: '★★ Ultra' },
+  { key: 'secret', label: '👑 Secrète' },
 ];
+
+function formatCountdown(totalSec: number | null): string {
+  if (totalSec === null || totalSec <= 0) return 'Jauge pleine !';
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${h}h ${pad(m)}m ${pad(s)}s`;
+}
 
 export const App: React.FC = () => {
   const [tab, setTab] = useState<LocationTab>('chambre');
+  const [bureauSubTab, setBureauSubTab] = useState<BureauSubTab>('classeur');
   const [rarityFilter, setRarityFilter] = useState<'all' | CardRarity>('all');
+  const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all');
+
+  const [state, setState] = useState<PlayerStateResponse | null>(null);
+  const [status, setStatus] = useState<'loading' | 'telegram' | 'local' | 'error'>('loading');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState(false);
+
+  const [countdownSec, setCountdownSec] = useState<number | null>(null);
+  const [openingPack, setOpeningPack] = useState<{
+    title: string;
+    cards: DrawnCardResult[];
+  } | null>(null);
+
+  const [activeBattle, setActiveBattle] = useState<{
+    stageTitle: string;
+    result: PlayStoryResponse;
+  } | null>(null);
+
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
   const [heldSkill, setHeldSkill] = useState<{
     card: CardData;
@@ -38,37 +84,76 @@ export const App: React.FC = () => {
     passive: SkillDefinition | null;
   } | null>(null);
 
-  const [authStatus, setAuthStatus] = useState<'loading' | 'telegram' | 'local' | 'error'>('loading');
-  const [me, setMe] = useState<TelegramMeResponse | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
-
-  const fetchMe = async () => {
-    setAuthStatus('loading');
-    setAuthError(null);
-
+  const loadState = useCallback(async () => {
+    setErrorMsg(null);
     if (!isInsideTelegram()) {
-      setMe({
-        telegramId: 0,
-        firstName: 'Fanfaron',
-        lastName: 'Local',
-        username: 'dev_preview',
-        displayName: 'Fanfaron (Aperçu local)',
-        startParam: null,
+      const localState: PlayerStateResponse = {
+        user: {
+          telegramId: 0,
+          username: 'dev_preview',
+          displayName: 'Fanfaron (Aperçu local)',
+          welcomeClaimed: false,
+          pveLevel: 1,
+          pveXp: 0,
+          dailyStoryRuns: 0,
+          dailyStoryLimit: story.dailyStoryLimit,
+        },
+        boosters: {
+          energy: 6,
+          maxEnergy: 6,
+          rechargeSeconds: 7200,
+          nextBoosterInSeconds: null,
+        },
+        collection: {},
+        uniqueOwned: 0,
+        totalCopies: 0,
+        deck: [],
+        defenseTeam: [],
+        clearedStages: [],
+        dailyQuests: [
+          {
+            questType: 'open_booster',
+            label: 'Ouvrir 1 booster',
+            progress: 0,
+            target: 1,
+            claimed: false,
+            rewardBoosters: 1,
+          },
+          {
+            questType: 'play_story',
+            label: 'Jouer 1 combat d’Histoire',
+            progress: 0,
+            target: 1,
+            claimed: false,
+            rewardBoosters: 1,
+          },
+          {
+            questType: 'win_story',
+            label: 'Gagner 2 combats d’Histoire',
+            progress: 0,
+            target: 2,
+            claimed: false,
+            rewardBoosters: 1,
+          },
+        ],
         serverTime: new Date().toISOString(),
-      });
-      setAuthStatus('local');
+      };
+      setState(localState);
+      setCountdownSec(null);
+      setStatus('local');
       return;
     }
 
     try {
-      const res = await callServerless<TelegramMeResponse>('getMe');
-      setMe(res);
-      setAuthStatus('telegram');
+      const res = await callServerless<PlayerStateResponse>('getState');
+      setState(res);
+      setCountdownSec(res.boosters.nextBoosterInSeconds);
+      setStatus('telegram');
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : String(err));
-      setAuthStatus('error');
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+      setStatus('error');
     }
-  };
+  }, []);
 
   useEffect(() => {
     const tg = getTelegramWebApp();
@@ -76,142 +161,583 @@ export const App: React.FC = () => {
       tg.ready();
       tg.expand();
     }
-    void fetchMe();
-  }, []);
+    void loadState();
+  }, [loadState]);
+
+  useEffect(() => {
+    if (countdownSec === null) return;
+    const timer = window.setInterval(() => {
+      setCountdownSec((prev) => {
+        if (prev === null) return null;
+        if (prev <= 1) {
+          void loadState();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [countdownSec !== null, loadState]);
+
+  const applyDrawToLocalState = (res: OpenBoosterResponse, markWelcome: boolean) => {
+    setState((prev) => {
+      if (!prev) return prev;
+      const nextCollection = { ...prev.collection };
+      for (const item of res.cards) {
+        nextCollection[item.cardId] = item.newQuantity;
+      }
+      return {
+        ...prev,
+        user: {
+          ...prev.user,
+          welcomeClaimed: markWelcome ? true : prev.user.welcomeClaimed,
+        },
+        boosters: res.boosters,
+        collection: nextCollection,
+        uniqueOwned: res.uniqueOwned,
+        totalCopies: res.totalCopies,
+      };
+    });
+    setCountdownSec(res.boosters.nextBoosterInSeconds);
+  };
+
+  const handleClaimWelcome = async () => {
+    if (!state || busyAction) return;
+    setBusyAction(true);
+    setErrorMsg(null);
+    try {
+      if (status === 'local') {
+        const sample = catalog.cards.slice(0, 10).map((c) => ({
+          cardId: c.id,
+          rarity: c.rarity,
+          isNew: true,
+          newQuantity: 1,
+        }));
+        applyDrawToLocalState(
+          { cards: sample, boosters: state.boosters, uniqueOwned: 10, totalCopies: 10 },
+          true,
+        );
+        setOpeningPack({ title: '🎁 Pack de Bienvenue de Babaj', cards: sample });
+      } else {
+        const res = await callServerless<OpenBoosterResponse>('claimWelcomePack');
+        applyDrawToLocalState(res, true);
+        setOpeningPack({ title: '🎁 Pack de Bienvenue de Babaj', cards: res.cards });
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleOpenBooster = async () => {
+    if (!state || busyAction || state.boosters.energy < 1) return;
+    setBusyAction(true);
+    setErrorMsg(null);
+    try {
+      if (status === 'local') {
+        const nextCollection = { ...state.collection };
+        const drawn: DrawnCardResult[] = Array.from({ length: 5 }, () => {
+          const c = catalog.cards[Math.floor(Math.random() * catalog.cards.length)];
+          const prevQty = nextCollection[c.id] || 0;
+          const newQuantity = prevQty + 1;
+          nextCollection[c.id] = newQuantity;
+          return { cardId: c.id, rarity: c.rarity, isNew: prevQty === 0, newQuantity };
+        });
+        applyDrawToLocalState(
+          {
+            cards: drawn,
+            boosters: {
+              ...state.boosters,
+              energy: state.boosters.energy - 1,
+              nextBoosterInSeconds: 7200,
+            },
+            uniqueOwned: Object.keys(nextCollection).length,
+            totalCopies: Object.values(nextCollection).reduce((a, b) => a + b, 0),
+          },
+          false,
+        );
+        setOpeningPack({ title: '🎺 Booster La Band’à Joe', cards: drawn });
+      } else {
+        const res = await callServerless<OpenBoosterResponse>('openBooster');
+        applyDrawToLocalState(res, false);
+        setOpeningPack({ title: '🎺 Booster La Band’à Joe', cards: res.cards });
+        // Rafraîchit les quêtes quotidiennes (open_booster)
+        void loadState();
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleClaimQuest = async (quest: DailyQuestItem) => {
+    if (busyAction || quest.claimed || quest.progress < quest.target) return;
+    setBusyAction(true);
+    setErrorMsg(null);
+    try {
+      if (status === 'telegram') {
+        const res = await callServerless<{
+          boosters: PlayerStateResponse['boosters'];
+          dailyQuests: DailyQuestItem[];
+        }>('claimQuest', { questType: quest.questType });
+        setState((prev) =>
+          prev
+            ? { ...prev, boosters: res.boosters, dailyQuests: res.dailyQuests }
+            : prev,
+        );
+        setCountdownSec(res.boosters.nextBoosterInSeconds);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleSaveDeck = async (cardIds: string[], defenseTeam: FormationSlot[]) => {
+    setBusyAction(true);
+    setErrorMsg(null);
+    try {
+      if (status === 'local') {
+        setState((prev) => (prev ? { ...prev, deck: cardIds, defenseTeam } : prev));
+      } else {
+        const res = await callServerless<{ deck: string[]; defenseTeam: FormationSlot[] }>(
+          'saveDeck',
+          { cardIds, defenseTeam },
+        );
+        setState((prev) =>
+          prev ? { ...prev, deck: res.deck, defenseTeam: res.defenseTeam } : prev,
+        );
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+      throw err;
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleLaunchStoryBattle = async (
+    stage: StoryStageDef,
+    playerSlots: FormationSlot[],
+  ) => {
+    setBusyAction(true);
+    setErrorMsg(null);
+    try {
+      const res = await callServerless<PlayStoryResponse>('playStoryStage', {
+        stageId: stage.id,
+        playerSlots,
+      });
+      setActiveBattle({
+        stageTitle: `${stage.number} · ${stage.title}`,
+        result: res,
+      });
+      setState((prev) => {
+        if (!prev) return prev;
+        const nextCollection = { ...prev.collection };
+        if (res.rewards.exclusiveCardId) {
+          nextCollection[res.rewards.exclusiveCardId] =
+            (nextCollection[res.rewards.exclusiveCardId] || 0) + 1;
+        }
+        return {
+          ...prev,
+          user: {
+            ...prev.user,
+            pveLevel: res.rewards.newPveLevel,
+            pveXp: res.rewards.newPveXp,
+            dailyStoryRuns: res.dailyStoryRuns,
+          },
+          boosters: res.boosters,
+          collection: nextCollection,
+          uniqueOwned: Object.keys(nextCollection).length,
+          totalCopies: Object.values(nextCollection).reduce((a, b) => a + b, 0),
+          clearedStages: res.clearedStages,
+          dailyQuests: res.dailyQuests,
+        };
+      });
+      setCountdownSec(res.boosters.nextBoosterInSeconds);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+      throw err;
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const collection = state?.collection ?? {};
 
   const filteredCards = useMemo(() => {
-    if (rarityFilter === 'all') return catalog.cards;
-    return catalog.cards.filter((c) => c.rarity === rarityFilter);
-  }, [rarityFilter]);
+    return catalog.cards.filter((card) => {
+      if (rarityFilter !== 'all' && card.rarity !== rarityFilter) return false;
+      const qty = collection[card.id] || 0;
+      if (ownershipFilter === 'owned' && qty === 0) return false;
+      if (ownershipFilter === 'missing' && qty > 0) return false;
+      return true;
+    });
+  }, [rarityFilter, ownershipFilter, collection]);
 
   const getSkill = (id: string | null): SkillDefinition | null =>
     id ? (catalog.skills[id] ?? null) : null;
 
+  const uniqueOwned = state?.uniqueOwned ?? 0;
+  const totalCopies = state?.totalCopies ?? 0;
+  const duplicatesCount = Math.max(0, totalCopies - uniqueOwned);
+  const completionPct = Math.round((uniqueOwned / Math.max(1, catalog.totalCards)) * 100);
+
   return (
     <div className="app-shell">
-      <header className="top-banner">
-        <div>
-          <h1 className="brand-title">🎺 Joedissey</h1>
-          <div className="brand-sub">La Band'à Joe · Phase 0</div>
+      <header className="top-header">
+        <div className="brand-wrap">
+          <div className="brand-emblem">🎺</div>
+          <div>
+            <h1 className="brand-title">Joedissey</h1>
+            <div className="brand-sub">La Band'à Joe · Set 1</div>
+          </div>
         </div>
-        <span
-          className={`pill ${
-            authStatus === 'telegram' ? 'ok' : authStatus === 'error' ? 'err' : 'local'
-          }`}
-        >
-          {authStatus === 'telegram' && '● Telegram OK'}
-          {authStatus === 'local' && '◆ Dev Local'}
-          {authStatus === 'loading' && '… Connexion'}
-          {authStatus === 'error' && '✕ Erreur Auth'}
+        <span className="status-badge">
+          <span
+            className={`status-dot ${
+              status === 'telegram' ? 'ok' : status === 'error' ? 'err' : ''
+            }`}
+          />
+          {state ? `${uniqueOwned}/${catalog.totalCards}` : '…'}
         </span>
       </header>
 
       <main className="main-content">
+        {errorMsg && (
+          <div className="panel" style={{ borderColor: 'var(--joe-red)', background: '#fff5f5' }}>
+            <strong style={{ color: 'var(--joe-red)' }}>Oups :</strong> {errorMsg}
+          </div>
+        )}
+
+        {/* 1. LA CHAMBRE ÉTUDIANTE */}
         {tab === 'chambre' && (
           <>
-            <section className="neo-card yellow">
-              <h2>🛏️ La Chambre étudiante</h2>
-              <p>
-                {me
-                  ? `Salut ${me.displayName}${me.username ? ` (@${me.username})` : ''} !`
-                  : 'Connexion à Telegram Serverless en cours...'}
+            <section className="scene-banner chambre">
+              <div className="scene-kicker">🛏️ Lieu 1 · Accueil</div>
+              <h2 className="scene-title">
+                {state ? `Chambre de ${state.user.displayName}` : 'Ta Chambre étudiante'}
+              </h2>
+              <p className="scene-desc">
+                Ouvre tes boosters, valide tes quêtes du jour et prépare ta prochaine répèt’.
               </p>
-              {authStatus === 'telegram' && me && (
-                <p>
-                  <strong>Auth vérifiée côté serveur</strong> (ID Telegram : <code>{me.telegramId}</code>)
+            </section>
+
+            {state && !state.user.welcomeClaimed && (
+              <section className="panel welcome-panel">
+                <div className="panel-header">
+                  <h3 className="panel-title">🎁 Pack de Bienvenue de Babaj</h3>
+                  <span className="panel-meta">10 cartes uniques</span>
+                </div>
+                <p style={{ margin: '0 0 12px', fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
+                  Bienvenue dans la fanfare ! Récupère tes 10 premières cartes offertes pour
+                  démarrer ton classeur et ton premier deck.
                 </p>
-              )}
-              {authStatus === 'local' && (
-                <p>
-                  Tu consultes la Mini App dans un navigateur classique. Une fois poussée sur{' '}
-                  <code>tgcloud</code>, elle affichera ton vrai pseudo Telegram vérifié par le serveur.
-                </p>
-              )}
-              {authStatus === 'error' && (
-                <p>
-                  <strong>Erreur :</strong> {authError}
-                </p>
-              )}
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-                <button type="button" className="neo-btn dark" onClick={() => setTab('bureau')}>
-                  📚 Voir les {catalog.totalCards} cartes
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={busyAction}
+                  onClick={() => void handleClaimWelcome()}
+                >
+                  {busyAction ? 'Ouverture…' : '🎁 Ouvrir le Pack de Bienvenue'}
                 </button>
-                <button type="button" className="neo-btn" onClick={() => void fetchMe()}>
-                  ↻ Retester getMe
-                </button>
+              </section>
+            )}
+
+            <section className="panel">
+              <div className="panel-header">
+                <h3 className="panel-title">Boosters Fanfare</h3>
+                <span className="panel-meta">
+                  {state ? `${state.boosters.energy} / ${state.boosters.maxEnergy}` : '…'}
+                </span>
               </div>
-            </section>
 
-            <section className="neo-card">
-              <h2>📦 Boosters (Phase 1)</h2>
-              <p>
-                La jauge de <strong>6 boosters max</strong> (1 toutes les 2h, 5 cartes par booster) arrive
-                juste après cette Phase 0 !
-              </p>
-            </section>
-          </>
-        )}
-
-        {tab === 'bureau' && (
-          <>
-            <section className="neo-card">
-              <h2>📚 Le Bureau — Classeur ({filteredCards.length} / {catalog.totalCards})</h2>
-              <p style={{ marginBottom: 10 }}>
-                <strong>Astuce Option A :</strong> maintiens ton doigt sur l'icône de pouvoir en haut à
-                droite d'une carte pour lire sa compétence sans ouvrir le menu mobile.
-              </p>
-              <div className="filter-row">
-                {RARITY_FILTERS.map((f) => (
-                  <button
-                    key={f.key}
-                    type="button"
-                    className={`filter-chip ${rarityFilter === f.key ? 'active' : ''}`}
-                    onClick={() => setRarityFilter(f.key)}
-                  >
-                    {f.label}
-                  </button>
+              <div className="gauge-slots" aria-label="Jauge de boosters">
+                {Array.from({ length: state?.boosters.maxEnergy ?? 6 }, (_, i) => (
+                  <div
+                    key={i}
+                    className={`gauge-slot ${state && i < state.boosters.energy ? 'filled' : ''}`}
+                  />
                 ))}
               </div>
+
+              <div className="booster-pack-visual">
+                <div className="booster-foil-icon">
+                  🎺
+                  <span>5 CARTES</span>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 800, fontSize: '0.92rem', marginBottom: 3 }}>
+                    Booster Set 1 (BAJ-2026)
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', lineHeight: 1.35 }}>
+                    5 cartes dont <strong>1 ◆ Peu commune ou mieux</strong> garantie.
+                    <br />
+                    Prochain booster : <strong>{formatCountdown(countdownSec)}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!state || busyAction || state.boosters.energy < 1}
+                onClick={() => void handleOpenBooster()}
+              >
+                {busyAction
+                  ? 'Tirage en cours…'
+                  : state && state.boosters.energy > 0
+                    ? `✨ Ouvrir un booster (${state.boosters.energy} dispo)`
+                    : `⏳ Recharge dans ${formatCountdown(countdownSec)}`}
+              </button>
             </section>
 
-            <section className="cards-grid">
-              {filteredCards.map((card) => (
-                <CardTile
-                  key={card.id}
-                  card={card}
-                  activeSkill={getSkill(card.activeSkillId)}
-                  passiveSkill={getSkill(card.passiveSkillId)}
-                  onSelect={setSelectedCard}
-                  onSkillHoldStart={(c, active, passive) => setHeldSkill({ card: c, active, passive })}
-                  onSkillHoldEnd={() => setHeldSkill(null)}
-                />
-              ))}
+            {/* Quêtes quotidiennes plafonnées */}
+            {state && state.dailyQuests.length > 0 && (
+              <section className="panel">
+                <div className="panel-header">
+                  <h3 className="panel-title">📋 Quêtes du jour</h3>
+                  <span className="panel-meta">Max +3 boosters/jour</span>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {state.dailyQuests.map((q) => {
+                    const done = q.progress >= q.target;
+                    return (
+                      <div key={q.questType} className="quest-row">
+                        <div>
+                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{q.label}</div>
+                          <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
+                            {q.progress} / {q.target} · Récompense : +{q.rewardBoosters} booster
+                          </div>
+                        </div>
+                        {q.claimed ? (
+                          <span className="panel-meta">✅ Fait</span>
+                        ) : done ? (
+                          <button
+                            type="button"
+                            className="quest-claim-btn"
+                            disabled={busyAction}
+                            onClick={() => void handleClaimQuest(q)}
+                          >
+                            Réclamer
+                          </button>
+                        ) : (
+                          <span className="panel-meta">
+                            {q.progress}/{q.target}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            <section className="panel">
+              <div className="panel-header">
+                <h3 className="panel-title">Progression du Classeur</h3>
+                <span className="panel-meta">{completionPct} %</span>
+              </div>
+              <div className="progress-track">
+                <div className="progress-fill" style={{ width: `${completionPct}%` }} />
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginTop: 8,
+                  fontSize: '0.8rem',
+                  color: 'var(--ink-muted)',
+                }}
+              >
+                <span>
+                  <strong>{uniqueOwned}</strong> / {catalog.totalCards} uniques
+                </span>
+                <span>
+                  <strong>{duplicatesCount}</strong> doublon{duplicatesCount > 1 ? 's' : ''}
+                </span>
+              </div>
             </section>
           </>
         )}
 
-        {tab === 'coloc' && (
-          <section className="neo-card">
-            <h2>🛋️ Le Salon de Coloc</h2>
-            <p>
-              Bientôt ici (Phase 3) : <strong>échanges 1 contre 1</strong> entre amis (3/jour max, même
-              rareté), <strong>classement</strong> et <strong>codes secrets</strong> de répèt' !
-            </p>
-          </section>
+        {/* 2. LE BUREAU D'ÉTUDIANT (CLASSEUR + DECKBUILDER 10 CARTES) */}
+        {tab === 'bureau' && (
+          <>
+            <section className="scene-banner bureau">
+              <div className="scene-kicker">📚 Lieu 2 · Collection & Decks</div>
+              <h2 className="scene-title">Le Bureau d’étudiant</h2>
+              <p className="scene-desc" style={{ marginBottom: 12 }}>
+                Consulte ton classeur ({uniqueOwned}/{catalog.totalCards}) ou prépare ton deck de 10
+                cartes uniques.
+              </p>
+
+              <div className="subtabs">
+                <button
+                  type="button"
+                  className={`subtab-btn ${bureauSubTab === 'classeur' ? 'active' : ''}`}
+                  onClick={() => setBureauSubTab('classeur')}
+                >
+                  📖 Classeur
+                </button>
+                <button
+                  type="button"
+                  className={`subtab-btn ${bureauSubTab === 'deck' ? 'active' : ''}`}
+                  onClick={() => setBureauSubTab('deck')}
+                >
+                  🃏 Mon Deck ({state?.deck.length ?? 0}/10)
+                </button>
+              </div>
+
+              {bureauSubTab === 'classeur' && (
+                <div className="filter-group">
+                  <div className="filter-row">
+                    <button
+                      type="button"
+                      className={`chip ${ownershipFilter === 'all' ? 'active' : ''}`}
+                      onClick={() => setOwnershipFilter('all')}
+                    >
+                      Toutes ({catalog.totalCards})
+                    </button>
+                    <button
+                      type="button"
+                      className={`chip ${ownershipFilter === 'owned' ? 'active' : ''}`}
+                      onClick={() => setOwnershipFilter('owned')}
+                    >
+                      Possédées ({uniqueOwned})
+                    </button>
+                    <button
+                      type="button"
+                      className={`chip ${ownershipFilter === 'missing' ? 'active' : ''}`}
+                      onClick={() => setOwnershipFilter('missing')}
+                    >
+                      Manquantes ({catalog.totalCards - uniqueOwned})
+                    </button>
+                  </div>
+
+                  <div className="filter-row">
+                    {RARITY_FILTERS.map((f) => (
+                      <button
+                        key={f.key}
+                        type="button"
+                        className={`chip ${rarityFilter === f.key ? 'active' : ''}`}
+                        onClick={() => setRarityFilter(f.key)}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {bureauSubTab === 'classeur' ? (
+              filteredCards.length === 0 ? (
+                <section className="panel" style={{ textAlign: 'center', padding: 28 }}>
+                  <p style={{ margin: 0, color: 'var(--ink-muted)' }}>
+                    Aucune carte ne correspond à ces filtres pour l’instant.
+                  </p>
+                </section>
+              ) : (
+                <section className="cards-grid">
+                  {filteredCards.map((card) => (
+                    <CardTile
+                      key={card.id}
+                      card={card}
+                      quantity={collection[card.id] || 0}
+                      activeSkill={getSkill(card.activeSkillId)}
+                      passiveSkill={getSkill(card.passiveSkillId)}
+                      onSelect={setSelectedCard}
+                      onSkillHoldStart={(c, active, passive) =>
+                        setHeldSkill({ card: c, active, passive })
+                      }
+                      onSkillHoldEnd={() => setHeldSkill(null)}
+                    />
+                  ))}
+                </section>
+              )
+            ) : (
+              <DeckBuilderPanel
+                allCards={catalog.cards}
+                skillsById={catalog.skills}
+                collection={collection}
+                savedDeck={state?.deck ?? []}
+                savedDefense={state?.defenseTeam ?? []}
+                busy={busyAction}
+                onSave={handleSaveDeck}
+              />
+            )}
+          </>
         )}
 
-        {tab === 'monde' && (
-          <section className="neo-card">
-            <h2>🗺️ Le Monde — Campus & Combats</h2>
-            <p>
-              Bientôt ici (Phases 2 à 4) : <strong>Mode Histoire</strong> à CentraleSupélec,{' '}
-              <strong>Tour Mensuelle (30 étages)</strong> et <strong>PvP 5v5 Draft</strong> contre tes potes.
-            </p>
-          </section>
+        {/* 3. LE SALON DE COLOC */}
+        {tab === 'coloc' && (
+          <>
+            <section className="scene-banner coloc">
+              <div className="scene-kicker">🛋️ Lieu 3 · Social & Échanges</div>
+              <h2 className="scene-title">Le Salon de Coloc</h2>
+              <p className="scene-desc">
+                Échanges entre amis, recyclage des doublons et codes secrets de répèt’.
+              </p>
+            </section>
+            <section className="panel">
+              <h3 className="panel-title" style={{ marginBottom: 6 }}>
+                Prochaine étape : Phase 3
+              </h3>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '0.86rem',
+                  color: 'var(--ink-muted)',
+                  lineHeight: 1.45,
+                }}
+              >
+                • <strong>Échanges 1 contre 1</strong> de même rareté (3/jour max)
+                <br />• <strong>Recyclage (Option C)</strong> : 15 doublons → 1 booster aléatoire ou
+                10 doublons → 1 Commune manquante
+                <br />• <strong>PvP Temps Réel (Draft) & Asynchrone</strong>
+              </p>
+            </section>
+          </>
+        )}
+
+        {/* 4. LE MONDE (MODE HISTOIRE & COMBATS 5v5) */}
+        {tab === 'monde' && state && (
+          <>
+            <section className="scene-banner monde">
+              <div className="scene-kicker">🗺️ Lieu 4 · Campus & Combats</div>
+              <h2 className="scene-title">Le Monde — Mode Histoire</h2>
+              <p className="scene-desc">
+                Affronte les chapitres de CentraleSupélec en 5v5 pour gagner des boosters et la
+                carte Exclusive 👑 La Band’à Joe !
+              </p>
+            </section>
+
+            <StoryPanel
+              story={story}
+              cardsById={CARDS_BY_ID}
+              skillsById={catalog.skills}
+              deck={state.deck}
+              clearedStages={state.clearedStages}
+              pveLevel={state.user.pveLevel}
+              pveXp={state.user.pveXp}
+              dailyRuns={state.user.dailyStoryRuns}
+              dailyLimit={state.user.dailyStoryLimit}
+              busy={busyAction}
+              onGoDeckBuilder={() => {
+                setTab('bureau');
+                setBureauSubTab('deck');
+              }}
+              onLaunchBattle={handleLaunchStoryBattle}
+            />
+          </>
         )}
       </main>
 
-      {/* Info-bulle d'appui long Option A */}
+      {/* Info-bulle d'appui long (Option A) */}
       {heldSkill && (
         <div className="skill-tooltip" role="tooltip">
           <div className="skill-tooltip-title">
@@ -225,7 +751,7 @@ export const App: React.FC = () => {
               ? heldSkill.active.shortDesc
               : 'Pas de compétence active : tout le budget passe en stats brutes (PV/ATQ/VIT).'}
             {heldSkill.passive && (
-              <div style={{ marginTop: 6, color: '#FFD600' }}>
+              <div style={{ marginTop: 6, color: 'var(--joe-yellow)' }}>
                 <strong>Passif ({heldSkill.passive.name}) :</strong> {heldSkill.passive.shortDesc}
               </div>
             )}
@@ -233,7 +759,28 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Modale Full Art / Détail */}
+      {/* Modale Ouverture de Booster style Pokémon TCG Pocket */}
+      {openingPack && (
+        <BoosterOpeningModal
+          title={openingPack.title}
+          drawn={openingPack.cards}
+          cardsById={CARDS_BY_ID}
+          onClose={() => setOpeningPack(null)}
+        />
+      )}
+
+      {/* Modale Replay Combat 5v5 */}
+      {activeBattle && (
+        <BattleReplayModal
+          stageTitle={activeBattle.stageTitle}
+          result={activeBattle.result}
+          cardsById={CARDS_BY_ID}
+          skillsById={catalog.skills}
+          onClose={() => setActiveBattle(null)}
+        />
+      )}
+
+      {/* Modale détail Full d'une carte */}
       {selectedCard && (
         <div className="modal-backdrop" onClick={() => setSelectedCard(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
@@ -245,30 +792,43 @@ export const App: React.FC = () => {
                 <span className="stat-badge spd">VIT {selectedCard.spd}</span>
               </div>
             </div>
+
             <div>
-              <strong>{selectedCard.name}</strong> · <code>{selectedCard.id}</code> (Score{' '}
-              {selectedCard.powerScore})
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ fontSize: '1rem' }}>{selectedCard.name}</strong>
+                <span className="panel-meta">
+                  {collection[selectedCard.id]
+                    ? `Possédée ×${collection[selectedCard.id]}`
+                    : 'Non possédée'}
+                </span>
+              </div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', marginTop: 2 }}>
+                {selectedCard.id} · Score équilibrage {selectedCard.powerScore}
+              </div>
+
               {getSkill(selectedCard.activeSkillId) && (
-                <p style={{ margin: '6px 0 0', fontSize: '0.85rem' }}>
+                <p style={{ margin: '8px 0 0', fontSize: '0.84rem', lineHeight: 1.4 }}>
                   {getSkill(selectedCard.activeSkillId)?.icon}{' '}
                   <strong>{getSkill(selectedCard.activeSkillId)?.name} :</strong>{' '}
                   {getSkill(selectedCard.activeSkillId)?.shortDesc}
                 </p>
               )}
               {getSkill(selectedCard.passiveSkillId) && (
-                <p style={{ margin: '4px 0 0', fontSize: '0.85rem' }}>
-                  <strong>Passif :</strong> {getSkill(selectedCard.passiveSkillId)?.shortDesc}
+                <p style={{ margin: '5px 0 0', fontSize: '0.84rem', lineHeight: 1.4 }}>
+                  <strong>Passif ({getSkill(selectedCard.passiveSkillId)?.name}) :</strong>{' '}
+                  {getSkill(selectedCard.passiveSkillId)?.shortDesc}
                 </p>
               )}
             </div>
-            <button type="button" className="neo-btn dark" onClick={() => setSelectedCard(null)}>
+
+            <button type="button" className="btn btn-dark" onClick={() => setSelectedCard(null)}>
               Fermer
             </button>
           </div>
         </div>
       )}
 
-      {/* Barre de navigation : 4 lieux étudiants */}
+      {/* Navigation basse : 4 lieux étudiants */}
       <nav className="bottom-nav" aria-label="Lieux étudiants">
         <button
           type="button"

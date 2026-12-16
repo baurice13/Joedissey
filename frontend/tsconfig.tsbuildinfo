@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/serverless.ts","./src/components/cardtile.tsx","../shared/types/index.ts"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/serverless.ts","./src/components/battlereplaymodal.tsx","./src/components/boosteropeningmodal.tsx","./src/components/cardholdpreview.tsx","./src/components/cardtile.tsx","./src/components/deckbuilderpanel.tsx","./src/components/storypanel.tsx","../shared/types/index.ts"],"version":"5.9.3"}

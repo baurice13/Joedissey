@@ -4,15 +4,21 @@ import { getCardImageUrl } from '../api/serverless';
 
 interface CardTileProps {
   card: CardData;
+  quantity: number;
   activeSkill: SkillDefinition | null;
   passiveSkill: SkillDefinition | null;
   onSelect: (card: CardData) => void;
-  onSkillHoldStart: (card: CardData, active: SkillDefinition | null, passive: SkillDefinition | null) => void;
+  onSkillHoldStart: (
+    card: CardData,
+    active: SkillDefinition | null,
+    passive: SkillDefinition | null,
+  ) => void;
   onSkillHoldEnd: () => void;
 }
 
 export const CardTile: React.FC<CardTileProps> = ({
   card,
+  quantity,
   activeSkill,
   passiveSkill,
   onSelect,
@@ -20,6 +26,7 @@ export const CardTile: React.FC<CardTileProps> = ({
   onSkillHoldEnd,
 }) => {
   const holdingRef = useRef(false);
+  const owned = quantity > 0;
 
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -36,7 +43,6 @@ export const CardTile: React.FC<CardTileProps> = ({
   };
 
   const handleContextMenu = (e: React.MouseEvent) => {
-    // Empêche le menu natif mobile sur appui long (Option A)
     e.preventDefault();
     e.stopPropagation();
   };
@@ -54,13 +60,16 @@ export const CardTile: React.FC<CardTileProps> = ({
         if (e.key === 'Enter' || e.key === ' ') onSelect(card);
       }}
     >
-      <div className="card-image-wrap">
+      <div className={`card-image-wrap ${owned ? '' : 'missing'}`}>
         <img
           src={getCardImageUrl(card.thumbPath)}
           alt={card.name}
           loading="lazy"
           draggable={false}
         />
+
+        {owned && quantity > 1 && <span className="qty-badge">×{quantity}</span>}
+        {!owned && <span className="missing-badge">Manquante</span>}
 
         {/* Option A : icône de compétence avec appui long */}
         <button
@@ -77,7 +86,7 @@ export const CardTile: React.FC<CardTileProps> = ({
           {skillIcon}
         </button>
 
-        {/* Option A : badges de stats dynamiques issus de cards.json */}
+        {/* Option A : badges de stats dynamiques */}
         <div className="stats-overlay">
           <span className="stat-badge hp">PV {card.hp}</span>
           <span className="stat-badge atk">ATQ {card.atk}</span>

@@ -69,3 +69,143 @@ export interface TelegramMeResponse {
   startParam: string | null;
   serverTime: string;
 }
+
+export interface BoosterState {
+  energy: number;
+  maxEnergy: number;
+  rechargeSeconds: number;
+  nextBoosterInSeconds: number | null;
+}
+
+export interface FormationSlot {
+  cardId: string;
+  row: 'front' | 'back';
+}
+
+export interface DailyQuestItem {
+  questType: string;
+  label: string;
+  progress: number;
+  target: number;
+  claimed: boolean;
+  rewardBoosters: number;
+}
+
+export interface PlayerStateResponse {
+  user: {
+    telegramId: number;
+    username: string | null;
+    displayName: string;
+    welcomeClaimed: boolean;
+    pveLevel: number;
+    pveXp: number;
+    dailyStoryRuns: number;
+    dailyStoryLimit: number;
+  };
+  boosters: BoosterState;
+  collection: Record<string, number>;
+  uniqueOwned: number;
+  totalCopies: number;
+  deck: string[];
+  defenseTeam: FormationSlot[];
+  clearedStages: string[];
+  dailyQuests: DailyQuestItem[];
+  serverTime: string;
+}
+
+export interface BattleInitialUnit {
+  uid: string;
+  side: 'player' | 'enemy';
+  slotIndex: number;
+  row: 'front' | 'back';
+  cardId: string;
+  name: string;
+  maxHp: number;
+  energyCost: number;
+  activeSkillId: string | null;
+  passiveSkillId: string | null;
+}
+
+export interface BattleEvent {
+  t: number;
+  type: 'attack' | 'skill_cast' | 'skill_hit' | 'heal' | 'shield' | 'status' | 'ko';
+  source?: string | null;
+  target?: string;
+  damage?: number;
+  shieldAbsorbed?: number;
+  amount?: number;
+  hp?: number;
+  maxHp?: number;
+  shield?: number;
+  targetEnergy?: number;
+  energy?: number;
+  skillId?: string | null;
+  status?: string;
+  durationMs?: number;
+}
+
+export interface BattleLog {
+  winner: 'player' | 'enemy';
+  durationMs: number;
+  initialUnits: BattleInitialUnit[];
+  events: BattleEvent[];
+}
+
+export interface PlayStoryResponse {
+  stageId: string;
+  battle: BattleLog;
+  rewards: {
+    xpGained: number;
+    boostersGained: number;
+    exclusiveCardId: string | null;
+    firstClear: boolean;
+    newPveLevel: number;
+    newPveXp: number;
+  };
+  boosters: BoosterState;
+  dailyStoryRuns: number;
+  dailyStoryLimit: number;
+  clearedStages: string[];
+  dailyQuests: DailyQuestItem[];
+}
+
+export interface StoryStageDef {
+  id: string;
+  number: string;
+  title: string;
+  speaker: string;
+  dialogue: string;
+  enemyStatMult: number;
+  xpReward: number;
+  firstClearBoosters: number;
+  exclusiveCardId: string | null;
+  enemySlots: FormationSlot[];
+}
+
+export interface StoryChapterDef {
+  id: string;
+  number: number;
+  title: string;
+  subtitle: string;
+  stages: StoryStageDef[];
+}
+
+export interface StoryCatalog {
+  dailyStoryLimit: number;
+  chapters: StoryChapterDef[];
+}
+
+export interface DrawnCardResult {
+  cardId: string;
+  rarity: CardRarity;
+  isNew: boolean;
+  newQuantity: number;
+}
+
+export interface OpenBoosterResponse {
+  cards: DrawnCardResult[];
+  boosters: BoosterState;
+  uniqueOwned: number;
+  totalCopies: number;
+}
+

@@ -11,30 +11,30 @@ Ce document sert de tableau de bord pour piloter le développement (fait dans d'
 - [x] Mettre en place la structure du dépôt Git (`frontend/`, `tgcloud/`, `shared/`, `tools/`, workflow GitHub Pages)
 - [x] Vérifier l'authentification `Telegram.WebApp.Serverless.call` dans Telegram (`● Telegram OK`, pseudo & ID vérifiés côté serveur)
 - [x] Créer le script `tools/card-generator/` (génération `.webp` `thumb/` + `full/` + `shared/data/cards.json` depuis `data/cards.csv`)
-- [x] Générer un premier lot de **24 cartes placeholder** (dont les 7 cartes exemples) *(hébergement GitHub Pages prêt via workflow, à activer sur ton dépôt)*
+- [x] Générer un premier lot de **24 cartes placeholder** (dont les 7 cartes exemples) et les héberger sur GitHub Pages (`https://baurice13.github.io/Joedissey/cards/`)
 
 ---
 
 ## Phase 1 — Collection & Ouverture de Boosters (MVP 1)
 *Objectif : les premiers testeurs peuvent ouvrir des boosters et voir leur classeur de cartes.*
 
-- [ ] Définir `schema.js` (`users`, `user_cards`) et déployer la BDD `tgcloud`
-- [ ] Implémenter la jauge de boosters à recharge côté serveur (1 toutes les 2h, max 6 stockés, anti-cheat)
-- [ ] Mettre en place les **4 lieux étudiants** (Chambre, Bureau, Coloc, Monde) en UI néo-brutaliste jaune/noir + dessins goofy / photos
-- [ ] Créer l'écran d'ouverture de booster (5 cartes, animation tactile fun, effet brillant sur les rares)
-- [ ] Créer le **Bureau (Classeur)** : grille virtualisée `thumb/`, filtres, progression `X / 1000`, affichage **Option A** (stats + icône sur la carte + appui long pour détail du pouvoir)
+- [x] Définir `tgcloud/schema.js` (`users`, `user_cards`) et déployer la BDD `tgcloud` (`tgcloud push` + `tgcloud migrate`)
+- [x] Implémenter la jauge de boosters à recharge côté serveur (1 toutes les 2h, max 6 stockés, Pack de Bienvenue 10 cartes, anti-cheat)
+- [x] Mettre en place les **4 lieux étudiants** (Chambre, Bureau, Coloc, Monde) en style fanfare/fanzine doux (fond papier texturé, bordures fines, accents jaune fanfare)
+- [x] Créer l'écran d'ouverture de booster (5 cartes, animation tactile pour retourner chaque carte, badge NOUVEAU, effet brillant sur les rares)
+- [x] Créer le **Bureau (Classeur)** : vignettes `thumb/` hébergées sur GitHub Pages, filtres rareté/possédées/manquantes, compteur doublons `×2`, progression `X / 24`, affichage **Option A** (stats + icône + appui long)
 
 ---
 
 ## Phase 2 — Moteur Autobattler 5v5 & Mode Histoire (MVP 2)
 *Objectif : on peut construire un deck de 10 cartes et faire de vrais combats 5v5 contre l'IA.*
 
-- [ ] Concevoir le catalogue de ~18–20 briques de compétences orientées Draft + passifs courts
-- [ ] Coder le moteur `shared/battle-engine/` (déterministe, ticks continus *seamless*, 5v5 semi-libre 1–3 devant) + tests unitaires
-- [ ] Ajouter le **Deckbuilder (10 cartes uniques)** dans le **Bureau** + équipe de défense asynchrone
-- [ ] Créer l'écran **Combat** (replay fluide, barres de PV/énergie, icônes de pouvoir avec appui long, vitesse ×1/×2/Passer)
-- [ ] Implémenter le **Mode Histoire** dans **Le Monde** (chapitres Centrale/Band'à Joe, dialogues JSON, limite quotidienne, Niveau PvE)
-- [ ] Ajouter les **Quêtes quotidiennes** plafonnées (cron `schedules`)
+- [x] Concevoir le catalogue de 23 briques de compétences orientées Draft (19 actives + 4 passifs courts)
+- [x] Coder le moteur `shared/battle-engine/engine.mjs` (déterministe, ticks continus *seamless*, 5v5 semi-libre 1–3 devant) + tests unitaires (`node --test`)
+- [x] Ajouter le **Deckbuilder (10 cartes uniques)** dans le **Bureau** + équipe de défense asynchrone (`saveDeck.js`)
+- [x] Créer l'écran **Combat** (`BattleReplayModal.tsx` : replay fluide, barres PV/bouclier/énergie, icônes de pouvoir avec appui long, vitesse ×1/×2/Passer)
+- [x] Implémenter le **Mode Histoire** dans **Le Monde** (3 chapitres / 9 stages Centrale & Band'à Joe, dialogues JSON, limite quotidienne 6/jour, Niveau PvE, carte Exclusive `👑 BAJ-007`)
+- [x] Ajouter les **Quêtes quotidiennes** plafonnées (+3 boosters/jour max + cron `daily-reset` dans `tgcloud.jsonc`)
 
 ---
 
