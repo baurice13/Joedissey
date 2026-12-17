@@ -3563,23 +3563,38 @@ body {
   transform: translateY(1px) scale(0.95);
 }
 
-/* Fond léger : laisse le décor/menu au-dessus 100 % net et visible */
+/* Fond léger : laisse le décor/menu 100 % net et visible */
 .vn-overlay {
   position: fixed;
   inset: 0;
   z-index: 62;
-  background: linear-gradient(
-    to top,
-    rgba(20, 18, 15, 0.62) 0%,
-    rgba(20, 18, 15, 0.24) 36%,
-    rgba(20, 18, 15, 0.04) 62%,
-    transparent 100%
-  );
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 12px 12px 16px;
   animation: vnFadeIn 0.18s ease-out;
+}
+
+.vn-overlay.pos-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(20, 18, 15, 0.58) 0%,
+    rgba(20, 18, 15, 0.22) 34%,
+    rgba(20, 18, 15, 0.04) 58%,
+    transparent 100%
+  );
+}
+
+.vn-overlay.pos-top {
+  flex-direction: column-reverse;
+  padding: 10px 12px 18px;
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 18, 15, 0.58) 0%,
+    rgba(20, 18, 15, 0.22) 38%,
+    rgba(20, 18, 15, 0.04) 60%,
+    transparent 100%
+  );
 }
 
 @keyframes vnFadeIn {
@@ -3591,26 +3606,12 @@ body {
   }
 }
 
-.vn-topbar {
+.vn-skip-bar {
   width: min(94vw, 440px);
   margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.vn-loc-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(255, 253, 247, 0.96);
-  border: 2px solid var(--ink);
-  color: var(--ink);
-  font-size: 0.76rem;
-  font-weight: 900;
-  box-shadow: 0 2px 8px rgba(20, 18, 15, 0.18);
+  justify-content: flex-end;
 }
 
 .vn-skip-btn {
@@ -3634,6 +3635,14 @@ body {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+}
+
+.vn-overlay.pos-top .vn-mascot.cutout img {
+  height: min(24dvh, 178px);
+}
+
+.vn-overlay.pos-top .vn-mascot {
+  margin-bottom: -44px;
 }
 
 /* Mascotte en grand détourée, glissée juste derrière le haut de la boîte de dialogue */

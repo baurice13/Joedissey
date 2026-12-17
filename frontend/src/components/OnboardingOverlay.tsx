@@ -2,6 +2,7 @@ import React from 'react';
 import {
   CHIGRE_POSE_SRC,
   ONBOARDING_STEPS,
+  getChigreSide,
   type OnboardingStep,
 } from '../data/onboarding-steps';
 
@@ -30,12 +31,19 @@ export const OnboardingOverlay: React.FC<OnboardingOverlayProps> = ({
   const totalSteps = ONBOARDING_STEPS.length;
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === totalSteps - 1;
+  const isTop = step.position === 'top';
+  const side = getChigreSide(step.pose);
   const showWelcomeCta = Boolean(step.triggerWelcomePack && !welcomeClaimed);
   const displayText =
     showWelcomeCta && step.textIfWelcomeAvailable ? step.textIfWelcomeAvailable : step.text;
 
   return (
-    <div className="vn-overlay" role="dialog" aria-modal="true" aria-label={step.locationLabel}>
+    <div
+      className={`vn-overlay ${isTop ? 'pos-top' : 'pos-bottom'}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Tutoriel Le Chigre"
+    >
       {/* Préchargement discret des 3 poses du Chigre pour 0 clignotement */}
       <div style={{ display: 'none' }} aria-hidden="true">
         {Object.values(CHIGRE_POSE_SRC).map((src) => (
@@ -43,19 +51,18 @@ export const OnboardingOverlay: React.FC<OnboardingOverlayProps> = ({
         ))}
       </div>
 
-      {/* Barre discrète tout en haut pour passer à tout moment sans bloquer le décor */}
-      <div className="vn-topbar">
-        <span className="vn-loc-pill">{step.locationLabel}</span>
+      {/* Bouton Passer discret (à l'opposé du bloc dialogue pour ne rien masquer) */}
+      <div className="vn-skip-bar">
         <button type="button" className="vn-skip-btn" disabled={busy} onClick={onSkip}>
           Passer ✕
         </button>
       </div>
 
-      {/* Bloc bas : Le Chigre détouré en grand derrière la boîte de dialogue compacte */}
+      {/* Bloc dialogue : Le Chigre détouré en grand derrière la boîte de dialogue compacte */}
       <div className="vn-dock">
         <div
           key={`${step.id}-${step.pose}`}
-          className={`vn-mascot ${step.side} cutout`}
+          className={`vn-mascot ${side} cutout`}
           aria-hidden="true"
         >
           <img src={CHIGRE_POSE_SRC[step.pose]} alt="Le Chigre" draggable={false} />
