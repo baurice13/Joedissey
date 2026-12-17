@@ -45,6 +45,13 @@ const STANDALONE_ICONS = [
   { src: 'Booster-pack-full.png', out: 'booster-full.webp', maxDim: 380 },
 ];
 
+// Calques empilés à garder à dimensions identiques (sans trim) pour animation multi-calques
+const ALIGNED_OVERLAYS = [
+  { src: 'Banner-victoire-arriere.png', out: 'banner-victoire-arriere.webp', width: 600 },
+  { src: 'Banner-victoire-deco.png', out: 'banner-victoire-deco.webp', width: 600 },
+  { src: 'Banner-victoire-texte.png', out: 'banner-victoire-texte.webp', width: 600 },
+];
+
 /**
  * Recale les 5 frames du haut du booster sur la même ligne de déchirure que Booster-pack-bas.png
  * dans une toile commune 500x860 (100px de marge en haut pour le soulèvement).
@@ -247,6 +254,18 @@ async function main() {
       .webp({ quality: 88, alphaQuality: 95 })
       .toFile(outPath);
     console.log(`✅ Icône "${item.out}" (${info.width}x${info.height}, ${Math.round(info.size / 1024)} Ko)`);
+  }
+
+  for (const item of ALIGNED_OVERLAYS) {
+    const inPath = path.join(RAW_DIR, item.src);
+    if (!fs.existsSync(inPath)) continue;
+    const outPath = path.join(OUT_UI_DIR, item.out);
+    const info = await sharp(inPath)
+      .ensureAlpha()
+      .resize({ width: item.width, withoutEnlargement: true })
+      .webp({ quality: 88, alphaQuality: 95 })
+      .toFile(outPath);
+    console.log(`✅ Bannière "${item.out}" (${info.width}x${info.height}, ${Math.round(info.size / 1024)} Ko)`);
   }
 
   await buildBoosterFrames();

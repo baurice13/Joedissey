@@ -346,20 +346,41 @@ export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
           <div className="battle-row">{rows.playerBack.map(renderUnit)}</div>
         </div>
 
-        {/* Résultat final en superposition compacte (ne déborde jamais de l'écran) */}
+        {/* Résultat final en superposition compacte (bannière Victoire animée 3 calques !) */}
         {finished && (
           <div className="battle-result-backdrop">
             <div className="battle-result-card">
-              <div className="battle-result-badge">
-                {battle.winner === 'player' ? '🏆' : '💥'}
-              </div>
-              <div className="battle-result-title">
-                {pvpSummary
-                  ? pvpSummary.winnerLabel
-                  : battle.winner === 'player'
-                    ? 'Victoire !'
-                    : 'Défaite…'}
-              </div>
+              {(pvpSummary
+                ? pvpSummary.winnerLabel.includes('Victoire')
+                : battle.winner === 'player') ? (
+                <div className="victory-banner-stage" aria-label="Victoire !">
+                  <img
+                    src="/ui/banner-victoire-arriere.webp"
+                    alt=""
+                    className="vb-layer vb-arriere"
+                    draggable={false}
+                  />
+                  <img
+                    src="/ui/banner-victoire-deco.webp"
+                    alt=""
+                    className="vb-layer vb-deco"
+                    draggable={false}
+                  />
+                  <img
+                    src="/ui/banner-victoire-texte.webp"
+                    alt="Victoire"
+                    className="vb-layer vb-texte"
+                    draggable={false}
+                  />
+                </div>
+              ) : (
+                <>
+                  <div className="battle-result-badge">💥</div>
+                  <div className="battle-result-title">
+                    {pvpSummary ? pvpSummary.winnerLabel : 'Défaite…'}
+                  </div>
+                </>
+              )}
               <div className="battle-result-rewards">
                 {pvpSummary ? (
                   <span>{pvpSummary.subtitle}</span>
