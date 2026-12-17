@@ -1,7 +1,7 @@
 import { db, EndpointError } from 'sdk';
 import { eq } from 'sdk/db';
 import { users, userCards } from '../schema.js';
-import { BOOSTER_POOL, CARDS_META } from './cards-data.js';
+import { BOOSTER_POOL, CARDS_BY_ID, CARDS_META } from './cards-data.js';
 
 export const MAX_BOOSTERS = 6;
 export const RECHARGE_SECONDS = 2 * 60 * 60; // 1 booster toutes les 2h (7200 s)
@@ -173,10 +173,20 @@ export function drawBoosterCardIds() {
 }
 
 /**
- * Tire 10 cartes uniques pour le Pack de Bienvenue offert par Babaj.
+ * Tire 10 cartes uniques (unicité stricte sur baseCardId) pour le Pack de Bienvenue offert par Babaj,
+ * afin de pouvoir pré-remplir immédiatement un deck de 10 cartes valide.
  */
 export function drawWelcomePackCardIds() {
-  const picked = new Set();
+  const picked = [];
+  const seenBase = new Set();
+  const tryAdd = (id) => {
+    const baseId = CARDS_BY_ID[id]?.baseCardId || id;
+    if (seenBase.has(baseId)) return false;
+    seenBase.add(baseId);
+    picked.push(id);
+    return true;
+  };
+
   const pools = [
     ...(BOOSTER_POOL.common || []),
     ...(BOOSTER_POOL.uncommon || []),
@@ -185,17 +195,17 @@ export function drawWelcomePackCardIds() {
 
   // Garantir au moins 1 Rare dans le pack de bienvenue
   if (BOOSTER_POOL.rare?.length > 0) {
-    picked.add(pickRandom(BOOSTER_POOL.rare));
+    tryAdd(pickRandom(BOOSTER_POOL.rare));
   }
 
-  // Compléter jusqu'à 10 cartes uniques
+  // Compléter jusqu'à 10 cartes uniques (par baseCardId)
   const shuffled = [...pools].sort(() => Math.random() - 0.5);
   for (const id of shuffled) {
-    if (picked.size >= WELCOME_PACK_SIZE) break;
-    picked.add(id);
+    if (picked.length >= WELCOME_PACK_SIZE) break;
+    tryAdd(id);
   }
 
-  return Array.from(picked);
+  return picked;
 }
 
 /**

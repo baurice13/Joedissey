@@ -3534,3 +3534,237 @@ body {
   align-self: center;
   margin-right: 2px;
 }
+
+
+/* ================================================================
+   CHANTIER B — TUTORIEL D'ARRIVÉE (BABAJ & LE CHIGRE)
+   ================================================================ */
+
+.onboarding-help-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0 !important;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.onboarding-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  background: rgba(20, 18, 15, 0.56);
+  backdrop-filter: blur(2.5px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px 12px 22px;
+  animation: onboardingFadeIn 0.2s ease-out;
+}
+
+@keyframes onboardingFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.onboarding-card {
+  width: min(94vw, 430px);
+  max-height: 82dvh;
+  gap: 10px;
+  animation: onboardingSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes onboardingSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.onboarding-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.onboarding-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--joe-yellow-soft);
+  border: 1.5px solid var(--joe-gold);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.onboarding-skip-btn {
+  background: transparent;
+  border: 1px solid var(--border-med);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.onboarding-skip-btn:active {
+  transform: scale(0.96);
+}
+
+.onboarding-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.onboarding-dialogues {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.onboarding-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.onboarding-line.right {
+  flex-direction: row-reverse;
+}
+
+.onboarding-avatar {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid var(--joe-gold);
+  background: var(--bg-subtle);
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(29, 27, 24, 0.14);
+}
+
+.onboarding-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.onboarding-bubble {
+  flex: 1;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+
+.onboarding-line.left .onboarding-bubble {
+  border-top-left-radius: 4px;
+}
+
+.onboarding-line.right .onboarding-bubble {
+  border-top-right-radius: 4px;
+  background: #fdf6e9;
+}
+
+.onboarding-speaker {
+  font-size: 0.72rem;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+
+.onboarding-text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+.onboarding-bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fff8df;
+  border: 1px dashed rgba(217, 155, 0, 0.45);
+}
+
+.onboarding-bullet-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 0.78rem;
+  line-height: 1.32;
+  color: var(--ink);
+}
+
+.onboarding-bullet-icon {
+  flex: 0 0 auto;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.onboarding-bullet-body {
+  flex: 1;
+}
+
+.onboarding-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.onboarding-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(29, 27, 24, 0.18);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.onboarding-dot.done {
+  background: var(--joe-gold);
+}
+
+.onboarding-dot.active {
+  width: 22px;
+  background: var(--ink);
+}
+
+.onboarding-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.onboarding-back-btn {
+  flex: 0 0 auto;
+  width: auto !important;
+  min-width: 48px;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+.onboarding-next-btn {
+  flex: 1;
+}

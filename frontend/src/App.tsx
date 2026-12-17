@@ -28,9 +28,11 @@ import { BoosterOpeningModal } from './components/BoosterOpeningModal';
 import { CardTile } from './components/CardTile';
 import { ColocPanel } from './components/ColocPanel';
 import { DeckBuilderPanel } from './components/DeckBuilderPanel';
+import { OnboardingOverlay } from './components/OnboardingOverlay';
 import { PvpPanel } from './components/PvpPanel';
 import { StoryPanel } from './components/StoryPanel';
 import { TowerPanel } from './components/TowerPanel';
+import { ONBOARDING_STEPS } from './data/onboarding-steps';
 
 type LocationTab = 'bureau' | 'chambre' | 'coloc' | 'monde';
 type BureauSubTab = 'classeur' | 'deck';
@@ -94,6 +96,11 @@ export const App: React.FC = () => {
   const [showSocialModal, setShowSocialModal] = useState(false);
   const [showPvpModal, setShowPvpModal] = useState(false);
   const [showTokenShop, setShowTokenShop] = useState(false);
+
+  // Tutoriel d'arrivée (Babaj & Le Chigre)
+  const [onboardingStep, setOnboardingStep] = useState<number | null>(null);
+  const [resumeOnboardingAfterPack, setResumeOnboardingAfterPack] = useState(false);
+  const [onboardingAutoChecked, setOnboardingAutoChecked] = useState(false);
 
   const [rarityFilter, setRarityFilter] = useState<'all' | CardRarity>('all');
   const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all');
@@ -232,6 +239,56 @@ export const App: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [countdownSec !== null, loadState]);
 
+  // Déclenchement automatique du tutoriel à la 1re ouverture d'un nouveau joueur
+  useEffect(() => {
+    if (!state || onboardingAutoChecked || pendingPvpRoom) return;
+    setOnboardingAutoChecked(true);
+    if (!state.user.welcomeClaimed) {
+      let alreadyDismissed = false;
+      try {
+        alreadyDismissed =
+          window.localStorage.getItem(`joedissey_onboarding_v1_${state.user.telegramId}`) === '1';
+      } catch {
+        alreadyDismissed = false;
+      }
+      if (!alreadyDismissed) {
+        setOnboardingStep(0);
+      }
+    }
+  }, [state, onboardingAutoChecked, pendingPvpRoom]);
+
+  // Bascule l'arrière-plan sur le lieu présenté à chaque étape du tutoriel
+  useEffect(() => {
+    if (onboardingStep === null || openingPack !== null) return;
+    const step = ONBOARDING_STEPS[onboardingStep];
+    if (!step) return;
+    setTab(step.targetTab);
+    if (step.targetTab === 'bureau' && step.targetBureauSubTab) {
+      setBureauSubTab(step.targetBureauSubTab);
+    }
+    if (step.targetTab === 'monde') {
+      setMondeView('hub');
+    }
+  }, [onboardingStep, openingPack]);
+
+  const finishOnboarding = useCallback(
+    (returnToChambre = true) => {
+      if (state) {
+        try {
+          window.localStorage.setItem(`joedissey_onboarding_v1_${state.user.telegramId}`, '1');
+        } catch {
+          // ignore storage restrictions
+        }
+      }
+      setResumeOnboardingAfterPack(false);
+      setOnboardingStep(null);
+      if (returnToChambre) {
+        setTab('chambre');
+      }
+    },
+    [state],
+  );
+
   const applyDrawToLocalState = (res: OpenBoosterResponse, markWelcome: boolean) => {
     setState((prev) => {
       if (!prev) return prev;
@@ -249,12 +306,15 @@ export const App: React.FC = () => {
         collection: nextCollection,
         uniqueOwned: res.uniqueOwned,
         totalCopies: res.totalCopies,
+        deck: res.deck && res.deck.length === 10 ? res.deck : prev.deck,
+        defenseTeam:
+          res.defenseTeam && res.defenseTeam.length === 5 ? res.defenseTeam : prev.defenseTeam,
       };
     });
     setCountdownSec(res.boosters.nextBoosterInSeconds);
   };
 
-  const handleClaimWelcome = async () => {
+  const handleClaimWelcome = async (fromOnboarding = false) => {
     if (!state || busyAction) return;
     setBusyAction(true);
     setErrorMsg(null);
@@ -262,6 +322,9 @@ export const App: React.FC = () => {
       const res = await callServerless<OpenBoosterResponse>('claimWelcomePack');
       applyDrawToLocalState(res, true);
       setShowBoostersModal(false);
+      if (fromOnboarding) {
+        setResumeOnboardingAfterPack(true);
+      }
       setOpeningPack({ title: '🎁 Pack de Bienvenue de Babaj', cards: res.cards });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -615,14 +678,25 @@ export const App: React.FC = () => {
         <div className="scene-fullscreen">
           <div className="scene-floating-topbar">
             <span className="floating-title-pill">🛏️ Ta Chambre</span>
-            <span className="status-badge floating-pill">
-              <span
-                className={`status-dot ${
-                  status === 'telegram' ? 'ok' : status === 'error' ? 'err' : ''
-                }`}
-              />
-              {uniqueOwned}/{catalog.totalCards}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <button
+                type="button"
+                className="floating-pill onboarding-help-btn"
+                aria-label="Revoir le tutoriel"
+                title="Revoir le tutoriel"
+                onClick={() => setOnboardingStep(0)}
+              >
+                ?
+              </button>
+              <span className="status-badge floating-pill">
+                <span
+                  className={`status-dot ${
+                    status === 'telegram' ? 'ok' : status === 'error' ? 'err' : ''
+                  }`}
+                />
+                {uniqueOwned}/{catalog.totalCards}
+              </span>
+            </div>
           </div>
 
           <div
@@ -1256,7 +1330,35 @@ export const App: React.FC = () => {
           title={openingPack.title}
           drawn={openingPack.cards}
           cardsById={CARDS_BY_ID}
-          onClose={() => setOpeningPack(null)}
+          onClose={() => {
+            setOpeningPack(null);
+            if (resumeOnboardingAfterPack) {
+              setResumeOnboardingAfterPack(false);
+              setOnboardingStep((cur) => {
+                if (cur === null) return 2;
+                return Math.min(ONBOARDING_STEPS.length - 1, cur + 1);
+              });
+            }
+          }}
+        />
+      )}
+
+      {/* Tutoriel d'arrivée (Babaj & Le Chigre) — hors scene-fullscreen pour z-index propre */}
+      {onboardingStep !== null && !openingPack && state && (
+        <OnboardingOverlay
+          stepIndex={onboardingStep}
+          welcomeClaimed={state.user.welcomeClaimed}
+          busy={busyAction}
+          onPrev={() => setOnboardingStep((cur) => (cur !== null && cur > 0 ? cur - 1 : 0))}
+          onNext={() => {
+            if (onboardingStep + 1 >= ONBOARDING_STEPS.length) {
+              finishOnboarding(true);
+            } else {
+              setOnboardingStep(onboardingStep + 1);
+            }
+          }}
+          onSkip={() => finishOnboarding(true)}
+          onClaimWelcome={() => void handleClaimWelcome(true)}
         />
       )}
 

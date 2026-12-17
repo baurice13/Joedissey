@@ -290,5 +290,7 @@ export interface OpenBoosterResponse {
   boosters: BoosterState;
   uniqueOwned: number;
   totalCopies: number;
+  deck?: string[];
+  defenseTeam?: FormationSlot[];
 }
 

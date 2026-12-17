@@ -68,8 +68,8 @@ Ce document sert de tableau de bord pour piloter le développement (fait dans d'
 - [x] Peaufiner le *game feel* du combat 5v5 (animations élan/impact/soin, popups empilables, badges de statuts actifs, PV/bouclier en clair, pause, compteur de survivants, mini-ligne de stats sur l'écran de fin, pentagones par rareté + rouge réservé aux méchants de l'Histoire)
 - [x] Peaufiner l'ergonomie de sélection des cartes (mini-plateau visuel 5v5 unifié Histoire/Tour/PvP Asynchrone avec échange en 2 taps et mémorisation de la dernière équipe, Deckbuilder avec badges Défense `AV`/`AR`, réorganisation en 2 taps, filtres et tri)
 
-### Chantier B — Tutoriel d'arrivée (Nouveau joueur)
-- [ ] Scénariser et coder l'accueil d'un nouveau joueur à sa toute première ouverture (don des premières cartes / Pack de Bienvenue guidé, explication rapide de la Chambre, du Bureau, des combats et du 3DKR)
+### Chantier B — Tutoriel d'arrivée (Nouveau joueur) ✅
+- [x] Scénariser et coder l'accueil d'un nouveau joueur à sa toute première ouverture (duo Babaj & Le Chigre, mini-présentation modulaire des 4 lieux, Pack de Bienvenue guidé avec pré-remplissage auto du 1er deck 10 cartes + défense 5 cartes, bouton `?` pour revoir le tuto)
 
 ### Chantier C — Mode Histoire & Cinématiques (Discussions)
 - [ ] Brainstormer le scénario, les chapitres et les personnages qui parlent
