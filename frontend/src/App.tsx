@@ -502,13 +502,14 @@ export const App: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <button
                 type="button"
-                className="chip active"
+                className="floating-pill"
                 onClick={() => {
                   setTokenNotice(null);
                   setShowTokenShop(true);
                 }}
               >
-                🪙 {state?.user.recycleTokens ?? 0}
+                <img src="/ui/icon-token.webp" alt="" className="inline-token-icon" />
+                <span>{state?.user.recycleTokens ?? 0}</span>
               </button>
               <span className="status-badge">
                 {uniqueOwned}/{catalog.totalCards}
@@ -1010,9 +1011,12 @@ export const App: React.FC = () => {
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
               <h3 className="panel-title">📦 Carton de Boosters</h3>
-              <button type="button" className="chip" onClick={() => setShowBoostersModal(false)}>
-                ✕
-              </button>
+              <button
+                type="button"
+                className="close-icon-btn"
+                aria-label="Fermer"
+                onClick={() => setShowBoostersModal(false)}
+              />
             </div>
 
             {!state.user.welcomeClaimed && (
@@ -1086,9 +1090,12 @@ export const App: React.FC = () => {
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
               <h3 className="panel-title">📋 Tableau de Quêtes</h3>
-              <button type="button" className="chip" onClick={() => setShowQuestsModal(false)}>
-                ✕
-              </button>
+              <button
+                type="button"
+                className="close-icon-btn"
+                aria-label="Fermer"
+                onClick={() => setShowQuestsModal(false)}
+              />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {state.dailyQuests.map((q) => {
@@ -1131,9 +1138,12 @@ export const App: React.FC = () => {
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
               <h3 className="panel-title">🤝 Le 3DKR · Social</h3>
-              <button type="button" className="chip" onClick={() => setShowSocialModal(false)}>
-                ✕
-              </button>
+              <button
+                type="button"
+                className="close-icon-btn"
+                aria-label="Fermer"
+                onClick={() => setShowSocialModal(false)}
+              />
             </div>
             <ColocPanel
               myTelegramId={state.user.telegramId}
@@ -1163,9 +1173,12 @@ export const App: React.FC = () => {
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
               <h3 className="panel-title">⚔️ Le 3DKR · Table PvP</h3>
-              <button type="button" className="chip" onClick={() => setShowPvpModal(false)}>
-                ✕
-              </button>
+              <button
+                type="button"
+                className="close-icon-btn"
+                aria-label="Fermer"
+                onClick={() => setShowPvpModal(false)}
+              />
             </div>
             <PvpPanel
               deck={state.deck}
@@ -1327,10 +1340,16 @@ export const App: React.FC = () => {
         <div className="modal-backdrop" onClick={() => setShowTokenShop(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
-              <h3 className="panel-title">🪙 Jetons ({state.user.recycleTokens} 🪙)</h3>
-              <button type="button" className="chip" onClick={() => setShowTokenShop(false)}>
-                ✕
-              </button>
+              <h3 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <img src="/ui/icon-token.webp" alt="" className="inline-token-icon" />
+                Jetons ({state.user.recycleTokens})
+              </h3>
+              <button
+                type="button"
+                className="close-icon-btn"
+                aria-label="Fermer"
+                onClick={() => setShowTokenShop(false)}
+              />
             </div>
             {tokenNotice && (
               <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--joe-green)' }}>

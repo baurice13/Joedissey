@@ -85,6 +85,14 @@ function applyAllEventsInstant(battle: BattleLog): Record<string, UnitRuntime> {
   return map;
 }
 
+const PENTAGON_FRAME_BY_RARITY: Record<string, string> = {
+  common: '/ui/pentagon-frame-noir.webp',
+  uncommon: '/ui/pentagon-frame-noir-or.webp',
+  rare: '/ui/pentagon-frame-rouge-or.webp',
+  ultra_rare: '/ui/pentagon-frame-violet-or.webp',
+  secret: '/ui/pentagon-frame-or.webp',
+};
+
 export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
   stageTitle,
   battle,
@@ -248,8 +256,8 @@ export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
           </span>
         )}
 
-        <div className={`battle-hex-shell rarity-${card?.rarity || 'common'}`}>
-          <div className="battle-hex-inner">
+        <div className="battle-pentagon-shell">
+          <div className="battle-pentagon-inner">
             {card && (
               <img
                 src={getCardImageUrl(card.tokenPath || card.thumbPath)}
@@ -258,6 +266,12 @@ export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
               />
             )}
           </div>
+          <img
+            src={PENTAGON_FRAME_BY_RARITY[card?.rarity || 'common'] || PENTAGON_FRAME_BY_RARITY.common}
+            alt=""
+            className="battle-pentagon-frame"
+            draggable={false}
+          />
 
           {/* Icône de pouvoir Option A avec appui long en combat */}
           <button

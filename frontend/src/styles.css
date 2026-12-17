@@ -593,11 +593,11 @@ body {
   width: min(94vw, 430px);
   max-height: 90vh;
   overflow-y: auto;
-  background: var(--bg-card);
-  border: 1px solid var(--border-med);
-  border-radius: 20px;
-  padding: 16px;
-  box-shadow: var(--shadow-lift);
+  background: url('/ui/modal-frame.webp') center / 100% 100% no-repeat;
+  border: none;
+  border-radius: 0;
+  padding: 22px 20px 24px;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1144,23 +1144,22 @@ body {
   }
 }
 
-/* Navigation basse douce (4 lieux étudiants) */
+/* Navigation basse 100 % dessinée à la main (nav-bar-bg + nav-tab-active) */
 .bottom-nav {
   position: fixed;
-  bottom: 10px;
+  bottom: 6px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(calc(100% - 20px), 520px);
+  width: min(calc(100% - 14px), 520px);
   z-index: 30;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-  padding: 5px;
-  background: rgba(255, 253, 248, 0.94);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--border-med);
-  border-radius: 18px;
-  box-shadow: var(--shadow-lift);
+  padding: 8px 10px 10px;
+  background: url('/ui/nav-bar-bg.webp') center / 100% 100% no-repeat;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .nav-item {
@@ -1172,12 +1171,12 @@ body {
   padding: 7px 4px;
   background: transparent;
   border: none;
-  border-radius: 13px;
+  border-radius: 0;
   color: var(--ink-muted);
   font-size: 0.7rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease;
+  transition: transform 110ms ease, color 120ms ease;
 }
 
 .nav-item .nav-icon {
@@ -1186,10 +1185,10 @@ body {
 }
 
 .nav-item.active {
-  background: var(--joe-yellow-soft);
+  background: url('/ui/nav-tab-active.webp') center / 100% 100% no-repeat;
   color: var(--ink);
-  font-weight: 800;
-  box-shadow: inset 0 0 0 1px rgba(217, 155, 0, 0.38);
+  font-weight: 900;
+  box-shadow: none;
 }
 
 /* === PHASE 2 : DECKBUILDER, QUÊTES, HISTOIRE & COMBAT 5v5 === */
@@ -1682,13 +1681,13 @@ body {
 }
 
 .battle-result-card {
-  width: min(88vw, 330px);
-  padding: 18px 16px;
-  border-radius: 18px;
-  background: var(--bg-card);
+  width: min(88vw, 340px);
+  padding: 22px 20px 24px;
+  border-radius: 0;
+  background: url('/ui/modal-frame.webp') center / 100% 100% no-repeat;
   color: var(--ink);
-  border: 1.5px solid var(--joe-yellow);
-  box-shadow: var(--shadow-lift);
+  border: none;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2997,55 +2996,70 @@ body {
   }
 }
 
-/* === PIONS HEXAGONES EN COMBAT 5v5 === */
-.battle-hex-shell {
+/* === PIONS PENTAGONES FAIT MAIN EN COMBAT 5v5 === */
+.battle-pentagon-shell {
   position: relative;
-  width: 72px;
-  height: 80px;
+  width: 76px;
+  height: 76px;
   display: flex;
   align-items: center;
   justify-content: center;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
 }
 
-.battle-hex-shell::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
-  background: rgba(255, 253, 248, 0.5);
-}
-
-.battle-hex-shell.rarity-uncommon::before {
-  background: #2a9d8f;
-}
-
-.battle-hex-shell.rarity-rare::before {
-  background: #e63946;
-}
-
-.battle-hex-shell.rarity-ultra_rare::before,
-.battle-hex-shell.rarity-secret::before {
-  background: linear-gradient(135deg, #ffe55c, #f5b700);
-}
-
-.battle-unit.casting .battle-hex-shell::before {
-  background: #ffd600;
-}
-
-.battle-hex-inner {
+.battle-pentagon-inner {
   position: relative;
-  width: 66px;
-  height: 74px;
-  clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+  width: 68px;
+  height: 68px;
+  clip-path: polygon(50% 4%, 95% 37%, 79% 94%, 21% 94%, 5% 37%);
   overflow: hidden;
   background: #14120f;
 }
 
-.battle-hex-inner img {
+.battle-pentagon-inner img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
   pointer-events: none;
+}
+
+.battle-pentagon-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.battle-unit.casting .battle-pentagon-shell {
+  filter:
+    drop-shadow(0 0 8px rgba(255, 214, 0, 0.95))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+
+/* Bouton fermer (croix fait main) + icône jeton */
+.close-icon-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  background: url('/ui/btn-close.webp') center / contain no-repeat;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 90ms ease;
+}
+
+.close-icon-btn:active {
+  transform: scale(0.9);
+}
+
+.inline-token-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
 }
