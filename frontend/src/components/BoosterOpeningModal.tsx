@@ -166,7 +166,10 @@ export const BoosterOpeningModal: React.FC<BoosterOpeningModalProps> = ({
           <div className="tcg-sealed-wrap">
             <div className="tcg-kicker">{title}</div>
 
-            <div className={`tcg-art-pack ${phase === 'ripping' && autoFrame === 5 ? 'ripping' : ''}`}>
+            <div
+              className={`tcg-art-pack ${phase === 'ripping' && autoFrame === 5 ? 'ripping' : ''}`}
+              onClick={triggerOpenPack}
+            >
               {/* Préchargement invisible des 5 frames pour 0 clignotement */}
               <div style={{ display: 'none' }} aria-hidden="true">
                 {[1, 2, 3, 4, 5].map((n) => (
@@ -180,7 +183,6 @@ export const BoosterOpeningModal: React.FC<BoosterOpeningModalProps> = ({
                 alt="Booster Joedissey"
                 className="tcg-art-layer bas"
                 draggable={false}
-                onClick={triggerOpenPack}
               />
 
               {/* Haut du booster animé (haut1 -> haut5) recalé au pixel près */}
