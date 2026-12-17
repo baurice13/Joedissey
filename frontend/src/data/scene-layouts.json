@@ -90,5 +90,11 @@
     "width": 1080,
     "height": 1920,
     "objects": {}
+  },
+  "combat": {
+    "bgSrc": "/ui/bg-combat-tapis-degeux.webp",
+    "width": 1080,
+    "height": 1920,
+    "objects": {}
   }
 }

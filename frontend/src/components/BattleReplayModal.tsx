@@ -363,12 +363,26 @@ export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
                   />
                 </div>
               ) : (
-                <>
-                  <div className="battle-result-badge">💥</div>
-                  <div className="battle-result-title">
-                    {pvpSummary ? pvpSummary.winnerLabel : 'Défaite…'}
-                  </div>
-                </>
+                <div className="victory-banner-stage" aria-label="Défaite">
+                  <img
+                    src="/ui/banner-defaite-arriere.webp"
+                    alt=""
+                    className="vb-layer vb-arriere"
+                    draggable={false}
+                  />
+                  <img
+                    src="/ui/banner-defaite-deco.webp"
+                    alt=""
+                    className="vb-layer vb-deco"
+                    draggable={false}
+                  />
+                  <img
+                    src="/ui/banner-defaite-texte.webp"
+                    alt="Défaite"
+                    className="vb-layer vb-texte-defeat"
+                    draggable={false}
+                  />
+                </div>
               )}
               <div className="battle-result-rewards">
                 {pvpSummary ? (

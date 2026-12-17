@@ -32,6 +32,10 @@ const SCENES = {
     bg: 'bg-tour.png',
     objects: ['obj-tour-combat', 'obj-tour-prev'],
   },
+  combat: {
+    bg: 'bg-combat-tapis-degeux.png',
+    objects: [],
+  },
 };
 
 const STANDALONE_ICONS = [
@@ -43,6 +47,11 @@ const STANDALONE_ICONS = [
   { src: 'icon-3dkr.png', out: 'nav-3dkr.webp', maxDim: 112 },
   { src: 'icon-monde.png', out: 'nav-monde.webp', maxDim: 112 },
   { src: 'Booster-pack-full.png', out: 'booster-full.webp', maxDim: 380 },
+  { src: 'btn-primary.png', out: 'btn-primary.webp', maxDim: 520 },
+  { src: 'btn-secondary.png', out: 'btn-secondary.webp', maxDim: 520 },
+  { src: 'btn-tour-combat.png', out: 'btn-tour-combat.webp', maxDim: 520 },
+  { src: 'btn-tour-prev.png', out: 'btn-tour-prev.webp', maxDim: 520 },
+  { src: 'btn-pill.png', out: 'btn-pill.webp', maxDim: 300 },
 ];
 
 // Calques empilés à garder à dimensions identiques (sans trim) pour animation multi-calques
@@ -50,6 +59,9 @@ const ALIGNED_OVERLAYS = [
   { src: 'Banner-victoire-arriere.png', out: 'banner-victoire-arriere.webp', width: 600 },
   { src: 'Banner-victoire-deco.png', out: 'banner-victoire-deco.webp', width: 600 },
   { src: 'Banner-victoire-texte.png', out: 'banner-victoire-texte.webp', width: 600 },
+  { src: 'banner-defaite-arriere.png', out: 'banner-defaite-arriere.webp', width: 600 },
+  { src: 'banner-defaite-deco.png', out: 'banner-defaite-deco.webp', width: 600 },
+  { src: 'banner-defaite-texte.png', out: 'banner-defaite-texte.webp', width: 600 },
 ];
 
 /**
