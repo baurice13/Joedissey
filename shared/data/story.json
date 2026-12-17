@@ -403,41 +403,34 @@
     {
       "id": "ch2",
       "number": 2,
-      "title": "Les Premiers Cours",
-      "subtitle": "Amphis matinaux et tableaux noirs",
+      "title": "Les Premiers Jours",
+      "subtitle": "Amphis, CROUS et vie quotidienne à CentraleSupélec",
       "themeColor": "#6ea8fe",
       "mapBgKey": "histoire_ch2",
       "stages": [
         {
           "id": "ch2_s1",
           "number": "2-1",
-          "title": "Amphi Eiffel 8h15",
-          "speaker": "Amphi Eiffel 8h15",
-          "dialogue": "Le café de la machine est tiède et ton énergie fond à vue d'œil...",
+          "title": "Amphi d'Intégration",
+          "speaker": "Virginie Marchal",
+          "dialogue": "Premier grand amphi officiel : Virginie Marchal enchaîne les consignes sans jamais s'arrêter…",
           "intro": [
             {
               "speakerId": "narrator",
-              "text": "Lundi matin, 8h14. Il pleut sur Saclay. Le café de la machine est tiède."
+              "text": "[Placeholder] Grand amphi de rentrée à CentraleSupélec. Tout le monde essaie de rester concentré."
             },
             {
-              "speakerId": "chigre",
-              "pose": "left",
-              "side": "left",
-              "mood": "whisper",
-              "text": "Pssst… réveille-toi ! L'Amphi Eiffel est déjà plein et tout le monde s'endort sur son clavier."
-            },
-            {
-              "speakerId": "amphi",
+              "speakerId": "virginie_marchal",
               "side": "right",
-              "text": "Bienvenue en Amphi Eiffel 8h15… Tes paupières sont lourdes, ton énergie fond à vue d'œil…"
+              "mood": "excited",
+              "text": "[Placeholder] Bonjour à tous ! Asseyez-vous bien droits, sortez de quoi noter, j'ai 140 slides de règlement intérieur à lire mot pour mot !"
             }
           ],
           "outro": [
             {
-              "speakerId": "chigre",
-              "pose": "right",
-              "side": "left",
-              "text": "Ouf, on a survécu aux 2 heures d'amphi ! Et écoute… on dirait des cuivres dans le couloir d'à côté !"
+              "speakerId": "virginie_marchal",
+              "side": "right",
+              "text": "[Placeholder] Bien, la séance est levée ! Rendez-vous demain matin très tôt !"
             }
           ],
           "enemyStatMult": 1.0,
@@ -455,86 +448,339 @@
         {
           "id": "ch2_s2",
           "number": "2-2",
-          "title": "TD de Cuivres",
-          "speaker": "Trombone à Coulisse",
-          "dialogue": "Entre deux équations, on révise les glissandos dans les couloirs de Bouygues !",
+          "title": "Premier Réveil 7h00",
+          "speaker": "Ton Réveil",
+          "dialogue": "7h00 pile. La sonnerie retentit et chaque fibre de ton corps refuse de quitter le lit.",
           "intro": [
             {
-              "speakerId": "trombone",
-              "side": "right",
-              "mood": "excited",
-              "text": "BWA-WAAA ! Entre deux équations, on révise les glissandos dans les couloirs de Bouygues !"
+              "speakerId": "narrator",
+              "text": "[Placeholder] Il fait encore nuit dehors. Il est 7h00 du matin."
             },
             {
-              "speakerId": "chigre",
-              "pose": "right",
-              "side": "left",
-              "text": "Un trombone en plein couloir de TD ?! Voilà enfin des gens sérieux !"
+              "speakerId": "reveil",
+              "side": "right",
+              "mood": "angry",
+              "text": "[Placeholder] BIP ! BIP ! BIP ! C'est l'heure ! Lève-toi ou tu vas rater ton premier cours !"
             }
           ],
           "outro": [
             {
-              "speakerId": "trombone",
+              "speakerId": "reveil",
               "side": "right",
-              "text": "Super groove ! On répète au Local Fanfare… mais chut, v'là le Prof d'Analyse qui arrive !"
+              "text": "[Placeholder] *Clic*… Okay, tu es debout. File vite à l'amphi !"
             }
           ],
-          "enemyStatMult": 1.04,
-          "xpReward": 65,
+          "enemyStatMult": 1.02,
+          "xpReward": 55,
           "firstClearBoosters": 1,
           "exclusiveCardId": null,
           "enemySlots": [
-            { "cardId": "BAJ-009", "row": "front" },
-            { "cardId": "BAJ-013", "row": "front" },
-            { "cardId": "BAJ-018", "row": "back" },
-            { "cardId": "BAJ-014", "row": "back" },
-            { "cardId": "BAJ-011", "row": "back" }
+            { "cardId": "BAJ-008", "row": "front" },
+            { "cardId": "BAJ-012", "row": "front" },
+            { "cardId": "BAJ-015", "row": "back" },
+            { "cardId": "BAJ-011", "row": "back" },
+            { "cardId": "BAJ-010", "row": "back" }
           ]
         },
         {
           "id": "ch2_s3",
           "number": "2-3",
-          "title": "Boss : Prof d'Analyse",
-          "speaker": "Prof d'Analyse",
-          "dialogue": "Montrez-moi que votre stratégie converge. Attention, je purge tous les buffs !",
+          "title": "L'Amphi est Plein",
+          "speaker": "Amphi Plein",
+          "dialogue": "Tu arrives dans l'amphi : plus une seule place libre, il faut négocier un siège !",
           "intro": [
             {
-              "speakerId": "prof_analyse",
-              "side": "right",
-              "mood": "angry",
-              "text": "Silence dans les couloirs ! Puisque vous avez tant d'énergie, au tableau : interro surprise !"
+              "speakerId": "narrator",
+              "text": "[Placeholder] Toutes les rangées sont pleines à craquer. Des sacs posés sur les rares chaises vides."
             },
             {
-              "speakerId": "chigre",
-              "pose": "left",
-              "side": "left",
-              "text": "Aïe… c'est le Prof d'Analyse ! Méfie-toi, son équipe adore purger les bonus."
+              "speakerId": "amphi_plein",
+              "side": "right",
+              "text": "[Placeholder] Désolé, cette place est prise… celle-là aussi… et celle du fond c'est pour un pote qui arrive dans 20 minutes !"
             }
           ],
           "outro": [
             {
-              "speakerId": "prof_analyse",
+              "speakerId": "amphi_plein",
               "side": "right",
-              "text": "Hm… Démonstration élégante. C'est validé ! Vous pouvez descendre au sous-sol."
+              "text": "[Placeholder] Bon d'accord, on se décale un peu, tu peux t'asseoir là !"
+            }
+          ],
+          "enemyStatMult": 1.04,
+          "xpReward": 60,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-013", "row": "front" },
+            { "cardId": "BAJ-008", "row": "front" },
+            { "cardId": "BAJ-014", "row": "back" },
+            { "cardId": "BAJ-011", "row": "back" },
+            { "cardId": "BAJ-015", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch2_s4",
+          "number": "2-4",
+          "title": "Premier Cours de CIP",
+          "speaker": "John Cagnol",
+          "dialogue": "Tu ouvres la porte du cours de CIP en retard… et John Cagnol te fixe depuis l'estrade.",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] La porte de la salle grince. Tout le monde se retourne vers toi."
+            },
+            {
+              "speakerId": "john_cagnol",
+              "side": "right",
+              "mood": "angry",
+              "text": "[Placeholder] Ah ! Quelle bonne surprise ! On arrive en retard au tout premier cours de CIP ? Expliquez-moi ça !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "john_cagnol",
+              "side": "right",
+              "text": "[Placeholder] Très bien, asseyez-vous… mais la prochaine fois, soyez à l'heure !"
+            }
+          ],
+          "enemyStatMult": 1.05,
+          "xpReward": 65,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-016", "row": "front" },
+            { "cardId": "BAJ-017", "row": "front" },
+            { "cardId": "BAJ-021", "row": "back" },
+            { "cardId": "BAJ-014", "row": "back" },
+            { "cardId": "BAJ-010", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch2_s5",
+          "number": "2-5",
+          "title": "Le CROUS",
+          "speaker": "File du CROUS",
+          "dialogue": "12h15 au CROUS : une file interminable pour attraper le dernier plat chaud !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Midi pile. Le CROUS est pris d'assaut, les plateaux s'entrechoquent."
+            },
+            {
+              "speakerId": "crous",
+              "side": "right",
+              "mood": "excited",
+              "text": "[Placeholder] Il ne reste presque plus de frites ! Avancez, badgez votre carte Izly, pas le temps de réfléchir !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "crous",
+              "side": "right",
+              "text": "[Placeholder] Et voilà ton plateau ! Bon appétit !"
+            }
+          ],
+          "enemyStatMult": 1.07,
+          "xpReward": 65,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-008", "row": "front" },
+            { "cardId": "BAJ-013", "row": "front" },
+            { "cardId": "BAJ-018", "row": "back" },
+            { "cardId": "BAJ-015", "row": "back" },
+            { "cardId": "BAJ-011", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch2_s6",
+          "number": "2-6",
+          "title": "Le Cours de Sport",
+          "speaker": "Inscription Sport",
+          "dialogue": "Ouverture des inscriptions au sport : tout le monde se rue sur les mêmes créneaux !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Il faut choisir son sport pour le semestre avant que les créneaux soient complets."
+            },
+            {
+              "speakerId": "sport_cs",
+              "side": "right",
+              "mood": "excited",
+              "text": "[Placeholder] Escalade complet ! Foot complet ! Il ne reste plus que natation à 7h30… sauf si tu prouves ta motivation !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "sport_cs",
+              "side": "right",
+              "text": "[Placeholder] C'est bon, on te garde une place dans le sport de ton choix !"
+            }
+          ],
+          "enemyStatMult": 1.09,
+          "xpReward": 70,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-016", "row": "front" },
+            { "cardId": "BAJ-009", "row": "front" },
+            { "cardId": "BAJ-013", "row": "back" },
+            { "cardId": "BAJ-018", "row": "back" },
+            { "cardId": "BAJ-014", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch2_s7",
+          "number": "2-7",
+          "title": "Le Cours de Langue",
+          "speaker": "L'Ennui",
+          "dialogue": "L'horloge n'avance plus d'une seconde… tu luttes de toutes tes forces contre l'ennui !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Salle de langue, 16h30. Tu regardes l'heure : seulement 4 minutes se sont écoulées."
+            },
+            {
+              "speakerId": "ennui",
+              "side": "right",
+              "mood": "whisper",
+              "text": "[Placeholder] Zzz… Pourquoi écouter quand tu pourrais fixer le plafond pendant deux heures… ?"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "ennui",
+              "side": "right",
+              "text": "[Placeholder] *DRING !* La sonnerie te sauve ! Tu as réussi à rester éveillé !"
+            }
+          ],
+          "enemyStatMult": 1.11,
+          "xpReward": 70,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-017", "row": "front" },
+            { "cardId": "BAJ-012", "row": "front" },
+            { "cardId": "BAJ-014", "row": "back" },
+            { "cardId": "BAJ-015", "row": "back" },
+            { "cardId": "BAJ-003", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch2_s8",
+          "number": "2-8",
+          "title": "APP / API",
+          "speaker": "Annie Leveil",
+          "dialogue": "Séance d'APP/API qui s'éternise… et Annie Leveil ne te laisse rien passer !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Projet APP/API. Des consignes floues, des rendus à n'en plus finir."
+            },
+            {
+              "speakerId": "annie_leveil",
+              "side": "right",
+              "mood": "angry",
+              "text": "[Placeholder] Ce n'est pas du tout le format attendu ! Recommencez tout votre dossier et remplissez aussi la grille d'auto-évaluation !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "annie_leveil",
+              "side": "right",
+              "text": "[Placeholder] Hm… ce sera suffisant pour cette semaine. Passez à la suite."
+            }
+          ],
+          "enemyStatMult": 1.13,
+          "xpReward": 75,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-016", "row": "front" },
+            { "cardId": "BAJ-017", "row": "front" },
+            { "cardId": "BAJ-021", "row": "back" },
+            { "cardId": "BAJ-018", "row": "back" },
+            { "cardId": "BAJ-014", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch2_s9",
+          "number": "2-9",
+          "title": "L'Admin de CS",
+          "speaker": "Admin de CS",
+          "dialogue": "Une simple démarche administrative se transforme en parcours du combattant !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Couloir de l'administration. Tu as juste besoin d'un tampon sur un papier."
+            },
+            {
+              "speakerId": "admin_cs",
+              "side": "right",
+              "text": "[Placeholder] Ah non, pour ce formulaire il fallait venir mardi entre 10h15 et 10h30, avec le tampon du bâtiment d'en face !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "admin_cs",
+              "side": "right",
+              "text": "[Placeholder] *TAMPON !* Bon… dossier validé. Mais si vous avez une réclamation, voyez avec la direction !"
+            }
+          ],
+          "enemyStatMult": 1.15,
+          "xpReward": 80,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-022", "row": "front" },
+            { "cardId": "BAJ-017", "row": "front" },
+            { "cardId": "BAJ-021", "row": "back" },
+            { "cardId": "BAJ-003", "row": "back" },
+            { "cardId": "BAJ-019", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch2_s10",
+          "number": "2-10",
+          "title": "Boss : Soubiran",
+          "speaker": "Soubiran",
+          "dialogue": "Tu croises Romain Soubiran, le directeur de CentraleSupélec ! Grand entretien final du Chapitre 2.",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Dans le hall d'Eiffel, une aura impressionnante : c'est le directeur de l'école en personne."
+            },
+            {
+              "speakerId": "soubiran",
+              "side": "right",
+              "mood": "excited",
+              "text": "[Placeholder] Bonjour ! Alors, comment se passent vos premiers jours à CentraleSupélec ? Montrez-moi l'excellence de votre équipe !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "soubiran",
+              "side": "right",
+              "text": "[Placeholder] Remarquable ! Vous avez brillamment survécu à vos premiers jours sur le plateau !"
             },
             {
               "speakerId": "chigre",
               "pose": "mischievous",
               "side": "left",
               "mood": "excited",
-              "text": "Partiel en poche ! Direction le Local Fanfare : il est temps de rejoindre La Band'à Joe !"
+              "text": "[Placeholder] Bravo ! Maintenant que les cours sont apprivoisés… direction le Local Fanfare !"
             }
           ],
-          "enemyStatMult": 1.08,
-          "xpReward": 80,
+          "enemyStatMult": 1.17,
+          "xpReward": 100,
           "firstClearBoosters": 2,
           "exclusiveCardId": null,
           "enemySlots": [
+            { "cardId": "BAJ-022", "row": "front" },
             { "cardId": "BAJ-016", "row": "front" },
-            { "cardId": "BAJ-017", "row": "front" },
             { "cardId": "BAJ-021", "row": "back" },
-            { "cardId": "BAJ-003", "row": "back" },
-            { "cardId": "BAJ-014", "row": "back" }
+            { "cardId": "BAJ-019", "row": "back" },
+            { "cardId": "BAJ-020", "row": "back" }
           ]
         }
       ]
