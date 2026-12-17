@@ -3300,23 +3300,21 @@ body {
   box-shadow: 0 0 6px rgba(246, 201, 39, 0.9);
 }
 
-/* Petit résumé compact intégré dans l'écran Victoire/Défaite */
+/* Mini ligne sobre de stats sur l'écran Victoire/Défaite (encre sombre sur papier) */
 .battle-mini-summary {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 5px 10px;
-  border-radius: 10px;
-  background: rgba(255, 253, 248, 0.1);
-  border: 1px solid rgba(255, 253, 248, 0.16);
-  font-size: 0.72rem;
-  color: rgba(255, 253, 248, 0.92);
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 
-.battle-mini-summary-stats {
-  font-size: 0.68rem;
-  opacity: 0.82;
+.battle-mini-summary strong {
+  color: var(--ink);
+  font-weight: 800;
 }
 
 /* === MINI-PLATEAU VISUEL DE PRÉPARATION 5v5 (TeamPrepBoard) === */

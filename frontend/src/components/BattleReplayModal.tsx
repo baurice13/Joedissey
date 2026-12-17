@@ -647,19 +647,25 @@ export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
                 </div>
               )}
 
-              {/* Tout petit résumé compact inscrit dans l'écran de fin */}
+              {/* Mini ligne sobre de stats sur l'écran de fin */}
               <div className="battle-mini-summary">
                 {matchSummary.mvpName && matchSummary.mvpVal > 0 && (
-                  <span>
-                    ⭐ MVP : <strong>{matchSummary.mvpName}</strong> ({matchSummary.mvpVal}{' '}
-                    {matchSummary.mvpKind === 'dmg' ? 'dég.' : 'soin'})
-                  </span>
+                  <>
+                    <span>
+                      ⭐ <strong>{matchSummary.mvpName}</strong>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                  </>
                 )}
-                <span className="battle-mini-summary-stats">
-                  ⚔️ {matchSummary.playerTotalDmg}
-                  {matchSummary.playerTotalHeal > 0 ? ` · 💚 ${matchSummary.playerTotalHeal}` : ''} ·
-                  ⏱ {matchSummary.durationSec}s
-                </span>
+                <span>⚔️ {matchSummary.playerTotalDmg}</span>
+                {matchSummary.playerTotalHeal > 0 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>💚 {matchSummary.playerTotalHeal}</span>
+                  </>
+                )}
+                <span aria-hidden="true">·</span>
+                <span>{matchSummary.durationSec}s</span>
               </div>
 
               <div className="battle-result-rewards">
