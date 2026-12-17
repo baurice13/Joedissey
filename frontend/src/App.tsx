@@ -97,9 +97,8 @@ export const App: React.FC = () => {
   const [showPvpModal, setShowPvpModal] = useState(false);
   const [showTokenShop, setShowTokenShop] = useState(false);
 
-  // Tutoriel d'arrivée (Babaj & Le Chigre)
+  // Tutoriel d'arrivée (Le Chigre)
   const [onboardingStep, setOnboardingStep] = useState<number | null>(null);
-  const [resumeOnboardingAfterPack, setResumeOnboardingAfterPack] = useState(false);
   const [onboardingAutoChecked, setOnboardingAutoChecked] = useState(false);
 
   const [rarityFilter, setRarityFilter] = useState<'all' | CardRarity>('all');
@@ -280,7 +279,6 @@ export const App: React.FC = () => {
           // ignore storage restrictions
         }
       }
-      setResumeOnboardingAfterPack(false);
       setOnboardingStep(null);
       if (returnToChambre) {
         setTab('chambre');
@@ -323,9 +321,9 @@ export const App: React.FC = () => {
       applyDrawToLocalState(res, true);
       setShowBoostersModal(false);
       if (fromOnboarding) {
-        setResumeOnboardingAfterPack(true);
+        finishOnboarding(true);
       }
-      setOpeningPack({ title: '🎁 Pack de Bienvenue de Babaj', cards: res.cards });
+      setOpeningPack({ title: '🎁 Pack de Bienvenue du Chigre', cards: res.cards });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
     } finally {
@@ -1330,16 +1328,7 @@ export const App: React.FC = () => {
           title={openingPack.title}
           drawn={openingPack.cards}
           cardsById={CARDS_BY_ID}
-          onClose={() => {
-            setOpeningPack(null);
-            if (resumeOnboardingAfterPack) {
-              setResumeOnboardingAfterPack(false);
-              setOnboardingStep((cur) => {
-                if (cur === null) return 2;
-                return Math.min(ONBOARDING_STEPS.length - 1, cur + 1);
-              });
-            }
-          }}
+          onClose={() => setOpeningPack(null)}
         />
       )}
 

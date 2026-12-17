@@ -72,6 +72,9 @@ const STANDALONE_ICONS = [
   { src: 'Pentagon-frame-violet-noir.png', out: 'pentagon-frame-violet-noir.webp', maxDim: 220 },
   { src: 'Pentagon-frame-violet-or.png', out: 'pentagon-frame-violet-or.webp', maxDim: 220 },
   { src: 'Pentagon-frame-violet-rouge.png', out: 'pentagon-frame-violet-rouge.webp', maxDim: 220 },
+  { src: 'Mascot-chigre-gauche.png', out: 'mascot-chigre-gauche.webp', maxDim: 520 },
+  { src: 'mascotte-chigre-droite.png', out: 'mascot-chigre-droite.webp', maxDim: 520 },
+  { src: 'Mascot-chigre-malicieux.png', out: 'mascot-chigre-malicieux.webp', maxDim: 520 },
 ];
 
 // Calques empilés à garder à dimensions identiques (sans trim) pour animation multi-calques

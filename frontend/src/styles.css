@@ -3642,18 +3642,18 @@ body {
   z-index: 1;
   pointer-events: none;
   display: flex;
-  margin-bottom: -24px;
+  margin-bottom: -56px;
   animation: vnMascotPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .vn-mascot.left {
   justify-content: flex-start;
-  padding-left: 8px;
+  padding-left: 10px;
 }
 
 .vn-mascot.right {
   justify-content: flex-end;
-  padding-right: 8px;
+  padding-right: 10px;
 }
 
 @keyframes vnMascotPop {
@@ -3667,23 +3667,12 @@ body {
   }
 }
 
-/* Quand le PNG détouré sur iPad est présent (/ui/mascot-*.webp) */
 .vn-mascot.cutout img {
-  width: min(46vw, 190px);
-  max-height: 210px;
+  height: min(30dvh, 220px);
+  width: auto;
+  max-width: 52vw;
   object-fit: contain;
-  filter: drop-shadow(0 6px 12px rgba(20, 18, 15, 0.32));
-}
-
-/* En attendant les dessins détourés : grand médaillon propre sans déformation */
-.vn-mascot.fallback img {
-  width: 112px;
-  height: 112px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 3.5px solid var(--ink);
-  background: #fffdf7;
-  box-shadow: 0 6px 16px rgba(20, 18, 15, 0.32);
+  filter: drop-shadow(0 6px 12px rgba(20, 18, 15, 0.28));
 }
 
 .vn-dialogue-box {
@@ -3707,12 +3696,12 @@ body {
 .vn-speaker-tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   padding: 2px 10px;
   border-radius: 999px;
   background: #fff8df;
   border: 2px solid var(--joe-gold);
-  font-size: 0.78rem;
+  color: var(--ink);
+  font-size: 0.8rem;
   font-weight: 900;
 }
 
