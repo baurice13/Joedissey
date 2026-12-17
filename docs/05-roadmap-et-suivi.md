@@ -64,9 +64,9 @@ Ce document sert de tableau de bord pour piloter le développement (fait dans d'
 ## Phase 5 — Polish, Tuto, Histoire & Production des Vraies Cartes (Prochaines conversations)
 *Stratégie décidée : on garde les 24 cartes placeholder le temps de peaufiner toute l'expérience de jeu, et on fait la refonte/production des cartes + l'équilibrage en dernier.*
 
-### Chantier A — Polish Combat & Sélection de cartes
-- [ ] Peaufiner le *game feel* du combat 5v5 (animations, lisibilité des stats/effets, attributions finales des 13 styles de pentagones)
-- [ ] Peaufiner l'ergonomie de sélection des cartes (Deckbuilder, préparation 5v5 en Histoire / Tour / PvP)
+### Chantier A — Polish Combat & Sélection de cartes ✅
+- [x] Peaufiner le *game feel* du combat 5v5 (animations élan/impact/soin, popups empilables, badges de statuts actifs, PV/bouclier en clair, pause, compteur de survivants, mini-ligne de stats sur l'écran de fin, pentagones par rareté + rouge réservé aux méchants de l'Histoire)
+- [x] Peaufiner l'ergonomie de sélection des cartes (mini-plateau visuel 5v5 unifié Histoire/Tour/PvP Asynchrone avec échange en 2 taps et mémorisation de la dernière équipe, Deckbuilder avec badges Défense `AV`/`AR`, réorganisation en 2 taps, filtres et tri)
 
 ### Chantier B — Tutoriel d'arrivée (Nouveau joueur)
 - [ ] Scénariser et coder l'accueil d'un nouveau joueur à sa toute première ouverture (don des premières cartes / Pack de Bienvenue guidé, explication rapide de la Chambre, du Bureau, des combats et du 3DKR)
