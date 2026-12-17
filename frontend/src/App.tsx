@@ -15,6 +15,7 @@ import type {
   PlayStoryResponse,
   SkillDefinition,
   StoryCatalog,
+  StoryFactionId,
   StoryStageDef,
 } from '../../shared/types';
 import {
@@ -34,6 +35,7 @@ import { StoryCinematicModal } from './components/StoryCinematicModal';
 import { StoryPanel } from './components/StoryPanel';
 import { TowerPanel } from './components/TowerPanel';
 import { ONBOARDING_STEPS } from './data/onboarding-steps';
+import { resolveStageLines } from './data/story-characters';
 
 type LocationTab = 'bureau' | 'chambre' | 'coloc' | 'monde';
 type BureauSubTab = 'classeur' | 'deck';
@@ -389,6 +391,42 @@ export const App: React.FC = () => {
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
+      throw err;
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleChooseStoryFaction = async (
+    faction: StoryFactionId,
+  ): Promise<StoryFactionId> => {
+    setBusyAction(true);
+    setErrorMsg(null);
+    try {
+      const res = await callServerless<{ storyFaction: StoryFactionId }>('chooseStoryFaction', {
+        faction,
+      });
+      setState((prev) =>
+        prev
+          ? {
+              ...prev,
+              user: { ...prev.user, storyFaction: res.storyFaction },
+            }
+          : prev,
+      );
+      return res.storyFaction;
+    } catch (err) {
+      if (err instanceof Error && err.message === 'OUTSIDE_TELEGRAM') {
+        setState((prev) =>
+          prev
+            ? {
+                ...prev,
+                user: { ...prev.user, storyFaction: faction },
+              }
+            : prev,
+        );
+        return faction;
+      }
       throw err;
     } finally {
       setBusyAction(false);
@@ -1027,6 +1065,7 @@ export const App: React.FC = () => {
               skillsById={catalog.skills}
               deck={state.deck}
               clearedStages={state.clearedStages}
+              storyFaction={state.user.storyFaction || null}
               pveLevel={state.user.pveLevel}
               pveXp={state.user.pveXp}
               dailyRuns={state.user.dailyStoryRuns}
@@ -1037,6 +1076,7 @@ export const App: React.FC = () => {
                 setTab('bureau');
                 setBureauSubTab('deck');
               }}
+              onChooseFaction={handleChooseStoryFaction}
               onLaunchBattle={handleLaunchStoryBattle}
             />
           )}
@@ -1381,7 +1421,7 @@ export const App: React.FC = () => {
         <StoryCinematicModal
           title={`${storyOutroStage.number} · ${storyOutroStage.title}`}
           subtitle="Victoire !"
-          lines={storyOutroStage.outro}
+          lines={resolveStageLines(storyOutroStage.outro, state?.user.storyFaction)}
           cardsById={CARDS_BY_ID}
           finishLabel="Continuer"
           onComplete={() => setStoryOutroStage(null)}

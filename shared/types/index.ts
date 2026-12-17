@@ -104,6 +104,7 @@ export interface PlayerStateResponse {
     pveXp: number;
     dailyStoryRuns: number;
     dailyStoryLimit: number;
+    storyFaction?: StoryFactionId | null;
   };
   boosters: BoosterState;
   collection: Record<string, number>;
@@ -172,6 +173,8 @@ export interface PlayStoryResponse {
   dailyQuests: DailyQuestItem[];
 }
 
+export type StoryFactionId = 'adr' | 'forum' | 'musics' | 'raid';
+
 export interface StoryDialogueLine {
   speakerId: string;
   speakerName?: string;
@@ -187,6 +190,7 @@ export interface StoryStageDef {
   title: string;
   speaker: string;
   dialogue: string;
+  requiresFaction?: boolean;
   intro?: StoryDialogueLine[];
   outro?: StoryDialogueLine[];
   mapPos?: { left: number; top: number };

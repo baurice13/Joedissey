@@ -1,3 +1,4 @@
+import type { StoryDialogueLine, StoryFactionId } from '../../../shared/types';
 import sceneLayoutsRaw from './scene-layouts.json';
 
 export type CharacterVisualKind = 'cutout' | 'photo' | 'narrator';
@@ -10,8 +11,95 @@ export interface StoryCharacterDef {
   defaultSide: 'left' | 'right' | 'center';
   /** Poses dessinées locales (/ui/...) */
   poses?: Record<string, string>;
-  /** Carte du catalogue utilisée en fallback photo tant qu'un portrait dédié n'existe pas dans assets-raw/portrait-<id>.png */
+  /** Carte du catalogue utilisée en fallback photo tant qu'un portrait dédié n'existe pas */
   fallbackCardId?: string;
+}
+
+export interface StoryFactionMeta {
+  id: StoryFactionId;
+  name: string;
+  shortName: string;
+  tagline: string;
+  accentColor: string;
+}
+
+export const STORY_FACTIONS: Record<StoryFactionId, StoryFactionMeta> = {
+  adr: {
+    id: 'adr',
+    name: "L'ADR",
+    shortName: 'ADR',
+    tagline: 'Ambiance résidence & vie du campus',
+    accentColor: '#ff6b6b',
+  },
+  forum: {
+    id: 'forum',
+    name: 'Le Forum',
+    shortName: 'Forum',
+    tagline: 'Costards, stands et gros événements',
+    accentColor: '#4dabf7',
+  },
+  musics: {
+    id: 'musics',
+    name: 'Musics',
+    shortName: 'Musics',
+    tagline: 'Concerts, scènes et sono à fond',
+    accentColor: '#cc5de8',
+  },
+  raid: {
+    id: 'raid',
+    name: 'Le RAID',
+    shortName: 'RAID',
+    tagline: 'Sport extrême, boue et dépassement',
+    accentColor: '#51cf66',
+  },
+};
+
+const FACTION_ORDER: StoryFactionId[] = ['adr', 'forum', 'musics', 'raid'];
+
+/**
+ * Retourne 2 autres assos distinctes de celle du joueur pour les rencontres "asso random" (Stages 1-4 et 1-6).
+ */
+export function getRandomOtherFactions(
+  playerFaction: StoryFactionId | null | undefined,
+): [StoryFactionMeta, StoryFactionMeta] {
+  const others = FACTION_ORDER.filter((id) => id !== playerFaction);
+  return [STORY_FACTIONS[others[0] || 'forum'], STORY_FACTIONS[others[1] || 'raid']];
+}
+
+export function formatStoryText(
+  text: string,
+  playerFaction: StoryFactionId | null | undefined,
+): string {
+  const main = playerFaction ? STORY_FACTIONS[playerFaction].name : 'ton asso de parrainage';
+  const [r1, r2] = getRandomOtherFactions(playerFaction);
+  return text
+    .replace(/\{ASSO\}/g, main)
+    .replace(/\{ASSO_RANDOM_1\}/g, r1.name)
+    .replace(/\{ASSO_RANDOM_2\}/g, r2.name);
+}
+
+export function resolveStageLines(
+  lines: StoryDialogueLine[] | undefined,
+  playerFaction: StoryFactionId | null | undefined,
+): StoryDialogueLine[] {
+  if (!lines || lines.length === 0) return [];
+  const [r1, r2] = getRandomOtherFactions(playerFaction);
+  return lines.map((line) => {
+    let speakerId = line.speakerId;
+    if (speakerId === 'faction') {
+      speakerId = playerFaction || 'adr';
+    } else if (speakerId === 'random_asso_1') {
+      speakerId = r1.id;
+    } else if (speakerId === 'random_asso_2') {
+      speakerId = r2.id;
+    }
+    return {
+      ...line,
+      speakerId,
+      speakerName: line.speakerName ? formatStoryText(line.speakerName, playerFaction) : undefined,
+      text: formatStoryText(line.text, playerFaction),
+    };
+  });
 }
 
 type LayoutsWithExtras = {
@@ -43,21 +131,77 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     defaultSide: 'right',
     fallbackCardId: 'BAJ-004',
   },
-  bde: {
-    id: 'bde',
-    name: 'BDE Intégration',
+  pcs: {
+    id: 'pcs',
+    name: 'Le PCS (Choixpeau)',
+    kind: 'cutout',
+    accentColor: '#ffd43b',
+    defaultSide: 'left',
+    fallbackCardId: 'BAJ-022',
+  },
+  adr: {
+    id: 'adr',
+    name: "L'ADR",
     kind: 'photo',
     accentColor: '#ff6b6b',
     defaultSide: 'right',
-    fallbackCardId: 'BAJ-022',
+    fallbackCardId: 'BAJ-008',
   },
-  grosse_caisse: {
-    id: 'grosse_caisse',
-    name: 'Grosse Caisse Solo',
+  forum: {
+    id: 'forum',
+    name: 'Le Forum',
+    kind: 'photo',
+    accentColor: '#4dabf7',
+    defaultSide: 'right',
+    fallbackCardId: 'BAJ-013',
+  },
+  musics: {
+    id: 'musics',
+    name: 'Musics',
+    kind: 'photo',
+    accentColor: '#cc5de8',
+    defaultSide: 'right',
+    fallbackCardId: 'BAJ-018',
+  },
+  raid: {
+    id: 'raid',
+    name: 'Le RAID',
+    kind: 'photo',
+    accentColor: '#51cf66',
+    defaultSide: 'right',
+    fallbackCardId: 'BAJ-016',
+  },
+  hyris: {
+    id: 'hyris',
+    name: 'Hyris',
+    kind: 'photo',
+    accentColor: '#748ffc',
+    defaultSide: 'right',
+    fallbackCardId: 'BAJ-012',
+  },
+  mec_bourre: {
+    id: 'mec_bourre',
+    name: 'Mec Bourré du Nano',
     kind: 'photo',
     accentColor: '#ff922b',
     defaultSide: 'right',
-    fallbackCardId: 'BAJ-008',
+    fallbackCardId: 'BAJ-015',
+  },
+  orgas_wei: {
+    id: 'orgas_wei',
+    name: 'Orgas du WEI',
+    kind: 'photo',
+    accentColor: '#ff8787',
+    defaultSide: 'right',
+    fallbackCardId: 'BAJ-022',
+  },
+  weiose: {
+    id: 'weiose',
+    name: 'La WEIose',
+    kind: 'cutout',
+    accentColor: '#94d82d',
+    defaultSide: 'right',
+    fallbackCardId: 'BAJ-017',
   },
   amphi: {
     id: 'amphi',
@@ -108,12 +252,6 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   },
 };
 
-/**
- * Résout la source visuelle d'un personnage :
- * 1. Portrait dédié généré depuis assets-raw/portrait-<id>(-<pose>).png (auto-détecté dans scene-layouts.json)
- * 2. Pose déclarée dans STORY_CHARACTERS (ex. les 3 poses du Chigre)
- * 3. Fallback sur l'image de carte du catalogue (style photo polaroid)
- */
 export function resolveCharacterVisual(
   speakerId: string,
   pose?: string,
@@ -150,7 +288,6 @@ export function resolveCharacterVisual(
   if (def.fallbackCardId && getCardFullUrl) {
     const cardUrl = getCardFullUrl(def.fallbackCardId);
     if (cardUrl) {
-      // Tant qu'un perso cutout (ex. Babaj) n'a pas son dessin détouré, on l'affiche en cadre photo
       return { src: cardUrl, kind: 'photo', def };
     }
   }

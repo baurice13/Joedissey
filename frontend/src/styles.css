@@ -4280,3 +4280,102 @@ body {
   cursor: not-allowed;
   box-shadow: 0 2px 0 rgba(29, 27, 24, 0.14);
 }
+
+
+/* Carte de chapitre scrollable verticalement (10 stages) */
+.story-chapter-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  z-index: 2;
+}
+
+.story-chapter-track {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+}
+
+/* Mini-quiz Choixpeau du PCS */
+.pcs-quiz-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pcs-quiz-progress {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.pcs-quiz-question {
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.pcs-quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pcs-quiz-option {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: #fffdf7;
+  text-align: left;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: 0 2px 0 rgba(29, 27, 24, 0.16);
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.pcs-quiz-option:active {
+  transform: translateY(1px);
+  background: #fff4c2;
+}
+
+.pcs-quiz-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.pcs-quiz-hat {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.pcs-quiz-verdict {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.pcs-quiz-faction-pill {
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(29, 27, 24, 0.2);
+}
+
+.pcs-quiz-tagline {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}

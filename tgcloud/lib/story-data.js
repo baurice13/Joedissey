@@ -5,52 +5,40 @@ export const STORY = {
       "id": "ch1",
       "number": 1,
       "title": "L'Intégration",
-      "subtitle": "Premiers pas sur le plateau de Saclay",
+      "subtitle": "Du Choixpeau du PCS au Nano de Fermeture",
       "themeColor": "#f6c927",
       "mapBgKey": "histoire_ch1",
       "stages": [
         {
           "id": "ch1_s1",
           "number": "1-1",
-          "title": "Le Forum des Assos",
-          "speaker": "BDE Intégration",
-          "dialogue": "Bienvenue à CentraleSupélec ! Avant de choisir ton asso, montre-nous si ton équipe tient le rythme !",
-          "mapPos": { "left": 28, "top": 76 },
+          "title": "Rencontre avec l'asso",
+          "speaker": "{ASSO}",
+          "dialogue": "Le Choixpeau du PCS t'a assigné à {ASSO} ! Fais connaissance avec ta famille de parrainage.",
+          "requiresFaction": true,
           "intro": [
             {
-              "speakerId": "chigre",
-              "pose": "left",
+              "speakerId": "pcs",
               "side": "left",
-              "text": "Te voilà enfin sur le plateau de Saclay ! Bienvenue au Forum des Assos : il y a des stands partout… et du bruit là-bas !"
+              "mood": "excited",
+              "text": "[Placeholder] Le Choixpeau du PCS a tranché ! Ta famille de parrainage pour l'intégration sera… {ASSO} !"
             },
             {
-              "speakerId": "bde",
+              "speakerId": "faction",
               "side": "right",
               "mood": "excited",
-              "text": "Hé, le nouveau ! Halte-là ! Avant de faire le tour des stands, le BDE teste ton sens du rythme !"
-            },
-            {
-              "speakerId": "chigre",
-              "pose": "mischievous",
-              "side": "left",
-              "text": "Un premier combat pour s'échauffer ? Parfait ! Choisis tes 5 meilleures cartes et montre-leur de quel bois on se chauffe."
+              "text": "[Placeholder] Bienvenue chez {ASSO} ! Avant de te faire visiter le campus, petit combat d'intégration pour briser la glace !"
             }
           ],
           "outro": [
             {
-              "speakerId": "bde",
+              "speakerId": "faction",
               "side": "right",
-              "text": "Pas mal du tout ! Tu as de la ressource pour un premier jour…"
-            },
-            {
-              "speakerId": "chigre",
-              "pose": "right",
-              "side": "left",
-              "text": "Attends… tu entends ce gros BOUM BOUM qui vient de la résidence ? On dirait que la fête commence déjà !"
+              "text": "[Placeholder] Bien joué ! Maintenant file au DT de Hyris, ils ont préparé une projection."
             }
           ],
-          "enemyStatMult": 0.72,
-          "xpReward": 30,
+          "enemyStatMult": 0.68,
+          "xpReward": 25,
           "firstClearBoosters": 1,
           "exclusiveCardId": null,
           "enemySlots": [
@@ -64,43 +52,71 @@ export const STORY = {
         {
           "id": "ch1_s2",
           "number": "1-2",
-          "title": "Ambiance Résidence",
-          "speaker": "Grosse Caisse Solo",
-          "dialogue": "Les voisins ont essayé de dormir à 23h... mauvaise idée un soir d'intég' !",
-          "mapPos": { "left": 66, "top": 52 },
+          "title": "Le DT Hyris",
+          "speaker": "Hyris",
+          "dialogue": "Projection de l'asso film Hyris : leurs blagues sont vraiment trop nulles, tu craques !",
           "intro": [
             {
               "speakerId": "narrator",
-              "text": "23h00, couloir de la résidence. Les murs vibrent au rythme d'une percussion improbable."
+              "text": "[Placeholder] Amphi plein à craquer pour la projection de Hyris, l'asso cinéma de CentraleSupélec."
             },
             {
-              "speakerId": "grosse_caisse",
+              "speakerId": "hyris",
               "side": "right",
               "mood": "excited",
-              "text": "BOUM ! BOUM ! Les voisins ont essayé de dormir à 23h… mauvaise idée un soir d'intég' !"
+              "text": "[Placeholder] Bonsoir tout le monde ! Avant le film, on vous a préparé 45 minutes de blagues pas drôles !"
             },
             {
-              "speakerId": "chigre",
-              "pose": "mischievous",
-              "side": "left",
-              "text": "Haha, j'adore l'ambiance ! Mais si on veut passer dans le couloir, va falloir couvrir son tempo."
+              "speakerId": "narrator",
+              "text": "[Placeholder] C'est trop. Il faut les arrêter tout de suite."
             }
           ],
           "outro": [
             {
-              "speakerId": "grosse_caisse",
+              "speakerId": "hyris",
               "side": "right",
-              "text": "Okay, okay, tu gères la cadence ! Mais si tu veux du vrai vacarme, file à la soirée du BDE !"
-            },
-            {
-              "speakerId": "chigre",
-              "pose": "left",
-              "side": "left",
-              "text": "La soirée BDE ? Prépare ton deck, le comité au complet nous attend déjà sur le dancefloor."
+              "text": "[Placeholder] Aïe… okay, on coupe le micro et on lance le générique !"
             }
           ],
-          "enemyStatMult": 0.82,
-          "xpReward": 40,
+          "enemyStatMult": 0.72,
+          "xpReward": 30,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-012", "row": "front" },
+            { "cardId": "BAJ-001", "row": "front" },
+            { "cardId": "BAJ-015", "row": "back" },
+            { "cardId": "BAJ-010", "row": "back" },
+            { "cardId": "BAJ-011", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch1_s3",
+          "number": "1-3",
+          "title": "Le Nano",
+          "speaker": "Mec Bourré",
+          "dialogue": "Petite soirée Nano sur le campus… et un mec bourré ultra relou te barre la route.",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Premier Nano de l'année. Musique forte, gobelets qui collent par terre."
+            },
+            {
+              "speakerId": "mec_bourre",
+              "side": "right",
+              "mood": "angry",
+              "text": "[Placeholder] Hééé toi là ! Viens on fait un concours… hic… je te lâche pas tant qu'on se bat pas !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "mec_bourre",
+              "side": "right",
+              "text": "[Placeholder] Oulah… ça tourne… je vais aller boire de l'eau…"
+            }
+          ],
+          "enemyStatMult": 0.76,
+          "xpReward": 35,
           "firstClearBoosters": 1,
           "exclusiveCardId": null,
           "enemySlots": [
@@ -108,59 +124,278 @@ export const STORY = {
             { "cardId": "BAJ-012", "row": "front" },
             { "cardId": "BAJ-009", "row": "back" },
             { "cardId": "BAJ-015", "row": "back" },
-            { "cardId": "BAJ-011", "row": "back" }
+            { "cardId": "BAJ-002", "row": "back" }
           ]
         },
         {
-          "id": "ch1_s3",
-          "number": "1-3",
-          "title": "Boss : Soirée BDE",
-          "speaker": "BDE Intégration",
-          "dialogue": "Tu passes le test d'intégration ! Voyons si tu résistes à notre équipe complète.",
-          "mapPos": { "left": 34, "top": 27 },
+          "id": "ch1_s4",
+          "number": "1-4",
+          "title": "Le Tour des Assos",
+          "speaker": "{ASSO_RANDOM_1}",
+          "dialogue": "{ASSO_RANDOM_1} veut absolument te recruter. Tu n'as pas envie, donc ça part en duel !",
           "intro": [
             {
-              "speakerId": "bde",
+              "speakerId": "narrator",
+              "text": "[Placeholder] C'est le Tour des Assos. Les stands t'encerclent de tous les côtés."
+            },
+            {
+              "speakerId": "random_asso_1",
               "side": "right",
               "mood": "excited",
-              "text": "Te revoilà ! Cette fois, c'est le grand test d'intégration : toute l'équipe du BDE est sur scène !"
-            },
-            {
-              "speakerId": "chigre",
-              "pose": "left",
-              "side": "left",
-              "text": "Attention, leur ligne avant encaisse bien. Regarde leurs placements avant de lancer le combat !"
-            },
-            {
-              "speakerId": "bde",
-              "side": "right",
-              "mood": "angry",
-              "text": "Son à fond, lumières allumées… Voyons si tu tiens jusqu'au bout de la nuit !"
+              "text": "[Placeholder] SIGNE CHEZ {ASSO_RANDOM_1} ! Allez, viens, tu vas adorer ! Tu ne pars pas sans t'inscrire !"
             }
           ],
           "outro": [
             {
-              "speakerId": "bde",
+              "speakerId": "random_asso_1",
               "side": "right",
-              "text": "Chapeau ! Intégration validée haut la main ! Tu fais officiellement partie du campus."
+              "text": "[Placeholder] Bon d'accord, on te laisse passer… mais réfléchis-y !"
+            }
+          ],
+          "enemyStatMult": 0.79,
+          "xpReward": 35,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-013", "row": "front" },
+            { "cardId": "BAJ-008", "row": "front" },
+            { "cardId": "BAJ-011", "row": "back" },
+            { "cardId": "BAJ-010", "row": "back" },
+            { "cardId": "BAJ-014", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch1_s5",
+          "number": "1-5",
+          "title": "Test d'instru · Band'à Joe",
+          "speaker": "Le Chigre",
+          "dialogue": "Tu retrouves Le Chigre au stand de La Band'à Joe et tu testes ton premier instrument !",
+          "intro": [
+            {
+              "speakerId": "chigre",
+              "pose": "left",
+              "side": "left",
+              "mood": "excited",
+              "text": "[Placeholder] Tiens donc ! On se retrouve enfin ! Bienvenue au test d'instrument de La Band'à Joe !"
             },
             {
               "speakerId": "chigre",
               "pose": "mischievous",
               "side": "left",
-              "text": "Génial ! Profite bien de tes récompenses… parce que demain matin, c'est Amphi Eiffel à 8h15 !"
+              "text": "[Placeholder] T'as envie de nous rejoindre ? Prends un cuivre et montre-moi ce que tu vaux dans un petit duel musical !"
             }
           ],
-          "enemyStatMult": 0.92,
+          "outro": [
+            {
+              "speakerId": "chigre",
+              "pose": "right",
+              "side": "left",
+              "mood": "excited",
+              "text": "[Placeholder] Pas mal du tout ! Tu as le groove de La Band'à Joe. On se revoit très vite après le WEI !"
+            }
+          ],
+          "enemyStatMult": 0.82,
+          "xpReward": 45,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-005", "row": "front" },
+            { "cardId": "BAJ-009", "row": "front" },
+            { "cardId": "BAJ-018", "row": "back" },
+            { "cardId": "BAJ-011", "row": "back" },
+            { "cardId": "BAJ-015", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch1_s6",
+          "number": "1-6",
+          "title": "Départ pour le WEI",
+          "speaker": "{ASSO_RANDOM_2}",
+          "dialogue": "Dans le bus du WEI avec {ASSO_RANDOM_2} : ils veulent absolument te faire boire !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Parking des bus, départ pour le Week-End d'Intégration. L'ambiance chauffe déjà à l'arrière."
+            },
+            {
+              "speakerId": "random_asso_2",
+              "side": "right",
+              "mood": "excited",
+              "text": "[Placeholder] Hé ! T'es dans le bus de {ASSO_RANDOM_2} ! Allez cul sec, on descend pas tant que t'as pas bu !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "random_asso_2",
+              "side": "right",
+              "text": "[Placeholder] Okay okay, on te laisse tranquille pour la fin du trajet !"
+            }
+          ],
+          "enemyStatMult": 0.85,
+          "xpReward": 45,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-008", "row": "front" },
+            { "cardId": "BAJ-013", "row": "front" },
+            { "cardId": "BAJ-010", "row": "back" },
+            { "cardId": "BAJ-015", "row": "back" },
+            { "cardId": "BAJ-014", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch1_s7",
+          "number": "1-7",
+          "title": "Le WEI : Les Orgas",
+          "speaker": "Orgas du WEI",
+          "dialogue": "Arrivée au WEI : les étudiants qui organisent le week-end sont beaucoup trop relous !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Arrivée sur le site du WEI. Des gilets fluo et des mégaphones partout."
+            },
+            {
+              "speakerId": "orgas_wei",
+              "side": "right",
+              "mood": "angry",
+              "text": "[Placeholder] TOUT LE MONDE EN RANG ! Interdit de bouger sans notre autorisation ! On recommence l'appel depuis le début !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "orgas_wei",
+              "side": "right",
+              "text": "[Placeholder] Bon… filez profiter du WEI, on pose le mégaphone cinq minutes…"
+            }
+          ],
+          "enemyStatMult": 0.88,
+          "xpReward": 50,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-022", "row": "front" },
+            { "cardId": "BAJ-012", "row": "front" },
+            { "cardId": "BAJ-013", "row": "back" },
+            { "cardId": "BAJ-014", "row": "back" },
+            { "cardId": "BAJ-011", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch1_s8",
+          "number": "1-8",
+          "title": "La WEIose",
+          "speaker": "La WEIose",
+          "dialogue": "Tu attrapes la fameuse WEIose, la maladie du WEI, et elle vient te gâcher la vie !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Retour du WEI. Gorge en feu, nez qui coule, voix cassée… c'est la légendaire WEIose."
+            },
+            {
+              "speakerId": "weiose",
+              "side": "right",
+              "mood": "angry",
+              "text": "[Placeholder] *KOF KOF* Personne n'échappe à la WEIose ! Tu vas rester cloué au lit toute la semaine !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "weiose",
+              "side": "right",
+              "text": "[Placeholder] Nooon… ton système immunitaire est trop fort… je bats en retraite !"
+            }
+          ],
+          "enemyStatMult": 0.91,
+          "xpReward": 55,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-017", "row": "front" },
+            { "cardId": "BAJ-012", "row": "front" },
+            { "cardId": "BAJ-014", "row": "back" },
+            { "cardId": "BAJ-015", "row": "back" },
+            { "cardId": "BAJ-010", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch1_s9",
+          "number": "1-9",
+          "title": "Gifneland",
+          "speaker": "{ASSO}",
+          "dialogue": "À Gifneland, ta famille de parrainage ({ASSO}) revient te forcer à faire des actis !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Journée Gifneland sur le campus. Tu pensais souffler un peu… erreur."
+            },
+            {
+              "speakerId": "faction",
+              "side": "right",
+              "mood": "excited",
+              "text": "[Placeholder] HÉÉÉ ! C'est ta famille {ASSO} ! Viens faire nos 12 actis obligatoires tout de suite !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "faction",
+              "side": "right",
+              "text": "[Placeholder] Tu t'échappes pour l'instant… mais on se retrouve ce soir au Nano de fermeture !"
+            }
+          ],
+          "enemyStatMult": 0.94,
           "xpReward": 60,
-          "firstClearBoosters": 2,
+          "firstClearBoosters": 1,
           "exclusiveCardId": null,
           "enemySlots": [
             { "cardId": "BAJ-022", "row": "front" },
             { "cardId": "BAJ-008", "row": "front" },
             { "cardId": "BAJ-013", "row": "back" },
-            { "cardId": "BAJ-010", "row": "back" },
+            { "cardId": "BAJ-018", "row": "back" },
             { "cardId": "BAJ-011", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch1_s10",
+          "number": "1-10",
+          "title": "Boss : Nano de Fermeture",
+          "speaker": "{ASSO}",
+          "dialogue": "Nano de fermeture de l'intég' : combat final contre {ASSO} pour ne plus jamais les revoir !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Dernière soirée de l'intégration : le grand Nano de Fermeture."
+            },
+            {
+              "speakerId": "faction",
+              "side": "right",
+              "mood": "angry",
+              "text": "[Placeholder] Tu croyais te débarrasser de {ASSO} aussi facilement ? Ultime duel de parrainage !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "faction",
+              "side": "right",
+              "text": "[Placeholder] Okay… tu es libre ! L'intégration est officiellement terminée !"
+            },
+            {
+              "speakerId": "chigre",
+              "pose": "mischievous",
+              "side": "left",
+              "mood": "excited",
+              "text": "[Placeholder] Bravo ! Intégration bouclée ! Maintenant… place aux premiers cours !"
+            }
+          ],
+          "enemyStatMult": 0.98,
+          "xpReward": 80,
+          "firstClearBoosters": 2,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-022", "row": "front" },
+            { "cardId": "BAJ-016", "row": "front" },
+            { "cardId": "BAJ-013", "row": "back" },
+            { "cardId": "BAJ-018", "row": "back" },
+            { "cardId": "BAJ-014", "row": "back" }
           ]
         }
       ]
@@ -179,7 +414,6 @@ export const STORY = {
           "title": "Amphi Eiffel 8h15",
           "speaker": "Amphi Eiffel 8h15",
           "dialogue": "Le café de la machine est tiède et ton énergie fond à vue d'œil...",
-          "mapPos": { "left": 30, "top": 76 },
           "intro": [
             {
               "speakerId": "narrator",
@@ -196,12 +430,6 @@ export const STORY = {
               "speakerId": "amphi",
               "side": "right",
               "text": "Bienvenue en Amphi Eiffel 8h15… Tes paupières sont lourdes, ton énergie fond à vue d'œil…"
-            },
-            {
-              "speakerId": "chigre",
-              "pose": "mischievous",
-              "side": "left",
-              "text": "Ne cède pas à la sieste ! Envoie une équipe bien réveillée !"
             }
           ],
           "outro": [
@@ -212,7 +440,7 @@ export const STORY = {
               "text": "Ouf, on a survécu aux 2 heures d'amphi ! Et écoute… on dirait des cuivres dans le couloir d'à côté !"
             }
           ],
-          "enemyStatMult": 0.96,
+          "enemyStatMult": 1.0,
           "xpReward": 55,
           "firstClearBoosters": 1,
           "exclusiveCardId": null,
@@ -230,7 +458,6 @@ export const STORY = {
           "title": "TD de Cuivres",
           "speaker": "Trombone à Coulisse",
           "dialogue": "Entre deux équations, on révise les glissandos dans les couloirs de Bouygues !",
-          "mapPos": { "left": 68, "top": 52 },
           "intro": [
             {
               "speakerId": "trombone",
@@ -242,12 +469,7 @@ export const STORY = {
               "speakerId": "chigre",
               "pose": "right",
               "side": "left",
-              "text": "Un trombone en plein couloir de TD ?! Voilà enfin des gens sérieux ! Dis-moi, tu joues où ?"
-            },
-            {
-              "speakerId": "trombone",
-              "side": "right",
-              "text": "Dans la meilleure bande du campus ! Mais je te donne l'adresse seulement si tu tiens face à nos cuivres !"
+              "text": "Un trombone en plein couloir de TD ?! Voilà enfin des gens sérieux !"
             }
           ],
           "outro": [
@@ -255,15 +477,9 @@ export const STORY = {
               "speakerId": "trombone",
               "side": "right",
               "text": "Super groove ! On répète au Local Fanfare… mais chut, v'là le Prof d'Analyse qui arrive !"
-            },
-            {
-              "speakerId": "chigre",
-              "pose": "left",
-              "side": "left",
-              "text": "Trop tard pour se cacher : il a déjà sa craie à la main !"
             }
           ],
-          "enemyStatMult": 1.02,
+          "enemyStatMult": 1.04,
           "xpReward": 65,
           "firstClearBoosters": 1,
           "exclusiveCardId": null,
@@ -281,7 +497,6 @@ export const STORY = {
           "title": "Boss : Prof d'Analyse",
           "speaker": "Prof d'Analyse",
           "dialogue": "Montrez-moi que votre stratégie converge. Attention, je purge tous les buffs !",
-          "mapPos": { "left": 32, "top": 27 },
           "intro": [
             {
               "speakerId": "prof_analyse",
@@ -293,26 +508,21 @@ export const STORY = {
               "speakerId": "chigre",
               "pose": "left",
               "side": "left",
-              "text": "Aïe… c'est le Prof d'Analyse ! Méfie-toi, son équipe adore purger les bonus et casser les combos."
-            },
-            {
-              "speakerId": "prof_analyse",
-              "side": "right",
-              "text": "Montrez-moi que votre stratégie converge uniformément. Vous avez 5 cartes !"
+              "text": "Aïe… c'est le Prof d'Analyse ! Méfie-toi, son équipe adore purger les bonus."
             }
           ],
           "outro": [
             {
               "speakerId": "prof_analyse",
               "side": "right",
-              "text": "Hm… Démonstration élégante. C'est validé ! Vous pouvez descendre au sous-sol retrouver vos bruyants camarades."
+              "text": "Hm… Démonstration élégante. C'est validé ! Vous pouvez descendre au sous-sol."
             },
             {
               "speakerId": "chigre",
               "pose": "mischievous",
               "side": "left",
               "mood": "excited",
-              "text": "YEEES ! Partiel en poche ! Direction le Local Fanfare : il est temps de rencontrer La Band'à Joe !"
+              "text": "Partiel en poche ! Direction le Local Fanfare : il est temps de rejoindre La Band'à Joe !"
             }
           ],
           "enemyStatMult": 1.08,
@@ -343,7 +553,6 @@ export const STORY = {
           "title": "Le Local Fanfare",
           "speaker": "Chef de Fanfare",
           "dialogue": "Descends au local ! Ici ça sent l'huile de piston et les riffs jaunes et noirs.",
-          "mapPos": { "left": 28, "top": 76 },
           "intro": [
             {
               "speakerId": "narrator",
@@ -354,25 +563,13 @@ export const STORY = {
               "side": "right",
               "mood": "excited",
               "text": "Descends au local ! Ici ça sent l'huile de piston, la bonne humeur et les riffs jaunes et noirs !"
-            },
-            {
-              "speakerId": "chigre",
-              "pose": "right",
-              "side": "left",
-              "text": "On y est ! C'est le QG de La Band'à Joe. Le Chef veut voir si ton deck suit sa baguette !"
             }
           ],
           "outro": [
             {
               "speakerId": "chef_fanfare",
               "side": "right",
-              "text": "Bravo, t'as le feu sacré ! Maintenant, avant de jouer avec toute la bande, tu dois passer devant nos deux mascottes…"
-            },
-            {
-              "speakerId": "chigre",
-              "pose": "mischievous",
-              "side": "left",
-              "text": "Héhé… ça veut dire Babaj… et moi ! Attends-toi à une petite surprise."
+              "text": "Bravo, t'as le feu sacré ! Maintenant, place aux deux mascottes…"
             }
           ],
           "enemyStatMult": 1.12,
@@ -393,7 +590,6 @@ export const STORY = {
           "title": "Les Mascottes Débarquent",
           "speaker": "Le Chigre & Babaj",
           "dialogue": "Babaj te protège… mais Le Chigre te fixe avec son regard vide. Tiens bon !",
-          "mapPos": { "left": 66, "top": 52 },
           "intro": [
             {
               "speakerId": "babaj",
@@ -406,11 +602,6 @@ export const STORY = {
               "side": "left",
               "mood": "excited",
               "text": "Pour ce combat, je passe de l'autre côté avec Babaj ! Voyons si tu as retenu mes conseils…"
-            },
-            {
-              "speakerId": "babaj",
-              "side": "right",
-              "text": "Promis, je reste fair-play… mais méfie-toi du regard vide du Chigre. En garde !"
             }
           ],
           "outro": [
@@ -419,12 +610,6 @@ export const STORY = {
               "side": "right",
               "mood": "excited",
               "text": "Impressionnant ! Tu es prêt pour le grand final."
-            },
-            {
-              "speakerId": "chigre",
-              "pose": "right",
-              "side": "left",
-              "text": "Bon, je reviens dans ton camp ! Regarde derrière toi : toute La Band'à Joe est en place !"
             }
           ],
           "enemyStatMult": 1.18,
@@ -445,25 +630,19 @@ export const STORY = {
           "title": "Boss Final : La Band'à Joe",
           "speaker": "La Band'à Joe",
           "dialogue": "Toute la fanfare est réunie ! Bats-nous pour décrocher la carte Exclusive 👑 La Band'à Joe !",
-          "mapPos": { "left": 34, "top": 27 },
           "intro": [
             {
               "speakerId": "bandajoe",
               "side": "right",
               "mood": "excited",
-              "text": "Toute la fanfare est réunie pour le morceau final ! Trompettes, saxos, soubas, percussions… tout le monde est là !"
+              "text": "Toute la fanfare est réunie pour le morceau final ! Trompettes, saxos, soubas, percussions…"
             },
             {
               "speakerId": "chigre",
               "pose": "left",
               "side": "left",
               "mood": "excited",
-              "text": "C'est le grand moment ! Si tu remportes ce duel, tu décroches la carte Exclusive 👑 La Band'à Joe !"
-            },
-            {
-              "speakerId": "bandajoe",
-              "side": "right",
-              "text": "Un, deux, un-deux-trois-quatre… Que le meilleur l'emporte !"
+              "text": "Si tu remportes ce duel, tu décroches la carte Exclusive 👑 La Band'à Joe !"
             }
           ],
           "outro": [
@@ -471,18 +650,13 @@ export const STORY = {
               "speakerId": "bandajoe",
               "side": "right",
               "mood": "excited",
-              "text": "OUAAAIS ! Quelle performance ! Bienvenue officiellement dans La Band'à Joe !"
-            },
-            {
-              "speakerId": "babaj",
-              "side": "right",
-              "text": "La carte Exclusive 👑 La Band'à Joe est à toi ! Elle ne peut pas être échangée, c'est ton trophée."
+              "text": "OUAAAIS ! Bienvenue officiellement dans La Band'à Joe !"
             },
             {
               "speakerId": "chigre",
               "pose": "mischievous",
               "side": "left",
-              "text": "Et ce n'est que le début de ta Joedissey ! La Tour des Combats, le PvP au 3DKR et de prochains chapitres t'attendent !"
+              "text": "Et ce n'est que le début de ta Joedissey !"
             }
           ],
           "enemyStatMult": 1.24,

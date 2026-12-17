@@ -64,6 +64,7 @@ export default async function (_input, ctx) {
       pveXp: row.pveXp,
       dailyStoryRuns: isInfiniteBoosterUser(tgUser.id) ? 0 : row.dailyStoryRuns,
       dailyStoryLimit: STORY.dailyStoryLimit,
+      storyFaction: row.storyFaction || null,
     },
     boosters: {
       energy: isInfiniteBoosterUser(tgUser.id) ? booster.maxEnergy : booster.energy,
