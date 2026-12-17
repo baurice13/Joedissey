@@ -62,7 +62,7 @@ export default async function (_input, ctx) {
       recycleTokens: row.recycleTokens || 0,
       pveLevel: row.pveLevel,
       pveXp: row.pveXp,
-      dailyStoryRuns: row.dailyStoryRuns,
+      dailyStoryRuns: isInfiniteBoosterUser(tgUser.id) ? 0 : row.dailyStoryRuns,
       dailyStoryLimit: STORY.dailyStoryLimit,
     },
     boosters: {

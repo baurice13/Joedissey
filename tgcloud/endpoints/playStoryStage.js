@@ -9,6 +9,7 @@ import {
   getOrCreateSyncedUser,
   getUserCollectionMap,
   grantCardsToUser,
+  isInfiniteBoosterUser,
   requireTelegramUser,
 } from '../lib/boosters.js';
 import {
@@ -41,7 +42,8 @@ export default async function (input, ctx) {
     throw new EndpointError('Niveau d’Histoire introuvable.', { code: 'STAGE_NOT_FOUND' });
   }
 
-  if (row.dailyStoryRuns >= STORY.dailyStoryLimit) {
+  const infinite = isInfiniteBoosterUser(tgUser.id);
+  if (!infinite && row.dailyStoryRuns >= STORY.dailyStoryLimit) {
     throw new EndpointError(
       `Limite quotidienne atteinte (${STORY.dailyStoryLimit} combats d’Histoire / jour). Reviens demain !`,
       { code: 'DAILY_STORY_LIMIT' },
@@ -85,7 +87,7 @@ export default async function (input, ctx) {
     seedStr,
   });
 
-  const nextDailyRuns = row.dailyStoryRuns + 1;
+  const nextDailyRuns = infinite ? 0 : row.dailyStoryRuns + 1;
   let newPveXp = row.pveXp;
   let newPveLevel = row.pveLevel;
   let boostersGained = 0;

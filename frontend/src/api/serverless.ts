@@ -59,7 +59,7 @@ export function callServerless<TResult, TInput = Record<string, unknown>>(
 
     const cb = (err: TelegramServerlessError | null, result?: TResult) => {
       if (err) {
-        reject(new Error(`${err.type}: ${err.message}`));
+        reject(new Error(err.message || err.type || 'Erreur inconnue'));
         return;
       }
       resolve(result as TResult);

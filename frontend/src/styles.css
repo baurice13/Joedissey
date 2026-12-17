@@ -3919,43 +3919,103 @@ body {
   padding-top: 56px;
 }
 
-.story-world-track {
+.story-world-chapters {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  padding: 20px 18px 34px;
+  min-height: 100%;
+  justify-content: flex-end;
+}
+
+.story-world-chapter-node {
   width: 100%;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px;
+  border-radius: 18px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px 0 rgba(29, 27, 24, 0.2);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
-.story-world-band {
-  position: relative;
-  width: 100%;
-  height: 360px;
-  border-bottom: 2px dashed rgba(29, 27, 24, 0.2);
-  overflow: hidden;
+.story-world-chapter-node:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(29, 27, 24, 0.2);
 }
 
-.story-world-band:last-child {
-  border-bottom: none;
+.story-world-chapter-node.current {
+  box-shadow:
+    0 0 0 3px var(--joe-yellow),
+    0 5px 0 rgba(29, 27, 24, 0.24);
 }
 
-.story-world-band-header {
-  position: absolute;
-  top: 10px;
-  left: 12px;
-  right: 12px;
-  z-index: 8;
+.story-world-chapter-pin {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fffdf7;
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.story-world-chapter-node.cleared .story-world-chapter-pin {
+  background: #b7f7d8;
+}
+
+.story-world-chapter-node.current .story-world-chapter-pin {
+  background: var(--joe-yellow);
+  animation: storyNodePulse 1.6s ease-out infinite;
+}
+
+.story-world-chapter-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.story-world-chapter-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  pointer-events: none;
+  gap: 8px;
+  margin-bottom: 2px;
 }
 
-.story-world-band-badge {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 253, 247, 0.92);
-  border: 1.5px solid var(--ink);
-  font-size: 0.74rem;
+.story-world-chapter-kicker {
+  font-size: 0.7rem;
   font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.story-world-chapter-title {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.story-world-chapter-sub {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.story-world-connector {
+  width: 0;
+  height: 36px;
+  border-left: 4px dashed rgba(29, 27, 24, 0.36);
 }
 
 .story-world-band-count {
@@ -4171,7 +4231,8 @@ body {
 }
 
 .story-cine-box.narrator {
-  background: #f9f3e3;
+  background-color: #f9f3e3;
+  background-clip: padding-box;
 }
 
 .story-cine-text {

@@ -63,15 +63,23 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
 }) => {
   const clearedSet = useMemo(() => new Set(clearedStages), [clearedStages]);
 
-  // Ouvre par défaut sur le chapitre du prochain stage non battu
-  const initialChapterIdx = useMemo(() => {
+  // Chapitre en cours = premier chapitre avec un stage non battu (sinon dernier chapitre)
+  const currentChapterIdx = useMemo(() => {
     const idx = story.chapters.findIndex((ch) =>
       ch.stages.some((st) => !clearedSet.has(st.id)),
     );
     return idx >= 0 ? idx : Math.max(0, story.chapters.length - 1);
   }, [story.chapters, clearedSet]);
 
-  const [chapterIdx, setChapterIdx] = useState(initialChapterIdx);
+  const [chapterIdx, setChapterIdx] = useState(currentChapterIdx);
+  const hasUserSwitchedChapterRef = useRef(false);
+
+  // Aligne automatiquement sur le chapitre en cours à l'ouverture (y compris si clearedStages arrive juste après)
+  useEffect(() => {
+    if (!hasUserSwitchedChapterRef.current) {
+      setChapterIdx(currentChapterIdx);
+    }
+  }, [currentChapterIdx]);
   const [mapMode, setMapMode] = useState<'chapter' | 'world'>('chapter');
   const [showChapterPicker, setShowChapterPicker] = useState(false);
   const [selectedStage, setSelectedStage] = useState<StoryStageDef | null>(null);
@@ -249,6 +257,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                       type="button"
                       className={`chapter-opt ${idx === chapterIdx ? 'active' : ''}`}
                       onClick={() => {
+                        hasUserSwitchedChapterRef.current = true;
                         setChapterIdx(idx);
                         setShowChapterPicker(false);
                       }}
@@ -313,7 +322,10 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                 type="button"
                 className="chip"
                 disabled={chapterIdx <= 0}
-                onClick={() => setChapterIdx((i) => Math.max(0, i - 1))}
+                onClick={() => {
+                  hasUserSwitchedChapterRef.current = true;
+                  setChapterIdx((i) => Math.max(0, i - 1));
+                }}
               >
                 ◀ Ch.{Math.max(1, chapter.number - 1)}
               </button>
@@ -321,9 +333,10 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                 type="button"
                 className="chip"
                 disabled={chapterIdx >= story.chapters.length - 1}
-                onClick={() =>
-                  setChapterIdx((i) => Math.min(story.chapters.length - 1, i + 1))
-                }
+                onClick={() => {
+                  hasUserSwitchedChapterRef.current = true;
+                  setChapterIdx((i) => Math.min(story.chapters.length - 1, i + 1));
+                }}
               >
                 Ch.{Math.min(story.chapters.length, chapter.number + 1)} ▶
               </button>
@@ -341,7 +354,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
           </div>
         )}
 
-        {/* Vue 2 : Grande carte globale scrollable vers le haut (Chapitre 1 en bas → Chapitre 3 en haut) */}
+        {/* Vue 2 : Grande carte globale scrollable vers le haut — chapitres alignés sans montrer les niveaux */}
         {mapMode === 'world' && (
           <div className="scene-canvas story-world-wrapper">
             <div className="story-map-controls">
@@ -364,81 +377,53 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                 globalBg
                   ? {
                       backgroundImage: `url(${globalBg})`,
-                      backgroundSize: '100% auto',
+                      backgroundSize: 'cover',
                       backgroundPosition: 'bottom center',
                     }
                   : undefined
               }
             >
-              <div className="story-world-track">
-                {reversedChapters.map((ch) => {
-                  const chBg = !globalBg ? getStoryMapBg(ch.mapBgKey) : null;
+              <div className="story-world-chapters">
+                {reversedChapters.map((ch, revIdx) => {
+                  const originalIdx = story.chapters.findIndex((c) => c.id === ch.id);
                   const chCleared = ch.stages.filter((s) => clearedSet.has(s.id)).length;
+                  const isDone = chCleared === ch.stages.length;
+                  const isCurrent = originalIdx === currentChapterIdx;
+                  const isLastInList = revIdx === reversedChapters.length - 1;
                   return (
-                    <section
-                      key={ch.id}
-                      className={`story-world-band histoire-theme-${ch.id}`}
-                      style={
-                        chBg
-                          ? {
-                              backgroundImage: `url(${chBg})`,
-                              backgroundSize: 'cover',
-                              backgroundPosition: 'center',
-                            }
-                          : undefined
-                      }
-                    >
-                      <div className="story-world-band-header">
-                        <span className="story-world-band-badge">
-                          Chapitre {ch.number} · {ch.title}
-                        </span>
-                        <span className="story-world-band-count">
-                          {chCleared}/{ch.stages.length}
-                        </span>
-                      </div>
-
-                      <svg
-                        className="story-trail-svg"
-                        viewBox="0 0 360 320"
-                        preserveAspectRatio="none"
+                    <React.Fragment key={ch.id}>
+                      <button
+                        type="button"
+                        className={`story-world-chapter-node histoire-theme-${ch.id} ${
+                          isDone ? 'cleared' : ''
+                        } ${isCurrent ? 'current' : ''}`}
+                        onClick={() => {
+                          hasUserSwitchedChapterRef.current = true;
+                          setChapterIdx(originalIdx);
+                          setMapMode('chapter');
+                        }}
                       >
-                        <path
-                          d="M 100 260 C 170 230, 240 200, 238 165 C 236 125, 140 110, 122 65"
-                          fill="none"
-                          stroke="rgba(29,27,24,0.38)"
-                          strokeWidth="4"
-                          strokeDasharray="10 10"
-                          strokeLinecap="round"
-                        />
-                      </svg>
+                        <div className="story-world-chapter-pin">
+                          {isDone ? '✓' : isCurrent ? '★' : ch.number}
+                        </div>
+                        <div className="story-world-chapter-body">
+                          <div className="story-world-chapter-top">
+                            <span className="story-world-chapter-kicker">
+                              Chapitre {ch.number}
+                            </span>
+                            <span className="story-world-band-count">
+                              {chCleared}/{ch.stages.length}
+                            </span>
+                          </div>
+                          <div className="story-world-chapter-title">{ch.title}</div>
+                          <div className="story-world-chapter-sub">{ch.subtitle}</div>
+                        </div>
+                      </button>
 
-                      {ch.stages.map((stage, idx) => {
-                        const pos =
-                          stage.mapPos || DEFAULT_NODE_POSITIONS[idx] || { left: 50, top: 50 };
-                        const cleared = clearedSet.has(stage.id);
-                        const isBoss = idx === ch.stages.length - 1;
-                        const isNext = stage.id === nextStageId;
-                        return (
-                          <button
-                            key={stage.id}
-                            type="button"
-                            className={`map-node ${cleared ? 'cleared' : ''} ${
-                              isBoss ? 'boss' : ''
-                            } ${isNext ? 'next-target' : ''}`}
-                            style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
-                            disabled={busy}
-                            onClick={() => handleClickStage(stage)}
-                          >
-                            <span className="map-node-mark">
-                              {cleared ? '✓' : isBoss ? '👑' : '✕'}
-                            </span>
-                            <span className="map-node-label">
-                              {stage.number} · {stage.title}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </section>
+                      {!isLastInList && (
+                        <div className="story-world-connector" aria-hidden="true" />
+                      )}
+                    </React.Fragment>
                   );
                 })}
               </div>
