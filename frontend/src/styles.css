@@ -4256,3 +4256,27 @@ body {
     visibility: hidden;
   }
 }
+
+
+/* Stages & chapitres verrouillés (progression séquentielle) */
+.map-node.locked {
+  opacity: 0.56;
+  filter: grayscale(0.75);
+  cursor: not-allowed;
+}
+
+.map-node.locked .map-node-mark {
+  background: #e5dfd2;
+}
+
+.chapter-opt.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.story-world-chapter-node.locked {
+  opacity: 0.6;
+  filter: grayscale(0.72);
+  cursor: not-allowed;
+  box-shadow: 0 2px 0 rgba(29, 27, 24, 0.14);
+}

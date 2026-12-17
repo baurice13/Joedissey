@@ -18,10 +18,12 @@ import {
   incrementQuest,
 } from '../lib/quests.js';
 
-function findStage(stageId) {
+function findStageWithPrev(stageId) {
+  let prevStage = null;
   for (const ch of STORY.chapters) {
     for (const s of ch.stages) {
-      if (s.id === stageId) return s;
+      if (s.id === stageId) return { stage: s, prevStage };
+      prevStage = s;
     }
   }
   return null;
@@ -37,9 +39,25 @@ export default async function (input, ctx) {
   const row = await ensureUserDailyReset(synced.row);
   const { booster, nowSec } = synced;
 
-  const stage = findStage(input?.stageId);
-  if (!stage) {
+  const found = findStageWithPrev(input?.stageId);
+  if (!found) {
     throw new EndpointError('Niveau d’Histoire introuvable.', { code: 'STAGE_NOT_FOUND' });
+  }
+  const { stage, prevStage } = found;
+
+  // Vérification de déblocage séquentiel : le niveau précédent doit être terminé
+  if (prevStage) {
+    const prevCleared = await db
+      .select()
+      .from(pveProgress)
+      .where(eq(pveProgress.id, `${tgUser.id}:${prevStage.id}`))
+      .get();
+    if (!prevCleared) {
+      throw new EndpointError(
+        `Termine d’abord le niveau ${prevStage.number} (${prevStage.title}) pour débloquer celui-ci.`,
+        { code: 'STAGE_LOCKED' },
+      );
+    }
   }
 
   const infinite = isInfiniteBoosterUser(tgUser.id);

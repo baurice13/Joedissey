@@ -112,6 +112,27 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   const chapterBg = getStoryMapBg(chapter.mapBgKey);
   const globalBg = getGlobalStoryMapBg();
 
+  // Déblocage séquentiel : un stage est débloqué si c'est le 1er ou si le précédent est battu
+  const { unlockedStageIds, unlockedChapterIds } = useMemo(() => {
+    const stageSet = new Set<string>();
+    const chapterSet = new Set<string>();
+    let prevCleared = true;
+    for (const ch of story.chapters) {
+      let chapterUnlocked = false;
+      for (const st of ch.stages) {
+        if (prevCleared) {
+          stageSet.add(st.id);
+          chapterUnlocked = true;
+        }
+        prevCleared = clearedSet.has(st.id);
+      }
+      if (chapterUnlocked) {
+        chapterSet.add(ch.id);
+      }
+    }
+    return { unlockedStageIds: stageSet, unlockedChapterIds: chapterSet };
+  }, [story.chapters, clearedSet]);
+
   // Premier stage non encore battu dans toute l'histoire (mis en avant avec un halo)
   const nextStageId = useMemo(() => {
     for (const ch of story.chapters) {
@@ -140,6 +161,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   };
 
   const handleClickStage = (stage: StoryStageDef) => {
+    if (!unlockedStageIds.has(stage.id)) return;
     const isCleared = clearedSet.has(stage.id);
     const hasIntro = Boolean(stage.intro && stage.intro.length > 0);
     if (!isCleared && hasIntro && !seenIntroSession[stage.id]) {
@@ -251,22 +273,27 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
               <div className="chapter-dropdown">
                 {story.chapters.map((ch, idx) => {
                   const done = ch.stages.filter((s) => clearedSet.has(s.id)).length;
+                  const chUnlocked = unlockedChapterIds.has(ch.id);
                   return (
                     <button
                       key={ch.id}
                       type="button"
-                      className={`chapter-opt ${idx === chapterIdx ? 'active' : ''}`}
+                      disabled={!chUnlocked}
+                      className={`chapter-opt ${idx === chapterIdx ? 'active' : ''} ${
+                        !chUnlocked ? 'locked' : ''
+                      }`}
                       onClick={() => {
+                        if (!chUnlocked) return;
                         hasUserSwitchedChapterRef.current = true;
                         setChapterIdx(idx);
                         setShowChapterPicker(false);
                       }}
                     >
                       <span>
-                        Chapitre {ch.number} — {ch.title}
+                        {!chUnlocked ? '🔒 ' : ''}Chapitre {ch.number} — {ch.title}
                       </span>
                       <span className="chapter-opt-count">
-                        {done}/{ch.stages.length}
+                        {chUnlocked ? `${done}/${ch.stages.length}` : 'Verrouillé'}
                       </span>
                     </button>
                   );
@@ -293,6 +320,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
             {chapter.stages.map((stage, idx) => {
               const pos = stage.mapPos || DEFAULT_NODE_POSITIONS[idx] || { left: 50, top: 50 };
               const cleared = clearedSet.has(stage.id);
+              const unlocked = unlockedStageIds.has(stage.id);
               const isBoss = idx === chapter.stages.length - 1;
               const isNext = stage.id === nextStageId;
               return (
@@ -301,13 +329,13 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                   type="button"
                   className={`map-node ${cleared ? 'cleared' : ''} ${isBoss ? 'boss' : ''} ${
                     isNext ? 'next-target' : ''
-                  }`}
+                  } ${!unlocked ? 'locked' : ''}`}
                   style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
-                  disabled={busy}
+                  disabled={busy || !unlocked}
                   onClick={() => handleClickStage(stage)}
                 >
                   <span className="map-node-mark">
-                    {cleared ? '✓' : isBoss ? '👑' : '✕'}
+                    {!unlocked ? '🔒' : cleared ? '✓' : isBoss ? '👑' : '✕'}
                   </span>
                   <span className="map-node-label">
                     {stage.number} · {stage.title}
@@ -332,13 +360,21 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
               <button
                 type="button"
                 className="chip"
-                disabled={chapterIdx >= story.chapters.length - 1}
+                disabled={
+                  chapterIdx >= story.chapters.length - 1 ||
+                  !unlockedChapterIds.has(story.chapters[chapterIdx + 1]?.id || '')
+                }
                 onClick={() => {
+                  const nextCh = story.chapters[chapterIdx + 1];
+                  if (!nextCh || !unlockedChapterIds.has(nextCh.id)) return;
                   hasUserSwitchedChapterRef.current = true;
                   setChapterIdx((i) => Math.min(story.chapters.length - 1, i + 1));
                 }}
               >
-                Ch.{Math.min(story.chapters.length, chapter.number + 1)} ▶
+                {chapterIdx < story.chapters.length - 1 &&
+                !unlockedChapterIds.has(story.chapters[chapterIdx + 1]?.id || '')
+                  ? `🔒 Ch.${chapter.number + 1}`
+                  : `Ch.${Math.min(story.chapters.length, chapter.number + 1)} ▶`}
               </button>
             </div>
 
@@ -387,24 +423,27 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                 {reversedChapters.map((ch, revIdx) => {
                   const originalIdx = story.chapters.findIndex((c) => c.id === ch.id);
                   const chCleared = ch.stages.filter((s) => clearedSet.has(s.id)).length;
+                  const chUnlocked = unlockedChapterIds.has(ch.id);
                   const isDone = chCleared === ch.stages.length;
-                  const isCurrent = originalIdx === currentChapterIdx;
+                  const isCurrent = originalIdx === currentChapterIdx && chUnlocked;
                   const isLastInList = revIdx === reversedChapters.length - 1;
                   return (
                     <React.Fragment key={ch.id}>
                       <button
                         type="button"
+                        disabled={!chUnlocked}
                         className={`story-world-chapter-node histoire-theme-${ch.id} ${
                           isDone ? 'cleared' : ''
-                        } ${isCurrent ? 'current' : ''}`}
+                        } ${isCurrent ? 'current' : ''} ${!chUnlocked ? 'locked' : ''}`}
                         onClick={() => {
+                          if (!chUnlocked) return;
                           hasUserSwitchedChapterRef.current = true;
                           setChapterIdx(originalIdx);
                           setMapMode('chapter');
                         }}
                       >
                         <div className="story-world-chapter-pin">
-                          {isDone ? '✓' : isCurrent ? '★' : ch.number}
+                          {!chUnlocked ? '🔒' : isDone ? '✓' : isCurrent ? '★' : ch.number}
                         </div>
                         <div className="story-world-chapter-body">
                           <div className="story-world-chapter-top">
@@ -412,7 +451,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                               Chapitre {ch.number}
                             </span>
                             <span className="story-world-band-count">
-                              {chCleared}/{ch.stages.length}
+                              {chUnlocked ? `${chCleared}/${ch.stages.length}` : 'Verrouillé'}
                             </span>
                           </div>
                           <div className="story-world-chapter-title">{ch.title}</div>
