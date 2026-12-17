@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ONBOARDING_SPEAKERS,
   ONBOARDING_STEPS,
@@ -25,122 +25,104 @@ export const OnboardingOverlay: React.FC<OnboardingOverlayProps> = ({
   onSkip,
   onClaimWelcome,
 }) => {
+  // Mémorise les poses custom (/ui/mascot-*.webp) pas encore dessinées pour basculer proprement sur le fallback
+  const [missingCustomPoses, setMissingCustomPoses] = useState<Record<string, boolean>>({});
+
   const step: OnboardingStep | undefined = ONBOARDING_STEPS[stepIndex];
   if (!step) return null;
 
+  const speaker = ONBOARDING_SPEAKERS[step.speaker];
   const totalSteps = ONBOARDING_STEPS.length;
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === totalSteps - 1;
   const showWelcomeCta = Boolean(step.triggerWelcomePack && !welcomeClaimed);
 
+  const useFallback = Boolean(missingCustomPoses[step.pose]);
+  const portraitSrc = useFallback
+    ? getCardImageUrl(speaker.fallbackTokenPath)
+    : `/ui/mascot-${step.pose}.webp`;
+
   return (
-    <div className="onboarding-backdrop" role="dialog" aria-modal="true" aria-label={step.title}>
-      <div className="modal-box onboarding-card">
-        {/* En-tête : badge étape + bouton Passer */}
-        <div className="onboarding-top">
-          <span className="onboarding-badge">{step.badge}</span>
-          <button
-            type="button"
-            className="onboarding-skip-btn"
-            disabled={busy}
-            onClick={onSkip}
-          >
-            Passer ✕
-          </button>
+    <div className="vn-overlay" role="dialog" aria-modal="true" aria-label={step.locationLabel}>
+      {/* Barre discrète tout en haut pour passer à tout moment sans bloquer le décor */}
+      <div className="vn-topbar">
+        <span className="vn-loc-pill">{step.locationLabel}</span>
+        <button type="button" className="vn-skip-btn" disabled={busy} onClick={onSkip}>
+          Passer ✕
+        </button>
+      </div>
+
+      {/* Bloc bas : mascotte détourée en grand derrière la boîte de dialogue compacte */}
+      <div className="vn-dock">
+        <div
+          key={`${step.id}-${step.pose}`}
+          className={`vn-mascot ${speaker.side} ${useFallback ? 'fallback' : 'cutout'}`}
+          aria-hidden="true"
+        >
+          <img
+            src={portraitSrc}
+            alt={speaker.name}
+            draggable={false}
+            onError={() => {
+              if (!useFallback) {
+                setMissingCustomPoses((prev) => ({ ...prev, [step.pose]: true }));
+              }
+            }}
+          />
         </div>
 
-        <h2 className="onboarding-title">{step.title}</h2>
-
-        {/* Dialogues du duo Babaj & Le Chigre */}
-        <div className="onboarding-dialogues">
-          {step.lines.map((line, idx) => {
-            const sp = ONBOARDING_SPEAKERS[line.speaker];
-            const isRight = line.speaker === 'chigre';
-            return (
-              <div
-                key={`${step.id}-line-${idx}`}
-                className={`onboarding-line ${isRight ? 'right' : 'left'}`}
-              >
-                <div
-                  className="onboarding-avatar"
-                  style={{ borderColor: sp.accent }}
-                  title={sp.name}
-                >
-                  <img
-                    src={getCardImageUrl(sp.tokenPath)}
-                    alt={sp.name}
-                    draggable={false}
-                  />
-                </div>
-                <div className="onboarding-bubble">
-                  <div className="onboarding-speaker" style={{ color: sp.accent }}>
-                    {sp.emoji} {sp.name}
-                  </div>
-                  <p className="onboarding-text">{line.text}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Points clés ultra-lisibles */}
-        {step.bullets.length > 0 && (
-          <div className="onboarding-bullets">
-            {step.bullets.map((b, idx) => (
-              <div key={`${step.id}-b-${idx}`} className="onboarding-bullet-row">
-                <span className="onboarding-bullet-icon" aria-hidden="true">
-                  {b.icon}
-                </span>
-                <div className="onboarding-bullet-body">
-                  <strong>{b.label} :</strong> {b.detail}
-                </div>
-              </div>
-            ))}
+        <div
+          className="modal-box vn-dialogue-box"
+          onClick={() => {
+            if (!busy && !showWelcomeCta) onNext();
+          }}
+        >
+          {/* Étiquette du personnage qui parle + progression */}
+          <div className="vn-header">
+            <span className="vn-speaker-tag" style={{ borderColor: speaker.accent, color: speaker.accent }}>
+              {speaker.emoji} {speaker.name}
+            </span>
+            <span className="vn-step-counter">
+              {stepIndex + 1} / {totalSteps}
+            </span>
           </div>
-        )}
 
-        {/* Indicateur de progression */}
-        <div className="onboarding-dots" aria-label={`Étape ${stepIndex + 1} sur ${totalSteps}`}>
-          {ONBOARDING_STEPS.map((s, idx) => (
-            <span
-              key={s.id}
-              className={`onboarding-dot ${idx === stepIndex ? 'active' : idx < stepIndex ? 'done' : ''}`}
-            />
-          ))}
-        </div>
+          {/* Réplique unique, courte et lisible */}
+          <p className="vn-text">{step.text}</p>
 
-        {/* Boutons d'action */}
-        <div className="onboarding-actions">
-          {!isFirst && (
-            <button
-              type="button"
-              className="btn btn-dark onboarding-back-btn"
-              disabled={busy}
-              onClick={onPrev}
-            >
-              ←
-            </button>
-          )}
+          {/* Actions compactes */}
+          <div className="vn-actions" onClick={(e) => e.stopPropagation()}>
+            {!isFirst && (
+              <button
+                type="button"
+                className="btn btn-dark vn-back-btn"
+                disabled={busy}
+                onClick={onPrev}
+              >
+                ←
+              </button>
+            )}
 
-          {showWelcomeCta ? (
-            <button
-              type="button"
-              className="btn btn-primary onboarding-next-btn"
-              disabled={busy}
-              onClick={onClaimWelcome}
-            >
-              {busy ? 'Ouverture…' : '🎁 Ouvrir le Pack de Bienvenue (10 cartes)'}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-primary onboarding-next-btn"
-              disabled={busy}
-              onClick={onNext}
-            >
-              {step.nextLabel || (isLast ? '🎺 C’est parti !' : 'Suivant →')}
-            </button>
-          )}
+            {showWelcomeCta ? (
+              <button
+                type="button"
+                className="btn btn-primary vn-next-btn"
+                disabled={busy}
+                onClick={onClaimWelcome}
+              >
+                {busy ? 'Ouverture…' : '🎁 Ouvrir mon Pack de Bienvenue (10 cartes)'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary vn-next-btn"
+                disabled={busy}
+                onClick={onNext}
+              >
+                {step.nextLabel || (isLast ? '🎺 C’est parti !' : 'Suivant ▸')}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

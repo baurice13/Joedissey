@@ -681,7 +681,7 @@ export const App: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <button
                 type="button"
-                className="floating-pill onboarding-help-btn"
+                className="chambre-help-btn"
                 aria-label="Revoir le tutoriel"
                 title="Revoir le tutoriel"
                 onClick={() => setOnboardingStep(0)}
