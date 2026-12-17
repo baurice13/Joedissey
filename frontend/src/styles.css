@@ -595,10 +595,10 @@ body {
   overflow-y: auto;
   background: #fffdf7;
   background-clip: padding-box;
-  border: 6px solid transparent;
-  border-image: url('/ui/modal-frame-contour.webp') 56 / 26px / 2px stretch;
-  border-radius: 22px;
-  padding: 14px 14px 16px;
+  border: 3px solid transparent;
+  border-image: url('/ui/modal-frame-contour.webp') 56 / 26px / 0px stretch;
+  border-radius: 20px;
+  padding: 15px 15px 16px;
   box-shadow: 0 14px 36px rgba(20, 18, 15, 0.35);
   display: flex;
   flex-direction: column;
@@ -3044,7 +3044,7 @@ body {
 .battle-pentagon-inner {
   position: absolute;
   inset: 0;
-  clip-path: polygon(50% 3.5%, 95.5% 37.5%, 79% 95.5%, 21% 95.5%, 4.5% 37.5%);
+  clip-path: polygon(50% 2.5%, 97.5% 37.5%, 80.5% 94%, 19% 94%, 2.5% 37%);
   overflow: hidden;
   background: #14120f;
 }
