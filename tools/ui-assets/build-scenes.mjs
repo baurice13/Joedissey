@@ -308,6 +308,72 @@ async function main() {
 
   await buildBoosterFrames();
 
+  // Auto-détection des cartes d'Histoire (bg-histoire.png, bg-histoire-ch1.png, ...)
+  const storyMaps = {};
+  const rawEntries = fs.existsSync(RAW_DIR) ? fs.readdirSync(RAW_DIR) : [];
+  for (const file of rawEntries) {
+    const match = file.match(/^bg-(histoire(?:[-_][a-z0-9]+)?)\.(png|jpg|jpeg|webp)$/i);
+    if (!match) continue;
+    const rawKey = match[1].toLowerCase().replace(/-/g, '_');
+    const inPath = path.join(RAW_DIR, file);
+    const meta = await sharp(inPath).metadata();
+    const outW = Math.min(TARGET_WIDTH, meta.width || TARGET_WIDTH);
+    const outH = Math.round(((meta.height || outW) / (meta.width || outW)) * outW);
+    const outName = `bg-${rawKey.replace(/_/g, '-')}.webp`;
+    const info = await sharp(inPath)
+      .resize(outW, outH)
+      .webp({ quality: 82 })
+      .toFile(path.join(OUT_UI_DIR, outName));
+    storyMaps[rawKey] = {
+      bgSrc: `/ui/${outName}`,
+      width: outW,
+      height: outH,
+    };
+    console.log(
+      `✅ Carte Histoire "${rawKey}" : ${outName} (${outW}x${outH}, ${Math.round(info.size / 1024)} Ko)`,
+    );
+  }
+  layouts.storyMaps = storyMaps;
+
+  // Auto-détection des portraits de cinématiques (assets-raw/portrait-<id>.png ou assets-raw/portraits/<id>.png)
+  const portraits = {};
+  const portraitSources = [];
+  for (const file of rawEntries) {
+    const match = file.match(/^portrait[-_]([a-z0-9_-]+)\.(png|jpg|jpeg|webp)$/i);
+    if (match) {
+      portraitSources.push({
+        key: match[1].toLowerCase().replace(/-/g, '_'),
+        inPath: path.join(RAW_DIR, file),
+      });
+    }
+  }
+  const portraitsDir = path.join(RAW_DIR, 'portraits');
+  if (fs.existsSync(portraitsDir)) {
+    for (const file of fs.readdirSync(portraitsDir)) {
+      const match = file.match(/^([a-z0-9_-]+)\.(png|jpg|jpeg|webp)$/i);
+      if (match) {
+        portraitSources.push({
+          key: match[1].toLowerCase().replace(/-/g, '_'),
+          inPath: path.join(portraitsDir, file),
+        });
+      }
+    }
+  }
+  for (const item of portraitSources) {
+    const outName = `portrait-${item.key}.webp`;
+    const outPath = path.join(OUT_UI_DIR, outName);
+    const trimmed = await sharp(item.inPath).ensureAlpha().trim().toBuffer();
+    const info = await sharp(trimmed)
+      .resize(520, 520, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 88, alphaQuality: 95 })
+      .toFile(outPath);
+    portraits[item.key] = `/ui/${outName}`;
+    console.log(
+      `✅ Portrait "${item.key}" : ${outName} (${info.width}x${info.height}, ${Math.round(info.size / 1024)} Ko)`,
+    );
+  }
+  layouts.portraits = portraits;
+
   fs.writeFileSync(LAYOUT_JSON_PATH, JSON.stringify(layouts, null, 2), 'utf8');
   console.log(`📄 Coordonnées enregistrées dans ${path.relative(ROOT, LAYOUT_JSON_PATH)}`);
 }

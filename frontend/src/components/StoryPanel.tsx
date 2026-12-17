@@ -1,13 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CardData,
   FormationSlot,
   SkillDefinition,
   StoryCatalog,
+  StoryDialogueLine,
   StoryStageDef,
 } from '../../../shared/types';
 import { getCardImageUrl } from '../api/serverless';
+import { getGlobalStoryMapBg, getStoryMapBg } from '../data/story-characters';
 import { CardHoldPreview, useCardHold } from './CardHoldPreview';
+import { StoryCinematicModal } from './StoryCinematicModal';
 import {
   TeamPrepBoard,
   buildFormationSlots,
@@ -30,11 +33,19 @@ interface StoryPanelProps {
   onLaunchBattle: (stage: StoryStageDef, playerSlots: FormationSlot[]) => Promise<void>;
 }
 
-const NODE_POSITIONS = [
-  { left: '26%', top: '76%' },
-  { left: '66%', top: '53%' },
-  { left: '34%', top: '28%' },
+const DEFAULT_NODE_POSITIONS = [
+  { left: 28, top: 76 },
+  { left: 66, top: 52 },
+  { left: 34, top: 27 },
 ];
+
+interface ActiveCinematicState {
+  title: string;
+  subtitle: string;
+  lines: StoryDialogueLine[];
+  finishLabel: string;
+  onDone: () => void;
+}
 
 export const StoryPanel: React.FC<StoryPanelProps> = ({
   story,
@@ -50,24 +61,65 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   onGoDeckBuilder,
   onLaunchBattle,
 }) => {
-  const [chapterIdx, setChapterIdx] = useState(0);
+  const clearedSet = useMemo(() => new Set(clearedStages), [clearedStages]);
+
+  // Ouvre par défaut sur le chapitre du prochain stage non battu
+  const initialChapterIdx = useMemo(() => {
+    const idx = story.chapters.findIndex((ch) =>
+      ch.stages.some((st) => !clearedSet.has(st.id)),
+    );
+    return idx >= 0 ? idx : Math.max(0, story.chapters.length - 1);
+  }, [story.chapters, clearedSet]);
+
+  const [chapterIdx, setChapterIdx] = useState(initialChapterIdx);
+  const [mapMode, setMapMode] = useState<'chapter' | 'world'>('chapter');
   const [showChapterPicker, setShowChapterPicker] = useState(false);
   const [selectedStage, setSelectedStage] = useState<StoryStageDef | null>(null);
   const [formation, setFormation] = useState<'2-3' | '3-2'>('2-3');
-  const [slotCardIds, setSlotCardIds] = useState<(string | null)[]>([null, null, null, null, null]);
+  const [slotCardIds, setSlotCardIds] = useState<(string | null)[]>([
+    null,
+    null,
+    null,
+    null,
+    null,
+  ]);
   const [prepError, setPrepError] = useState<string | null>(null);
   const [previewCard, setPreviewCard] = useState<CardData | null>(null);
+  const [activeCinematic, setActiveCinematic] = useState<ActiveCinematicState | null>(null);
+  // Mémorise les intros déjà vues dans cette session pour ne pas les rejouer si on rouvre le même stage
+  const [seenIntroSession, setSeenIntroSession] = useState<Record<string, boolean>>({});
 
-  const clearedSet = useMemo(() => new Set(clearedStages), [clearedStages]);
+  const worldScrollRef = useRef<HTMLDivElement | null>(null);
+
+  // En mode Grande Carte, on démarre en bas (Chapitre 1) pour scroller vers le haut
+  useEffect(() => {
+    if (mapMode === 'world' && worldScrollRef.current) {
+      const el = worldScrollRef.current;
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [mapMode]);
+
   const chapter = story.chapters[chapterIdx] || story.chapters[0];
   const remainingRuns = Math.max(0, dailyLimit - dailyRuns);
+  const chapterBg = getStoryMapBg(chapter.mapBgKey);
+  const globalBg = getGlobalStoryMapBg();
+
+  // Premier stage non encore battu dans toute l'histoire (mis en avant avec un halo)
+  const nextStageId = useMemo(() => {
+    for (const ch of story.chapters) {
+      for (const st of ch.stages) {
+        if (!clearedSet.has(st.id)) return st.id;
+      }
+    }
+    return null;
+  }, [story.chapters, clearedSet]);
 
   const chosenSlots: FormationSlot[] = useMemo(
     () => buildFormationSlots(formation, slotCardIds),
     [formation, slotCardIds],
   );
 
-  const openStagePrep = (stage: StoryStageDef) => {
+  const openPrepModalDirectly = (stage: StoryStageDef) => {
     if (deck.length !== 10) {
       onGoDeckBuilder();
       return;
@@ -77,6 +129,38 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
     setFormation(saved.formation);
     setPrepError(null);
     setSlotCardIds(saved.cardIds);
+  };
+
+  const handleClickStage = (stage: StoryStageDef) => {
+    const isCleared = clearedSet.has(stage.id);
+    const hasIntro = Boolean(stage.intro && stage.intro.length > 0);
+    if (!isCleared && hasIntro && !seenIntroSession[stage.id]) {
+      setSeenIntroSession((prev) => ({ ...prev, [stage.id]: true }));
+      setActiveCinematic({
+        title: `${stage.number} · ${stage.title}`,
+        subtitle: 'Introduction',
+        lines: stage.intro!,
+        finishLabel: deck.length === 10 ? '⚔️ Préparer le combat' : '🃏 Créer mon Deck',
+        onDone: () => {
+          setActiveCinematic(null);
+          openPrepModalDirectly(stage);
+        },
+      });
+      return;
+    }
+    openPrepModalDirectly(stage);
+  };
+
+  const replayStageCinematic = (stage: StoryStageDef, kind: 'intro' | 'outro') => {
+    const lines = kind === 'intro' ? stage.intro : stage.outro;
+    if (!lines || lines.length === 0) return;
+    setActiveCinematic({
+      title: `${stage.number} · ${stage.title}`,
+      subtitle: kind === 'intro' ? 'Cinématique — Intro' : 'Cinématique — Victoire',
+      lines,
+      finishLabel: 'Retour',
+      onDone: () => setActiveCinematic(null),
+    });
   };
 
   const bindEnemyHold = useCardHold<CardData>(
@@ -99,94 +183,271 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
     }
   };
 
+  const chapterClearedCount = chapter.stages.filter((s) => clearedSet.has(s.id)).length;
+  // Pour la grande carte, on affiche du haut (dernier chapitre) vers le bas (Chapitre 1)
+  const reversedChapters = useMemo(() => [...story.chapters].reverse(), [story.chapters]);
+
   return (
-    <div className="scene-screen">
-      {/* Barre haute minimaliste (concept1.pdf) */}
-      <div className="scene-topbar">
-        <button type="button" className="chip" onClick={onBack}>
-          ← Monde
-        </button>
-        <div className="scene-topbar-title">Histoire</div>
-        <span className="status-badge">
-          ⚡ {remainingRuns}/{dailyLimit} · Niv.{pveLevel}
-        </span>
-      </div>
+    <>
+      <div className="scene-screen">
+        {/* Barre haute minimaliste */}
+        <div className="scene-topbar">
+          <button type="button" className="chip" onClick={onBack}>
+            ← Monde
+          </button>
+          <div className="scene-topbar-title">Histoire</div>
+          <span className="status-badge">
+            ⚡ {remainingRuns}/{dailyLimit} · Niv.{pveLevel}
+          </span>
+        </div>
 
-      {/* Carte au trésor interactive avec chemin pointillé et croix cliquables */}
-      <div className="scene-canvas histoire-scene">
-        {/* Sélecteur Chapitre en haut à gauche */}
-        <button
-          type="button"
-          className="hotspot-pill chapter-btn"
-          onClick={() => setShowChapterPicker((v) => !v)}
-        >
-          📖 Chapitre {chapter.number} · {chapter.title} ▾
-        </button>
-
-        {showChapterPicker && (
-          <div className="chapter-dropdown">
-            {story.chapters.map((ch, idx) => (
+        {/* Vue 1 : Carte par chapitre */}
+        {mapMode === 'chapter' && (
+          <div
+            className={`scene-canvas histoire-scene histoire-theme-${chapter.id}`}
+            style={
+              chapterBg
+                ? {
+                    backgroundImage: `url(${chapterBg})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                  }
+                : undefined
+            }
+          >
+            {/* Barre flottante : Sélecteur chapitre + bouton Grande Carte */}
+            <div className="story-map-controls">
               <button
-                key={ch.id}
                 type="button"
-                className={`chapter-opt ${idx === chapterIdx ? 'active' : ''}`}
-                onClick={() => {
-                  setChapterIdx(idx);
-                  setShowChapterPicker(false);
-                }}
+                className="hotspot-pill chapter-btn-inline"
+                onClick={() => setShowChapterPicker((v) => !v)}
               >
-                Chapitre {ch.number} — {ch.title}
+                📖 Ch.{chapter.number} · {chapter.title} ({chapterClearedCount}/
+                {chapter.stages.length}) ▾
               </button>
-            ))}
+
+              <button
+                type="button"
+                className="hotspot-pill map-mode-btn"
+                onClick={() => {
+                  setShowChapterPicker(false);
+                  setMapMode('world');
+                }}
+                title="Voir la grande carte complète"
+              >
+                🗺️ Carte
+              </button>
+            </div>
+
+            {showChapterPicker && (
+              <div className="chapter-dropdown">
+                {story.chapters.map((ch, idx) => {
+                  const done = ch.stages.filter((s) => clearedSet.has(s.id)).length;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      className={`chapter-opt ${idx === chapterIdx ? 'active' : ''}`}
+                      onClick={() => {
+                        setChapterIdx(idx);
+                        setShowChapterPicker(false);
+                      }}
+                    >
+                      <span>
+                        Chapitre {ch.number} — {ch.title}
+                      </span>
+                      <span className="chapter-opt-count">
+                        {done}/{ch.stages.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Sous-titre narratif discret du chapitre */}
+            <div className="story-chapter-subtitle">{chapter.subtitle}</div>
+
+            {/* Chemin pointillé SVG */}
+            <svg className="story-trail-svg" viewBox="0 0 360 520" preserveAspectRatio="none">
+              <path
+                d="M 100 395 C 165 360, 240 325, 238 270 C 236 215, 140 195, 122 140"
+                fill="none"
+                stroke="rgba(29,27,24,0.38)"
+                strokeWidth="4"
+                strokeDasharray="10 10"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            {/* Nœuds de stages cliquables */}
+            {chapter.stages.map((stage, idx) => {
+              const pos = stage.mapPos || DEFAULT_NODE_POSITIONS[idx] || { left: 50, top: 50 };
+              const cleared = clearedSet.has(stage.id);
+              const isBoss = idx === chapter.stages.length - 1;
+              const isNext = stage.id === nextStageId;
+              return (
+                <button
+                  key={stage.id}
+                  type="button"
+                  className={`map-node ${cleared ? 'cleared' : ''} ${isBoss ? 'boss' : ''} ${
+                    isNext ? 'next-target' : ''
+                  }`}
+                  style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+                  disabled={busy}
+                  onClick={() => handleClickStage(stage)}
+                >
+                  <span className="map-node-mark">
+                    {cleared ? '✓' : isBoss ? '👑' : '✕'}
+                  </span>
+                  <span className="map-node-label">
+                    {stage.number} · {stage.title}
+                  </span>
+                </button>
+              );
+            })}
+
+            {/* Navigation rapide entre chapitres en bas */}
+            <div className="story-chapter-nav">
+              <button
+                type="button"
+                className="chip"
+                disabled={chapterIdx <= 0}
+                onClick={() => setChapterIdx((i) => Math.max(0, i - 1))}
+              >
+                ◀ Ch.{Math.max(1, chapter.number - 1)}
+              </button>
+              <button
+                type="button"
+                className="chip"
+                disabled={chapterIdx >= story.chapters.length - 1}
+                onClick={() =>
+                  setChapterIdx((i) => Math.min(story.chapters.length - 1, i + 1))
+                }
+              >
+                Ch.{Math.min(story.chapters.length, chapter.number + 1)} ▶
+              </button>
+            </div>
+
+            {deck.length !== 10 && (
+              <button
+                type="button"
+                className="hotspot-pill bottom-cta"
+                onClick={onGoDeckBuilder}
+              >
+                🃏 Crée ton Deck (10 cartes) dans le Bureau
+              </button>
+            )}
           </div>
         )}
 
-        {/* Chemin pointillé SVG */}
-        <svg className="story-trail-svg" viewBox="0 0 360 520" preserveAspectRatio="none">
-          <path
-            d="M 95 400 C 165 365, 240 330, 238 275 C 236 220, 140 200, 122 145"
-            fill="none"
-            stroke="rgba(29,27,24,0.38)"
-            strokeWidth="4"
-            strokeDasharray="10 10"
-            strokeLinecap="round"
-          />
-        </svg>
+        {/* Vue 2 : Grande carte globale scrollable vers le haut (Chapitre 1 en bas → Chapitre 3 en haut) */}
+        {mapMode === 'world' && (
+          <div className="scene-canvas story-world-wrapper">
+            <div className="story-map-controls">
+              <div className="hotspot-pill chapter-btn-inline" style={{ pointerEvents: 'none' }}>
+                🗺️ Grande Carte — Monte vers le sommet ↑
+              </div>
+              <button
+                type="button"
+                className="hotspot-pill map-mode-btn"
+                onClick={() => setMapMode('chapter')}
+              >
+                📖 Chapitre
+              </button>
+            </div>
 
-        {/* Croix / Pastilles de combats cliquables */}
-        {chapter.stages.map((stage, idx) => {
-          const pos = NODE_POSITIONS[idx] || { left: '50%', top: '50%' };
-          const cleared = clearedSet.has(stage.id);
-          const isBoss = idx === chapter.stages.length - 1;
-          return (
-            <button
-              key={stage.id}
-              type="button"
-              className={`map-node ${cleared ? 'cleared' : ''} ${isBoss ? 'boss' : ''}`}
-              style={{ left: pos.left, top: pos.top }}
-              disabled={busy}
-              onClick={() => openStagePrep(stage)}
+            <div
+              ref={worldScrollRef}
+              className="story-world-scroll"
+              style={
+                globalBg
+                  ? {
+                      backgroundImage: `url(${globalBg})`,
+                      backgroundSize: '100% auto',
+                      backgroundPosition: 'bottom center',
+                    }
+                  : undefined
+              }
             >
-              <span className="map-node-mark">{cleared ? '✓' : isBoss ? '👑' : '✕'}</span>
-              <span className="map-node-label">
-                {stage.number} · {stage.title}
-              </span>
-            </button>
-          );
-        })}
+              <div className="story-world-track">
+                {reversedChapters.map((ch) => {
+                  const chBg = !globalBg ? getStoryMapBg(ch.mapBgKey) : null;
+                  const chCleared = ch.stages.filter((s) => clearedSet.has(s.id)).length;
+                  return (
+                    <section
+                      key={ch.id}
+                      className={`story-world-band histoire-theme-${ch.id}`}
+                      style={
+                        chBg
+                          ? {
+                              backgroundImage: `url(${chBg})`,
+                              backgroundSize: 'cover',
+                              backgroundPosition: 'center',
+                            }
+                          : undefined
+                      }
+                    >
+                      <div className="story-world-band-header">
+                        <span className="story-world-band-badge">
+                          Chapitre {ch.number} · {ch.title}
+                        </span>
+                        <span className="story-world-band-count">
+                          {chCleared}/{ch.stages.length}
+                        </span>
+                      </div>
 
-        {deck.length !== 10 && (
-          <button
-            type="button"
-            className="hotspot-pill bottom-cta"
-            onClick={onGoDeckBuilder}
-          >
-            🃏 Crée ton Deck (10 cartes) dans le Bureau
-          </button>
+                      <svg
+                        className="story-trail-svg"
+                        viewBox="0 0 360 320"
+                        preserveAspectRatio="none"
+                      >
+                        <path
+                          d="M 100 260 C 170 230, 240 200, 238 165 C 236 125, 140 110, 122 65"
+                          fill="none"
+                          stroke="rgba(29,27,24,0.38)"
+                          strokeWidth="4"
+                          strokeDasharray="10 10"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+
+                      {ch.stages.map((stage, idx) => {
+                        const pos =
+                          stage.mapPos || DEFAULT_NODE_POSITIONS[idx] || { left: 50, top: 50 };
+                        const cleared = clearedSet.has(stage.id);
+                        const isBoss = idx === ch.stages.length - 1;
+                        const isNext = stage.id === nextStageId;
+                        return (
+                          <button
+                            key={stage.id}
+                            type="button"
+                            className={`map-node ${cleared ? 'cleared' : ''} ${
+                              isBoss ? 'boss' : ''
+                            } ${isNext ? 'next-target' : ''}`}
+                            style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+                            disabled={busy}
+                            onClick={() => handleClickStage(stage)}
+                          >
+                            <span className="map-node-mark">
+                              {cleared ? '✓' : isBoss ? '👑' : '✕'}
+                            </span>
+                            <span className="map-node-label">
+                              {stage.number} · {stage.title}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </section>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
-      {/* Modale de préparation 5v5 + dialogue narratif */}
+      {/* Modale de préparation 5v5 + accès Revoir Cinématiques */}
       {selectedStage && (
         <div className="modal-backdrop" onClick={() => !busy && setSelectedStage(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
@@ -204,7 +465,31 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
             </div>
 
             <div className="story-dialogue">
-              <div className="story-speaker">💬 {selectedStage.speaker}</div>
+              <div className="story-dialogue-head">
+                <div className="story-speaker">💬 {selectedStage.speaker}</div>
+                <div className="story-replay-btns">
+                  {selectedStage.intro && selectedStage.intro.length > 0 && (
+                    <button
+                      type="button"
+                      className="chip story-cine-chip"
+                      onClick={() => replayStageCinematic(selectedStage, 'intro')}
+                    >
+                      🎬 Intro
+                    </button>
+                  )}
+                  {clearedSet.has(selectedStage.id) &&
+                    selectedStage.outro &&
+                    selectedStage.outro.length > 0 && (
+                      <button
+                        type="button"
+                        className="chip story-cine-chip"
+                        onClick={() => replayStageCinematic(selectedStage, 'outro')}
+                      >
+                        🎬 Fin
+                      </button>
+                    )}
+                </div>
+              </div>
               <div className="story-quote">« {selectedStage.dialogue} »</div>
             </div>
 
@@ -266,7 +551,19 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
         </div>
       )}
 
+      {/* Lecteur de cinématique (Intro ou Revoir) */}
+      {activeCinematic && (
+        <StoryCinematicModal
+          title={activeCinematic.title}
+          subtitle={activeCinematic.subtitle}
+          lines={activeCinematic.lines}
+          cardsById={cardsById}
+          finishLabel={activeCinematic.finishLabel}
+          onComplete={activeCinematic.onDone}
+        />
+      )}
+
       <CardHoldPreview card={previewCard} skillsById={skillsById} />
-    </div>
+    </>
   );
 };

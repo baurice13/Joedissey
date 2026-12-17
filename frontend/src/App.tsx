@@ -30,6 +30,7 @@ import { ColocPanel } from './components/ColocPanel';
 import { DeckBuilderPanel } from './components/DeckBuilderPanel';
 import { OnboardingOverlay } from './components/OnboardingOverlay';
 import { PvpPanel } from './components/PvpPanel';
+import { StoryCinematicModal } from './components/StoryCinematicModal';
 import { StoryPanel } from './components/StoryPanel';
 import { TowerPanel } from './components/TowerPanel';
 import { ONBOARDING_STEPS } from './data/onboarding-steps';
@@ -121,7 +122,9 @@ export const App: React.FC = () => {
     battle: BattleLog;
     rewards?: PlayStoryResponse['rewards'];
     pvpSummary?: { winnerLabel: string; subtitle: string };
+    outroStage?: StoryStageDef;
   } | null>(null);
+  const [storyOutroStage, setStoryOutroStage] = useState<StoryStageDef | null>(null);
 
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
   const [tokenNotice, setTokenNotice] = useState<string | null>(null);
@@ -408,6 +411,8 @@ export const App: React.FC = () => {
         mode: 'story',
         battle: res.battle,
         rewards: res.rewards,
+        outroStage:
+          res.rewards.firstClear && stage.outro && stage.outro.length > 0 ? stage : undefined,
       });
       setState((prev) => {
         if (!prev) return prev;
@@ -1361,7 +1366,25 @@ export const App: React.FC = () => {
           pvpSummary={activeBattle.pvpSummary}
           cardsById={CARDS_BY_ID}
           skillsById={catalog.skills}
-          onClose={() => setActiveBattle(null)}
+          onClose={() => {
+            const outro = activeBattle.outroStage || null;
+            setActiveBattle(null);
+            if (outro) {
+              setStoryOutroStage(outro);
+            }
+          }}
+        />
+      )}
+
+      {/* Cinématique de fin après une 1re victoire en Mode Histoire */}
+      {storyOutroStage && storyOutroStage.outro && storyOutroStage.outro.length > 0 && (
+        <StoryCinematicModal
+          title={`${storyOutroStage.number} · ${storyOutroStage.title}`}
+          subtitle="Victoire !"
+          lines={storyOutroStage.outro}
+          cardsById={CARDS_BY_ID}
+          finishLabel="Continuer"
+          onComplete={() => setStoryOutroStage(null)}
         />
       )}
 

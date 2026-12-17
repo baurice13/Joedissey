@@ -172,12 +172,24 @@ export interface PlayStoryResponse {
   dailyQuests: DailyQuestItem[];
 }
 
+export interface StoryDialogueLine {
+  speakerId: string;
+  speakerName?: string;
+  pose?: string;
+  side?: 'left' | 'right' | 'center';
+  mood?: 'normal' | 'excited' | 'angry' | 'whisper';
+  text: string;
+}
+
 export interface StoryStageDef {
   id: string;
   number: string;
   title: string;
   speaker: string;
   dialogue: string;
+  intro?: StoryDialogueLine[];
+  outro?: StoryDialogueLine[];
+  mapPos?: { left: number; top: number };
   enemyStatMult: number;
   xpReward: number;
   firstClearBoosters: number;
@@ -190,6 +202,8 @@ export interface StoryChapterDef {
   number: number;
   title: string;
   subtitle: string;
+  themeColor?: string;
+  mapBgKey?: string;
   stages: StoryStageDef[];
 }
 
