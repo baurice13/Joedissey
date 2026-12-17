@@ -593,16 +593,45 @@ body {
   width: min(94vw, 430px);
   max-height: 84dvh;
   overflow-y: auto;
-  background: url('/ui/modal-frame-fond.webp') center / 100% 100% no-repeat;
+  background: #fffdf7;
   background-clip: padding-box;
-  border: 14px solid transparent;
-  border-image: url('/ui/modal-frame-contour.webp') 38 / 16px stretch;
-  border-radius: 0;
-  padding: 8px 8px 12px;
-  box-shadow: none;
+  border: 6px solid transparent;
+  border-image: url('/ui/modal-frame-contour.webp') 56 / 26px / 2px stretch;
+  border-radius: 22px;
+  padding: 14px 14px 16px;
+  box-shadow: 0 14px 36px rgba(20, 18, 15, 0.35);
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.error-toast {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 460px);
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--joe-red);
+  background: #fff5f5;
+  color: var(--ink);
+  font-size: 0.84rem;
+  box-shadow: 0 8px 24px rgba(20, 18, 15, 0.25);
+}
+
+.error-toast-text {
+  flex: 1;
+  line-height: 1.35;
+}
+
+.error-toast-text strong {
+  color: var(--joe-red);
 }
 
 .modal-card-preview {
@@ -1554,18 +1583,20 @@ body {
 
 .battle-skill-icon {
   position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  border: 1px solid #14120f;
-  background: rgba(255, 253, 248, 0.92);
-  font-size: 0.72rem;
+  top: 0;
+  right: 0;
+  z-index: 5;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #14120f;
+  background: rgba(255, 253, 248, 0.96);
+  font-size: 0.66rem;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   touch-action: manipulation;
   user-select: none;
   -webkit-touch-callout: none;
@@ -1577,14 +1608,16 @@ body {
 
 .battle-shield-tag {
   position: absolute;
-  bottom: 2px;
-  left: 2px;
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: rgba(30, 95, 116, 0.92);
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(30, 95, 116, 0.95);
   color: #fff;
   font-size: 0.56rem;
   font-weight: 800;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
 .battle-bars {
@@ -3010,8 +3043,8 @@ body {
 
 .battle-pentagon-inner {
   position: absolute;
-  inset: 3px;
-  clip-path: polygon(50% 3%, 96% 37%, 80% 95%, 20% 95%, 4% 37%);
+  inset: 0;
+  clip-path: polygon(50% 3.5%, 95.5% 37.5%, 79% 95.5%, 21% 95.5%, 4.5% 37.5%);
   overflow: hidden;
   background: #14120f;
 }
@@ -3020,7 +3053,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.06);
+  transform: scale(1.08);
   display: block;
   pointer-events: none;
 }

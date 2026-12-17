@@ -480,15 +480,16 @@ export const App: React.FC = () => {
   return (
     <div className="app-shell">
       {errorMsg && (
-        <div
-          className="panel"
-          style={{
-            margin: '10px 14px 0',
-            borderColor: 'var(--joe-red)',
-            background: '#fff5f5',
-          }}
-        >
-          <strong style={{ color: 'var(--joe-red)' }}>Oups :</strong> {errorMsg}
+        <div className="error-toast" role="alert">
+          <div className="error-toast-text">
+            <strong>Oups :</strong> {errorMsg}
+          </div>
+          <button
+            type="button"
+            className="close-icon-btn"
+            aria-label="Fermer l'erreur"
+            onClick={() => setErrorMsg(null)}
+          />
         </div>
       )}
 

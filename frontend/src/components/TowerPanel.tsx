@@ -123,7 +123,8 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
     : 1;
 
   return (
-    <div className="scene-fullscreen tour-fullscreen">
+    <>
+      <div className="scene-fullscreen tour-fullscreen">
       <img
         src="/ui/bg-tour.webp"
         alt="Tour des Combats"
@@ -197,6 +198,7 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
           📜 Étages précédents ({overview?.currentFloor ?? 0}/30)
         </button>
       </div>
+      </div>
 
       {/* Modale Étages précédents & Paliers */}
       {showPastFloors && (
@@ -204,9 +206,12 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
               <h3 className="panel-title">📜 Étages & Paliers ({overview?.seasonId})</h3>
-              <button type="button" className="chip" onClick={() => setShowPastFloors(false)}>
-                ✕
-              </button>
+              <button
+                type="button"
+                className="close-icon-btn"
+                aria-label="Fermer"
+                onClick={() => setShowPastFloors(false)}
+              />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: '55vh', overflowY: 'auto' }}>
               {Array.from({ length: 30 }, (_, i) => {
@@ -243,9 +248,12 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
               <h3 className="panel-title">🏆 Classement Tour ({overview?.seasonId})</h3>
-              <button type="button" className="chip" onClick={() => setShowLeaderboard(false)}>
-                ✕
-              </button>
+              <button
+                type="button"
+                className="close-icon-btn"
+                aria-label="Fermer"
+                onClick={() => setShowLeaderboard(false)}
+              />
             </div>
             {overview && overview.leaderboard.length > 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -391,6 +399,6 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
       )}
 
       <CardHoldPreview card={previewCard} skillsById={skillsById} />
-    </div>
+    </>
   );
 };
