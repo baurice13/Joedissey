@@ -16,13 +16,14 @@
 | [02-systeme-combat.md](docs/02-systeme-combat.md) | Autobattler 5v5 Avant/Arrière, stats fixes, rôles/pupitres, moteur déterministe, mode Draft |
 | [03-architecture-technique.md](docs/03-architecture-technique.md) | Stack Telegram Serverless (`tgcloud`), BDD SQL, anti-cheat, PvP temps réel, hébergement des images |
 | [04-pipeline-cartes-et-da.md](docs/04-pipeline-cartes-et-da.md) | Charte DA (anti-IA), script de génération des 1 000 cartes (CSV + photos → WebP), séparation stats/visuels |
-| [05-roadmap-et-suivi.md](docs/05-roadmap-et-suivi.md) | Plan de développement étape par étape, checklists de suivi et jalons |
+| [05-roadmap-et-suivi.md](docs/05-roadmap-et-suivi.md) | Plan de développement étape par étape, checklists de suivi et prochains chantiers |
+| [06-guide-agents-et-vigilances.md](docs/06-guide-agents-et-vigilances.md) | **À lire en premier dans toute nouvelle convo** : infra live, pièges Windows/tgcloud/CSS, décisions actées |
 | [cards-template.csv](data/cards-template.csv) | Modèle de tableur pour saisir les cartes et alimenter le script générateur |
 
 ---
 
-## 🚀 Comment démarrer le dev (dans une autre conversation)
+## 🚀 Comment démarrer un nouveau chantier (dans une nouvelle conversation)
 
-1. Pointer l'agent de dev vers ce dossier `Joedissey/` et lui demander de lire `docs/03-architecture-technique.md` et `docs/05-roadmap-et-suivi.md`.
-2. Suivre les phases dans l'ordre (en commençant par **Phase 0 : Setup `tgcloud` + 20 cartes placeholder**).
-3. Mettre à jour les cases à cocher dans `docs/05-roadmap-et-suivi.md` au fur et à mesure de l'avancement.
+1. Pointer l'agent vers ce dossier `Joedissey/` et lui demander de lire **`docs/06-guide-agents-et-vigilances.md`** puis **`docs/05-roadmap-et-suivi.md`**.
+2. Choisir le chantier en cours dans la **Phase 5** (Polish Combat/Sélection → Tuto nouveau joueur → Histoire & Cinématiques → Refonte & Production des vraies cartes).
+3. Mettre à jour les cases à cocher dans `docs/05-roadmap-et-suivi.md` et ajouter tout nouveau point de vigilance dans `docs/06-guide-agents-et-vigilances.md`.

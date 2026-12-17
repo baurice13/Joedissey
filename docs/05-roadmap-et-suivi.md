@@ -49,19 +49,46 @@ Ce document sert de tableau de bord pour piloter le développement (fait dans d'
 
 ---
 
-## Phase 4 — Tour Mensuelle (30 étages) & Lancement 1 000 Cartes (V1 Publique)
-*Objectif : contenu complet, équilibrage et ouverture à toute la fanfare.*
+## Phase 4 — Tour Mensuelle (30 étages) & DA Dessinée à la Main (Concept 1)
+*Objectif : boucle PvE mensuelle complète + identité visuelle 100 % dessinée à la main.*
 
 - [x] Implémenter la **Tour des Combats mensuelle** (`tower.js`, `tower-data.js`, `TowerPanel.tsx` : 30 étages, twists tous les 5 étages, ennemis boostés jusqu'à ×1.55, carte Exclusive `👑 BAJ-024 Gala de Centrale`, classement mensuel, reset cron `monthly-reset` le 1er du mois)
+- [x] Intégrer la **DA dessinée à la main (`docs/concept1.pdf`)** via `tools/ui-assets/build-scenes.mjs` :
+  - Scènes plein écran **Ta Chambre** (4 objets lumineux), **Le 3DKR** (5 calques en profondeur + Easter Egg cannettes), **Le Monde** (3 icônes sans scroll), **La Tour** (`bg-tour`), **Arène de combat** (`bg-combat-tapis-degeux`)
+  - Ouverture de booster style Pokémon TCG avec les 5 frames déchirées + lueur dorée sur la couture + choix Jauge 6/6 vs Boosters Quêtes
+  - Barre de navigation, boutons, croix de fermeture, cadre de modale (`modal-frame-contour`), bannières Victoire/Défaite animées (3 calques + glow) et pions **pentagones** (13 styles disponibles)
 - [ ] *(Reporté volontairement)* Système de **codes secrets** (optionnel, pour plus tard)
-- [ ] Production en masse des **1 000 cartes** via `data/cards.csv` + script générateur (vérification auto du budget de stats `≈ 100 pts`)
-- [ ] Session de **bêta-test** avec 10–15 membres de la Band'à Joe (équilibrage stats + ergonomie mobile)
-- [ ] **Lancement officiel** sur les groupes Telegram de la fanfare !
 
 ---
 
-## ✅ Décisions verrouillées pendant le brainstorming
-- **Placement 5v5** : semi-libre (**1 à 3 devant**, le reste derrière), rendu **seamless** (continu).
-- **Deck** : **10 cartes uniques** (standard + Alt Art comptent comme la même carte), Draft alterné en PvP Temps Réel.
-- **Économie** : **5 cartes/booster**, 1 booster / **2h** (max **6** stockés), ratio casual/tryhard **1,5×–2× max**, **Recyclage Option C**, 3 échanges/jour.
-- **Interface** : **4 lieux étudiants** (Chambre, Bureau, Coloc, Monde), UI affiche/fanzine jaune & noir + photos/dessins goofy, affichage cartes **Option A** (stats + icône sur la carte + appui long sur l'icône).
+## Phase 5 — Polish, Tuto, Histoire & Production des Vraies Cartes (Prochaines conversations)
+*Stratégie décidée : on garde les 24 cartes placeholder le temps de peaufiner toute l'expérience de jeu, et on fait la refonte/production des cartes + l'équilibrage en dernier.*
+
+### Chantier A — Polish Combat & Sélection de cartes
+- [ ] Peaufiner le *game feel* du combat 5v5 (animations, lisibilité des stats/effets, attributions finales des 13 styles de pentagones)
+- [ ] Peaufiner l'ergonomie de sélection des cartes (Deckbuilder, préparation 5v5 en Histoire / Tour / PvP)
+
+### Chantier B — Tutoriel d'arrivée (Nouveau joueur)
+- [ ] Scénariser et coder l'accueil d'un nouveau joueur à sa toute première ouverture (don des premières cartes / Pack de Bienvenue guidé, explication rapide de la Chambre, du Bureau, des combats et du 3DKR)
+
+### Chantier C — Mode Histoire & Cinématiques (Discussions)
+- [ ] Brainstormer le scénario, les chapitres et les personnages qui parlent
+- [ ] Créer le système de cinématiques / dialogues illustrés (portraits, bulles de discussion, rythme narratif) et intégrer le fond illustré de l'Histoire (`bg-histoire.png`)
+
+### Chantier D — Refonte & Production des Vraies Cartes + Équilibrage Final
+- [ ] Reprendre et faire évoluer l'ADN de l'ancien set (`BAJ-2026-01`, `630×880`, voir `resumé-cartes.md`) :
+  - Plusieurs cartes par personnage (différentes fanfares, photos rigolotes)
+  - Intégrer de nouvelles fanfares, des associations de CentraleSupélec et des concepts
+  - Revoir les niveaux de rareté et le design des cartes + recadrage propre des pions `token/`
+- [ ] Mettre à jour `tools/card-generator/index.mjs` + remplir `data/cards.csv` et `assets-raw/photos/`
+- [ ] Ajuster l'équilibrage des stats, des compétences et du ratio de jetons de recyclage
+- [ ] Session de **bêta-test** avec 10–15 membres de la Band'à Joe (PvP temps réel, échanges, Tour)
+- [ ] Désactiver (ou confirmer) le mode boosters infinis admin (`6462122351`) et **lancement officiel** sur les groupes Telegram de la fanfare !
+
+---
+
+## ✅ Décisions verrouillées
+- **Placement 5v5** : verrouillé sur **`2 Avant · 3 Arrière`** ou **`3 Avant · 2 Arrière`**, rendu **seamless** (continu), pions pentagones dessinés à la main, pas de bouton « Passer ».
+- **Deck** : **10 cartes uniques** (standard + Alt Art comptent comme la même carte), Draft alterné en PvP Temps Réel (invitation par message Telegram uniquement).
+- **Économie** : **5 cartes/booster**, 1 booster / **2h** (max **6** stockés) + pile séparée **Boosters Quêtes/Bonus**, recyclage carte par carte depuis le Bureau en jetons (ratios `1/3/8/20/40` à ajuster plus tard), 3 échanges/jour.
+- **Interface** : **4 lieux étudiants** (`Bureau`, `Chambre`, `Le 3DKR`, `Monde`) 100 % dessinés à la main sur iPad (zéro IA), affichage cartes **Option A** (stats + icône sur la carte + appui long sur l'icône, menu contextuel natif mobile désactivé).
