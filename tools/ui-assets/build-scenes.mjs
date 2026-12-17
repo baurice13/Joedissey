@@ -55,6 +55,8 @@ const STANDALONE_ICONS = [
   { src: 'Nav-bar-bg.png', out: 'nav-bar-bg.webp', maxDim: 760 },
   { src: 'nav-tab-active.png', out: 'nav-tab-active.webp', maxDim: 220 },
   { src: 'Modal-frame.png', out: 'modal-frame.webp', maxDim: 720 },
+  { src: 'Modal-frame-fond.png', out: 'modal-frame-fond.webp', maxDim: 720 },
+  { src: 'Modal-frame-contour.png', out: 'modal-frame-contour.webp', maxDim: 720 },
   { src: 'btn-close.png', out: 'btn-close.webp', maxDim: 96 },
   { src: 'Icon-token.png', out: 'icon-token.webp', maxDim: 96 },
   { src: 'Pentagon-frame-noir.png', out: 'pentagon-frame-noir.webp', maxDim: 220 },

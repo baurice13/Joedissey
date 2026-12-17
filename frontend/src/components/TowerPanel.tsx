@@ -276,9 +276,12 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
               <h3 className="panel-title">🗼 {overview.nextFloor.title}</h3>
-              <button type="button" className="chip" onClick={() => setShowPrep(false)}>
-                ✕
-              </button>
+              <button
+                type="button"
+                className="close-icon-btn"
+                aria-label="Fermer"
+                onClick={() => setShowPrep(false)}
+              />
             </div>
 
             {overview.nextFloor.twistLabel && (

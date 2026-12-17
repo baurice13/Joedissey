@@ -214,12 +214,11 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
               </h3>
               <button
                 type="button"
-                className="chip"
+                className="close-icon-btn"
+                aria-label="Fermer"
                 disabled={busy}
                 onClick={() => setSelectedStage(null)}
-              >
-                ✕
-              </button>
+              />
             </div>
 
             <div className="story-dialogue">
