@@ -789,129 +789,390 @@ export const STORY = {
       "id": "ch3",
       "number": 3,
       "title": "La Première Répèt'",
-      "subtitle": "Rencontre avec La Band'à Joe, Babaj et Le Chigre",
+      "subtitle": "Mailing list, fausses notes, 3DKR et Faux Chigre",
       "themeColor": "#ff8c42",
       "mapBgKey": "histoire_ch3",
       "stages": [
         {
           "id": "ch3_s1",
           "number": "3-1",
-          "title": "Le Local Fanfare",
-          "speaker": "Chef de Fanfare",
-          "dialogue": "Descends au local ! Ici ça sent l'huile de piston et les riffs jaunes et noirs.",
+          "title": "Spam Mailing List",
+          "speaker": "Outlook",
+          "dialogue": "La Band'à Joe t'a inscrit sur une mailing list de l'enfer : 400 mails par heure, tu tentes de te désabonner !",
           "intro": [
             {
               "speakerId": "narrator",
-              "text": "Sous-sol du campus. Derrière une porte couverte de stickers jaunes et noirs résonne un riff de cuivres."
+              "text": "[Placeholder] Ta boîte mail explose. Notifications en boucle depuis ton inscription à La Band'à Joe."
             },
             {
-              "speakerId": "chef_fanfare",
+              "speakerId": "outlook",
               "side": "right",
-              "mood": "excited",
-              "text": "Descends au local ! Ici ça sent l'huile de piston, la bonne humeur et les riffs jaunes et noirs !"
+              "mood": "angry",
+              "text": "[Placeholder] DING ! DING ! DING ! 347 nouveaux messages non lus sur la mailing list ! Bouton « Se désabonner » introuvable !"
             }
           ],
           "outro": [
             {
-              "speakerId": "chef_fanfare",
+              "speakerId": "outlook",
               "side": "right",
-              "text": "Bravo, t'as le feu sacré ! Maintenant, place aux deux mascottes…"
+              "text": "[Placeholder] Règle de filtre créée… tu arrives enfin à lire l'horaire de la première répèt' !"
             }
           ],
-          "enemyStatMult": 1.12,
+          "enemyStatMult": 1.18,
           "xpReward": 80,
           "firstClearBoosters": 1,
           "exclusiveCardId": null,
           "enemySlots": [
-            { "cardId": "BAJ-016", "row": "front" },
-            { "cardId": "BAJ-008", "row": "front" },
-            { "cardId": "BAJ-019", "row": "back" },
-            { "cardId": "BAJ-020", "row": "back" },
-            { "cardId": "BAJ-015", "row": "back" }
+            { "cardId": "BAJ-017", "row": "front" },
+            { "cardId": "BAJ-012", "row": "front" },
+            { "cardId": "BAJ-014", "row": "back" },
+            { "cardId": "BAJ-015", "row": "back" },
+            { "cardId": "BAJ-010", "row": "back" }
           ]
         },
         {
           "id": "ch3_s2",
           "number": "3-2",
-          "title": "Les Mascottes Débarquent",
-          "speaker": "Le Chigre & Babaj",
-          "dialogue": "Babaj te protège… mais Le Chigre te fixe avec son regard vide. Tiens bon !",
+          "title": "Choisir son Instrument",
+          "speaker": "Les Pupitres",
+          "dialogue": "Trompette, saxo, trombone, souba, percus… chaque pupitre essaie de te convaincre !",
           "intro": [
             {
-              "speakerId": "babaj",
-              "side": "right",
-              "text": "Salut l'ami ! Moi c'est Babaj. On m'a dit que tu voulais rejoindre la répèt' ?"
+              "speakerId": "chigre",
+              "pose": "left",
+              "side": "left",
+              "text": "[Placeholder] Bienvenue à ta première répèt' ! Avant toute chose, il faut choisir ton instrument."
             },
             {
-              "speakerId": "chigre",
-              "pose": "mischievous",
-              "side": "left",
+              "speakerId": "pupitres",
+              "side": "right",
               "mood": "excited",
-              "text": "Pour ce combat, je passe de l'autre côté avec Babaj ! Voyons si tu as retenu mes conseils…"
+              "text": "[Placeholder] Prends un saxo ! Non, viens aux trompettes ! Non, les percus c'est la vie !"
             }
           ],
           "outro": [
             {
-              "speakerId": "babaj",
-              "side": "right",
-              "mood": "excited",
-              "text": "Impressionnant ! Tu es prêt pour le grand final."
+              "speakerId": "chigre",
+              "pose": "right",
+              "side": "left",
+              "text": "[Placeholder] Très bon choix ! Maintenant… bonne chance pour trouver la salle de musique !"
             }
           ],
-          "enemyStatMult": 1.18,
-          "xpReward": 95,
+          "enemyStatMult": 1.2,
+          "xpReward": 80,
           "firstClearBoosters": 1,
           "exclusiveCardId": null,
           "enemySlots": [
-            { "cardId": "BAJ-004", "row": "front" },
-            { "cardId": "BAJ-005", "row": "front" },
-            { "cardId": "BAJ-003", "row": "back" },
+            { "cardId": "BAJ-008", "row": "front" },
+            { "cardId": "BAJ-009", "row": "front" },
             { "cardId": "BAJ-018", "row": "back" },
-            { "cardId": "BAJ-019", "row": "back" }
+            { "cardId": "BAJ-019", "row": "back" },
+            { "cardId": "BAJ-011", "row": "back" }
           ]
         },
         {
           "id": "ch3_s3",
           "number": "3-3",
-          "title": "Boss Final : La Band'à Joe",
-          "speaker": "La Band'à Joe",
-          "dialogue": "Toute la fanfare est réunie ! Bats-nous pour décrocher la carte Exclusive 👑 La Band'à Joe !",
+          "title": "Trouver la Salle",
+          "speaker": "Le Bâtiment",
+          "dialogue": "Un vrai labyrinthe de couloirs et d'escaliers : impossible de trouver la salle de musique !",
           "intro": [
             {
-              "speakerId": "bandajoe",
+              "speakerId": "narrator",
+              "text": "[Placeholder] Tu tournes en rond depuis 25 minutes dans le bâtiment. Tous les couloirs se ressemblent."
+            },
+            {
+              "speakerId": "labyrinthe_salle",
+              "side": "right",
+              "text": "[Placeholder] Salle introuvable. Escalier bloqué. Essaie encore au sous-sol… ou au troisième étage…"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Tu entends enfin un coup de grosse caisse derrière une porte : tu as trouvé la salle !"
+            }
+          ],
+          "enemyStatMult": 1.22,
+          "xpReward": 85,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-016", "row": "front" },
+            { "cardId": "BAJ-017", "row": "front" },
+            { "cardId": "BAJ-014", "row": "back" },
+            { "cardId": "BAJ-013", "row": "back" },
+            { "cardId": "BAJ-015", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch3_s4",
+          "number": "3-4",
+          "title": "Avoir un Instrument",
+          "speaker": "Un Autre 1A",
+          "dialogue": "Il n'y a pas assez d'instruments pour tout le monde : duel avec un autre 1A pour le dernier !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] L'armoire à instruments est presque vide. Il n'en reste plus qu'un seul."
+            },
+            {
+              "speakerId": "autre_1a",
+              "side": "right",
+              "mood": "angry",
+              "text": "[Placeholder] Hé, je l'ai vu en premier ! Lâche cet étui, c'est moi qui joue ce soir !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "autre_1a",
+              "side": "right",
+              "text": "[Placeholder] Okay, tu le mérites… je vais voir s'il reste un triangle au fond du placard."
+            }
+          ],
+          "enemyStatMult": 1.24,
+          "xpReward": 85,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-008", "row": "front" },
+            { "cardId": "BAJ-013", "row": "front" },
+            { "cardId": "BAJ-018", "row": "back" },
+            { "cardId": "BAJ-011", "row": "back" },
+            { "cardId": "BAJ-020", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch3_s5",
+          "number": "3-5",
+          "title": "Apprendre le Morceau",
+          "speaker": "La Partition",
+          "dialogue": "Tu n'as jamais joué de musique de ta vie et les notes te semblent être des hiéroglyphes…",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] On te tend une partition couverte de dièses, de bémols et de doubles-croches."
+            },
+            {
+              "speakerId": "partition",
               "side": "right",
               "mood": "excited",
-              "text": "Toute la fanfare est réunie pour le morceau final ! Trompettes, saxos, soubas, percussions…"
+              "text": "[Placeholder] Tempo 160 ! Contre-temps ! Sol dièse ! Tu n'as jamais fait de solfège ? Dommage !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "partition",
+              "side": "right",
+              "text": "[Placeholder] Incroyable… tu arrives à sortir trois notes d'affilée presque justes !"
+            }
+          ],
+          "enemyStatMult": 1.26,
+          "xpReward": 90,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-016", "row": "front" },
+            { "cardId": "BAJ-009", "row": "front" },
+            { "cardId": "BAJ-021", "row": "back" },
+            { "cardId": "BAJ-018", "row": "back" },
+            { "cardId": "BAJ-019", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch3_s6",
+          "number": "3-6",
+          "title": "La Répèt' Générale",
+          "speaker": "La Cacophonie",
+          "dialogue": "Tout le monde joue ensemble… et c'est un carnage sonore total !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Le chef lance le décompte. Tout le monde attaque en même temps, mais pas sur le même morceau."
+            },
+            {
+              "speakerId": "cacophonie",
+              "side": "right",
+              "mood": "angry",
+              "text": "[Placeholder] POUET ! BWA-CRAC ! BOUM ! Personne n'est en rythme et ça pique les oreilles !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "chigre",
+              "pose": "mischievous",
+              "side": "left",
+              "text": "[Placeholder] Bon, c'était catastrophique… mais c'est l'heure d'aller au 3DKR pour l'apéro !"
+            }
+          ],
+          "enemyStatMult": 1.28,
+          "xpReward": 95,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-008", "row": "front" },
+            { "cardId": "BAJ-016", "row": "front" },
+            { "cardId": "BAJ-019", "row": "back" },
+            { "cardId": "BAJ-020", "row": "back" },
+            { "cardId": "BAJ-003", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch3_s7",
+          "number": "3-7",
+          "title": "Apéro au 3DKR",
+          "speaker": "Le 3DKR",
+          "dialogue": "Direction le 3DKR pour la traditionnelle soirée d'après-répèt' !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] La coloc du 3DKR est déjà pleine à craquer. L'apéro d'après-répèt' bat son plein."
+            },
+            {
+              "speakerId": "apero_3dkr",
+              "side": "right",
+              "mood": "excited",
+              "text": "[Placeholder] Bienvenue au 3DKR ! Tu veux une place sur le canapé ? Il va falloir la gagner !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "apero_3dkr",
+              "side": "right",
+              "text": "[Placeholder] Santé ! Le son monte d'un cran : place au turn-up !"
+            }
+          ],
+          "enemyStatMult": 1.3,
+          "xpReward": 100,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-022", "row": "front" },
+            { "cardId": "BAJ-008", "row": "front" },
+            { "cardId": "BAJ-019", "row": "back" },
+            { "cardId": "BAJ-018", "row": "back" },
+            { "cardId": "BAJ-015", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch3_s8",
+          "number": "3-8",
+          "title": "Le Turn-Up",
+          "speaker": "La Piste de Danse",
+          "dialogue": "C'est la grosse fête au 3DKR, tout le monde danse à fond !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Le salon du 3DKR s'est transformé en boîte de nuit improvisée."
+            },
+            {
+              "speakerId": "turnup",
+              "side": "right",
+              "mood": "excited",
+              "text": "[Placeholder] ALLEZ ! Tout le monde au milieu du cercle ! Montre tes meilleurs pas de danse !"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "turnup",
+              "side": "right",
+              "text": "[Placeholder] Quelle énergie ! Tu poses ton verre cinq secondes… mauvaise idée, quelqu'un s'approche."
+            }
+          ],
+          "enemyStatMult": 1.32,
+          "xpReward": 105,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-004", "row": "front" },
+            { "cardId": "BAJ-016", "row": "front" },
+            { "cardId": "BAJ-019", "row": "back" },
+            { "cardId": "BAJ-020", "row": "back" },
+            { "cardId": "BAJ-018", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch3_s9",
+          "number": "3-9",
+          "title": "Le Tunnel d'un Vieux",
+          "speaker": "Vieux de la Banda",
+          "dialogue": "Un vieux de la Band'à Joe te coince dans un coin pour un monologue interminable dont tu t'en fous !",
+          "intro": [
+            {
+              "speakerId": "vieux_banda",
+              "side": "right",
+              "text": "[Placeholder] Ah tu sais, à mon époque en 2019, pendant la tournée de printemps, on avait un souba qui… attends ne pars pas, j'ai pas fini !"
+            },
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] Ça fait 40 minutes. Tu cherches désespérément une porte de sortie."
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "vieux_banda",
+              "side": "right",
+              "text": "[Placeholder] Hé mais où tu vas ?! Je ne t'ai même pas raconté l'anecdote du trombone de 2018 !"
+            }
+          ],
+          "enemyStatMult": 1.34,
+          "xpReward": 115,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-004", "row": "front" },
+            { "cardId": "BAJ-022", "row": "front" },
+            { "cardId": "BAJ-021", "row": "back" },
+            { "cardId": "BAJ-019", "row": "back" },
+            { "cardId": "BAJ-003", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch3_s10",
+          "number": "3-10",
+          "title": "Boss : Le Blackout",
+          "speaker": "Faux Chigre",
+          "dialogue": "Tu as trop bu et tu n'arrives plus à retrouver ta chambre… un Faux Chigre surgit pour t'embrouiller !",
+          "intro": [
+            {
+              "speakerId": "narrator",
+              "text": "[Placeholder] 3h42 du matin. Tu titubes sur le chemin du retour. Le campus tourne dans tous les sens."
+            },
+            {
+              "speakerId": "faux_chigre",
+              "side": "right",
+              "mood": "angry",
+              "text": "[Placeholder] Hahaha ! C'est moi, le « vrai » Chigre ! Suis-moi dans le mauvais bâtiment, je connais un raccourci !"
             },
             {
               "speakerId": "chigre",
               "pose": "left",
               "side": "left",
               "mood": "excited",
-              "text": "Si tu remportes ce duel, tu décroches la carte Exclusive 👑 La Band'à Joe !"
+              "text": "[Placeholder] Ne l'écoute pas ! C'est un Faux Chigre, un faux prophète de la religion de la Band'à Joe ! Renvoie-le d'où il vient !"
             }
           ],
           "outro": [
             {
-              "speakerId": "bandajoe",
+              "speakerId": "faux_chigre",
               "side": "right",
-              "mood": "excited",
-              "text": "OUAAAIS ! Bienvenue officiellement dans La Band'à Joe !"
+              "text": "[Placeholder] Argh… démasqué ! Les autres Faux Chigres auront leur revanche…"
             },
             {
               "speakerId": "chigre",
               "pose": "mischievous",
               "side": "left",
-              "text": "Et ce n'est que le début de ta Joedissey !"
+              "mood": "excited",
+              "text": "[Placeholder] Bien joué ! Tu as survécu à ta première répèt' et décroché la carte Exclusive 👑 La Band'à Joe ! File dormir maintenant !"
             }
           ],
-          "enemyStatMult": 1.24,
-          "xpReward": 130,
+          "enemyStatMult": 1.36,
+          "xpReward": 140,
           "firstClearBoosters": 2,
           "exclusiveCardId": "BAJ-007",
           "enemySlots": [
-            { "cardId": "BAJ-004", "row": "front" },
             { "cardId": "BAJ-005", "row": "front" },
+            { "cardId": "BAJ-004", "row": "front" },
             { "cardId": "BAJ-007", "row": "back" },
             { "cardId": "BAJ-019", "row": "back" },
             { "cardId": "BAJ-020", "row": "back" }

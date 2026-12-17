@@ -72,9 +72,9 @@ Ce document sert de tableau de bord pour piloter le développement (fait dans d'
 - [x] Scénariser et coder l'accueil d'un nouveau joueur à sa toute première ouverture (duo Babaj & Le Chigre, mini-présentation modulaire des 4 lieux, Pack de Bienvenue guidé avec pré-remplissage auto du 1er deck 10 cartes + défense 5 cartes, bouton `?` pour revoir le tuto)
 
 ### Chantier C — Mode Histoire & Cinématiques (Discussions)
-- [x] Brainstormer et écrire le scénario des 3 premiers chapitres (9 stages avec intros + outros, Le Chigre + personnages/boss de CentraleSupélec & La Band'à Joe)
-- [x] Créer le système de cinématiques / dialogues illustrés (`StoryCinematicModal.tsx` : face-à-face gauche/droite, support mixte dessins détourés `cutout` & photos `polaroid`, machine à écrire, intro avant combat + outro après 1re victoire + bouton Revoir) et la vue Histoire multi-chapitres + Grande Carte scrollable vers le haut (`StoryPanel.tsx`)
-- [ ] Déposer les cartes illustrées (`bg-histoire-ch1..3.png`, `bg-histoire.png`) et portraits (`portrait-*.png`) dans `assets-raw/` puis relancer `node tools/ui-assets/build-scenes.mjs` (auto-détection déjà prête)
+- [x] Scénariser les 3 premiers chapitres complets (30 stages : Ch.1 L'Intégration + mini-quiz Choixpeau du PCS, Ch.2 Les Premiers Jours, Ch.3 La Première Répèt' jusqu'au Boss Faux Chigre) avec dialogues placeholders prêts à peaufiner
+- [x] Créer le système de cinématiques / dialogues illustrés (`StoryCinematicModal.tsx` : face-à-face gauche/droite, support mixte dessins détourés `cutout` & photos `polaroid`, machine à écrire, intro avant combat + outro après 1re victoire + bouton Revoir), le mini-quiz PCS (`PcsQuizModal.tsx`), le verrouillage séquentiel front+back, et les cartes scrollables (Grande Carte chapitres + cartes de chapitres 10 stages)
+- [ ] Peaufiner les dialogues définitifs + déposer les cartes illustrées (`bg-histoire-ch1..3.png`, `bg-histoire.png`) et portraits (`portrait-*.png`) dans `assets-raw/` puis relancer `node tools/ui-assets/build-scenes.mjs`
 
 ### Chantier D — Refonte & Production des Vraies Cartes + Équilibrage Final
 - [ ] Reprendre et faire évoluer l'ADN de l'ancien set (`BAJ-2026-01`, `630×880`, voir `resumé-cartes.md`) :
