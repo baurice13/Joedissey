@@ -311,13 +311,14 @@ body {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 48px;
-  padding: 12px 18px;
+  min-height: 52px;
+  padding: 11px 20px 15px;
   font-size: 0.9rem;
   font-weight: 800;
-  border-radius: var(--radius-md);
+  border-radius: 0;
   border: none;
   background-color: transparent;
+  overflow: visible;
   cursor: pointer;
   transition: transform 90ms ease, opacity 120ms ease;
   user-select: none;
@@ -1951,9 +1952,15 @@ body {
 .floating-title-pill,
 .floating-pill {
   pointer-events: auto;
-  padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 18px 11px;
   border: none;
-  border-radius: 12px;
+  border-radius: 0;
+  overflow: visible;
   background: url('/ui/btn-pill.webp') center / 100% 100% no-repeat;
   color: var(--ink);
   font-size: 0.82rem;
@@ -2604,14 +2611,18 @@ body {
 
 .tower-center-btn {
   width: 100%;
-  min-height: 62px;
-  padding: 14px 16px;
+  min-height: 70px;
+  padding: 12px 20px 17px;
   border: none;
+  border-radius: 0;
   box-shadow: none;
+  overflow: visible;
   background: url('/ui/btn-tour-combat.webp') center / 100% 100% no-repeat;
   color: #fffdf8;
   text-shadow: 0 1px 2px rgba(29, 27, 24, 0.55);
-  font-size: 0.98rem;
+  font-size: 0.96rem;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .tower-center-btn small {
@@ -2622,12 +2633,16 @@ body {
 
 .tower-bottom-btn {
   width: 100%;
-  min-height: 50px;
+  min-height: 62px;
+  padding: 10px 20px 24px;
   border: none;
+  border-radius: 0;
   box-shadow: none;
+  overflow: visible;
   background: url('/ui/btn-tour-prev.webp') center / 100% 100% no-repeat;
   color: var(--ink);
   font-size: 0.82rem;
+  text-align: center;
 }
 
 .scene-bg-cover {
@@ -2918,17 +2933,25 @@ body {
   z-index: 3;
   animation:
     vbTextBounce 420ms 110ms cubic-bezier(0.22, 1.35, 0.36, 1) both,
-    vbDefeatGlow 2.2s 550ms ease-in-out infinite;
+    vbDefeatGlow 1.9s 550ms ease-in-out infinite;
 }
 
 @keyframes vbDefeatGlow {
   0%,
   100% {
-    filter: drop-shadow(0 0 4px rgba(214, 69, 69, 0.55));
+    filter:
+      drop-shadow(0 0 3px rgba(255, 255, 255, 0.85))
+      drop-shadow(0 0 8px rgba(214, 69, 69, 0.75));
   }
   50% {
-    filter: drop-shadow(0 0 14px rgba(214, 69, 69, 0.95));
+    filter:
+      drop-shadow(0 0 5px rgba(255, 255, 255, 1))
+      drop-shadow(0 0 18px rgba(255, 80, 80, 1));
   }
+}
+
+.battle-result-card .btn-primary {
+  animation: objGlowBreath 2.2s ease-in-out infinite;
 }
 
 @keyframes vbRibbonPop {
