@@ -3099,3 +3099,440 @@ body {
   display: inline-block;
   vertical-align: middle;
 }
+
+/* ============================================================
+   CHANTIER A — POLISH COMBAT 5v5 & SÉLECTION DE CARTES
+   ============================================================ */
+
+/* Compteur de survivants dans le header de combat */
+.battle-stage-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.survivor-pill {
+  font-weight: 800;
+  font-size: 0.72rem;
+}
+
+.survivor-pill.player {
+  color: #6ee787;
+}
+
+.survivor-pill.enemy {
+  color: #ff7c7a;
+}
+
+/* Bandeau discret de compétence active (hauteur fixe pour ne pas faire sauter le plateau) */
+.battle-skill-banner-slot {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.battle-skill-banner {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  max-width: 96%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: skillBannerPop 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.battle-skill-banner.player {
+  background: rgba(246, 201, 39, 0.95);
+  color: #14120f;
+  box-shadow: 0 2px 10px rgba(246, 201, 39, 0.45);
+}
+
+.battle-skill-banner.enemy {
+  background: rgba(214, 69, 69, 0.94);
+  color: #fffdf8;
+  box-shadow: 0 2px 10px rgba(214, 69, 69, 0.45);
+}
+
+@keyframes skillBannerPop {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Animations dynamiques des pions (élan, impact, soin, étourdi) */
+.battle-unit.lunge-up {
+  transform: translateY(-9px) scale(1.04);
+  z-index: 6;
+}
+
+.battle-unit.lunge-down {
+  transform: translateY(9px) scale(1.04);
+  z-index: 6;
+}
+
+.battle-unit.hit {
+  animation: unitHitShake 240ms ease;
+}
+
+@keyframes unitHitShake {
+  0% { transform: translateX(0) scale(0.95); }
+  25% { transform: translateX(-4px) scale(0.92); }
+  55% { transform: translateX(4px) scale(0.94); }
+  80% { transform: translateX(-2px) scale(0.97); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+.battle-unit.casting .battle-pentagon-shell {
+  filter:
+    drop-shadow(0 0 11px rgba(255, 214, 0, 1))
+    drop-shadow(0 0 4px rgba(255, 255, 255, 0.75))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+
+.battle-unit.stunned .battle-pentagon-inner img {
+  filter: saturate(0.55) brightness(0.9);
+}
+
+.battle-hit-flash,
+.battle-heal-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.battle-hit-flash {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(220, 48, 48, 0.48) 70%);
+  animation: flashFade 260ms ease-out forwards;
+}
+
+.battle-heal-flash {
+  background: radial-gradient(circle, rgba(167, 243, 208, 0.6) 0%, rgba(42, 157, 143, 0.35) 75%);
+  animation: flashFade 320ms ease-out forwards;
+}
+
+@keyframes flashFade {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+/* Badges de statuts actifs (z-index 5 pour rester au-dessus du cadre du pentagone) */
+.battle-status-strip {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.battle-status-badge {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.56rem;
+  border: 1px solid #14120f;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.battle-status-badge.st-buff {
+  background: #2a9d8f;
+  color: #fff;
+}
+
+.battle-status-badge.st-debuff {
+  background: #d64545;
+  color: #fff;
+}
+
+.battle-status-badge.st-tank {
+  background: #2b7a9b;
+  color: #fff;
+}
+
+/* Barre de PV en clair + bouclier intégré */
+.hp-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 11px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 253, 248, 0.18);
+}
+
+.hp-shield-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4cc9f0, #3a86ff);
+  transition: width 140ms ease;
+}
+
+.hp-bar-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.54rem;
+  font-weight: 900;
+  color: #fffdf8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  line-height: 1;
+}
+
+.en-fill.full {
+  background: linear-gradient(90deg, #ffe066, #fff3b0);
+  box-shadow: 0 0 6px rgba(246, 201, 39, 0.9);
+}
+
+/* Petit résumé compact intégré dans l'écran Victoire/Défaite */
+.battle-mini-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(255, 253, 248, 0.1);
+  border: 1px solid rgba(255, 253, 248, 0.16);
+  font-size: 0.72rem;
+  color: rgba(255, 253, 248, 0.92);
+}
+
+.battle-mini-summary-stats {
+  font-size: 0.68rem;
+  opacity: 0.82;
+}
+
+/* === MINI-PLATEAU VISUEL DE PRÉPARATION 5v5 (TeamPrepBoard) === */
+.team-prep-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.prep-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: rgba(29, 27, 24, 0.055);
+  border: 1.5px dashed rgba(29, 27, 24, 0.24);
+}
+
+.prep-board-hint {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.prep-board-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prep-row-tag {
+  width: 46px;
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  font-weight: 900;
+  text-align: center;
+  padding: 3px 4px;
+  border-radius: 6px;
+  letter-spacing: 0.02em;
+}
+
+.prep-row-tag.front {
+  background: rgba(246, 201, 39, 0.35);
+  color: #5c4500;
+  border: 1px solid rgba(196, 152, 0, 0.4);
+}
+
+.prep-row-tag.back {
+  background: rgba(43, 122, 155, 0.16);
+  color: #1c536b;
+  border: 1px solid rgba(43, 122, 155, 0.35);
+}
+
+.prep-row-slots {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.prep-board-slot {
+  position: relative;
+  width: 58px;
+  aspect-ratio: 63 / 88;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px dashed rgba(29, 27, 24, 0.28);
+  background: rgba(255, 253, 248, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.prep-board-slot.filled {
+  border-style: solid;
+  border-color: rgba(29, 27, 24, 0.35);
+}
+
+.prep-board-slot.filled.front {
+  border-color: #d4a100;
+}
+
+.prep-board-slot.filled.back {
+  border-color: #2b7a9b;
+}
+
+.prep-board-slot.selected {
+  border-style: solid;
+  border-color: var(--joe-yellow);
+  box-shadow: 0 0 0 3px rgba(246, 201, 39, 0.55);
+  transform: translateY(-2px) scale(1.04);
+  z-index: 2;
+}
+
+.prep-board-slot.swap-target {
+  border-color: rgba(29, 27, 24, 0.65);
+  box-shadow: 0 0 0 2px rgba(29, 27, 24, 0.16);
+}
+
+.prep-board-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.prep-slot-empty-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink-muted);
+  line-height: 1.1;
+}
+
+.prep-slot-empty-label span {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.prep-slot-empty-label small {
+  font-size: 0.56rem;
+  font-weight: 800;
+}
+
+.prep-slot-row-badge,
+.deck-mini-role {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 0.52rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #fff;
+  pointer-events: none;
+}
+
+.prep-slot-row-badge.front,
+.deck-mini-role.front {
+  background: rgba(185, 132, 0, 0.92);
+}
+
+.prep-slot-row-badge.back,
+.deck-mini-role.back {
+  background: rgba(30, 95, 116, 0.92);
+}
+
+.prep-slot-remove,
+.deck-slot-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(20, 18, 15, 0.78);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+}
+
+/* === DECKBUILDER AMÉLIORÉ (Réorganisation, Défense, Filtres/Tri) === */
+.deck-mini-slot {
+  position: relative;
+}
+
+.deck-mini-slot.swap-selected {
+  border-color: var(--joe-yellow) !important;
+  box-shadow: 0 0 0 3px rgba(246, 201, 39, 0.6);
+  transform: translateY(-2px) scale(1.04);
+  z-index: 2;
+}
+
+.deck-mini-slot.swap-target {
+  box-shadow: 0 0 0 2px rgba(29, 27, 24, 0.25);
+}
+
+.deck-reorder-hint {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.deck-section-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.deck-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.deck-sort-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  align-self: center;
+  margin-right: 2px;
+}

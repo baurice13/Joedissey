@@ -13,6 +13,17 @@ interface DeckBuilderPanelProps {
   onSave: (cardIds: string[], defenseTeam: FormationSlot[]) => Promise<void>;
 }
 
+type SortKey = 'number' | 'rarity' | 'hp' | 'atk' | 'spd';
+type RarityFilter = 'all' | CardData['rarity'];
+
+const RARITY_WEIGHT: Record<CardData['rarity'], number> = {
+  common: 1,
+  uncommon: 2,
+  rare: 3,
+  ultra_rare: 4,
+  secret: 5,
+};
+
 export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
   allCards,
   skillsById,
@@ -26,11 +37,15 @@ export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
   const [defenseFormation, setDefenseFormation] = useState<'2-3' | '3-2'>(() =>
     savedDefense.filter((s) => s.row === 'front').length === 3 ? '3-2' : '2-3',
   );
+  const [swapSlotIdx, setSwapSlotIdx] = useState<number | null>(null);
+  const [rarityFilter, setRarityFilter] = useState<RarityFilter>('all');
+  const [sortBy, setSortBy] = useState<SortKey>('number');
   const [feedback, setFeedback] = useState<string | null>(null);
   const [previewCard, setPreviewCard] = useState<CardData | null>(null);
 
   useEffect(() => {
     setSelectedIds(savedDeck);
+    setSwapSlotIdx(null);
   }, [savedDeck]);
 
   useEffect(() => {
@@ -41,13 +56,14 @@ export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
     }
   }, [savedDefense]);
 
+  const frontSize = defenseFormation === '3-2' ? 3 : 2;
+
   const defenseSlots: FormationSlot[] = useMemo(() => {
-    const frontSize = defenseFormation === '3-2' ? 3 : 2;
     return selectedIds.slice(0, 5).map((cardId, idx) => ({
       cardId,
       row: idx < frontSize ? 'front' : 'back',
     }));
-  }, [selectedIds, defenseFormation]);
+  }, [selectedIds, frontSize]);
 
   const cardsById = useMemo(
     () => Object.fromEntries(allCards.map((c) => [c.id, c])),
@@ -58,6 +74,26 @@ export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
     () => allCards.filter((c) => (collection[c.id] || 0) > 0),
     [allCards, collection],
   );
+
+  const filteredAndSortedOwned = useMemo(() => {
+    const base =
+      rarityFilter === 'all'
+        ? ownedCards
+        : ownedCards.filter((c) => c.rarity === rarityFilter);
+
+    return [...base].sort((a, b) => {
+      if (sortBy === 'hp') return b.hp - a.hp || b.atk - a.atk;
+      if (sortBy === 'atk') return b.atk - a.atk || b.spd - a.spd;
+      if (sortBy === 'spd') return b.spd - a.spd || b.atk - a.atk;
+      if (sortBy === 'rarity') {
+        return (
+          (RARITY_WEIGHT[b.rarity] || 0) - (RARITY_WEIGHT[a.rarity] || 0) ||
+          String(a.number).localeCompare(String(b.number), undefined, { numeric: true })
+        );
+      }
+      return String(a.number).localeCompare(String(b.number), undefined, { numeric: true });
+    });
+  }, [ownedCards, rarityFilter, sortBy]);
 
   const selectedBaseIds = useMemo(() => {
     const s = new Set<string>();
@@ -70,12 +106,10 @@ export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
 
   const toggleCard = (card: CardData) => {
     setFeedback(null);
-    if (selectedIds.includes(card.id)) {
+    const existingIdx = selectedIds.indexOf(card.id);
+    if (existingIdx !== -1) {
       setSelectedIds(selectedIds.filter((id) => id !== card.id));
-      return;
-    }
-    if (selectedIds.length >= 10) {
-      setFeedback('Ton deck contient déjà 10 cartes. Retire-en une pour la remplacer.');
+      setSwapSlotIdx(null);
       return;
     }
     if (selectedBaseIds.has(card.baseCardId)) {
@@ -84,7 +118,49 @@ export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
       );
       return;
     }
+    if (swapSlotIdx !== null && swapSlotIdx < selectedIds.length) {
+      // Remplacer le slot sélectionné directement
+      const next = [...selectedIds];
+      next[swapSlotIdx] = card.id;
+      setSelectedIds(next);
+      setSwapSlotIdx(null);
+      return;
+    }
+    if (selectedIds.length >= 10) {
+      setFeedback('Ton deck contient déjà 10 cartes. Retire-en une ou sélectionne un slot à remplacer.');
+      return;
+    }
     setSelectedIds([...selectedIds, card.id]);
+  };
+
+  const handleSlotTap = (idx: number) => {
+    setFeedback(null);
+    if (idx >= selectedIds.length) {
+      setSwapSlotIdx(null);
+      return;
+    }
+    if (swapSlotIdx === null) {
+      setSwapSlotIdx(idx);
+      return;
+    }
+    if (swapSlotIdx === idx) {
+      setSwapSlotIdx(null);
+      return;
+    }
+    // Échanger la position des 2 cartes dans le deck (pratique pour la Défense !)
+    const next = [...selectedIds];
+    const tmp = next[swapSlotIdx];
+    next[swapSlotIdx] = next[idx];
+    next[idx] = tmp;
+    setSelectedIds(next);
+    setSwapSlotIdx(null);
+  };
+
+  const handleRemoveSlot = (idx: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setFeedback(null);
+    setSelectedIds(selectedIds.filter((_, i) => i !== idx));
+    setSwapSlotIdx(null);
   };
 
   const handleAutoFill = () => {
@@ -98,6 +174,7 @@ export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
       usedBase.add(c.baseCardId);
     }
     setSelectedIds(next);
+    setSwapSlotIdx(null);
   };
 
   const handleSave = async () => {
@@ -112,7 +189,55 @@ export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
     () => setPreviewCard(null),
   );
 
+  const bindSlotHold = useCardHold<{ idx: number; card: CardData | null }>(
+    ({ idx }) => handleSlotTap(idx),
+    ({ card }) => card && setPreviewCard(card),
+    () => setPreviewCard(null),
+  );
+
   const uniqueOwnedBaseCount = new Set(ownedCards.map((c) => c.baseCardId)).size;
+
+  const renderDeckSlot = (idx: number) => {
+    const cardId = selectedIds[idx];
+    const card = cardId ? cardsById[cardId] : null;
+    const isDefense = idx < 5;
+    const defRole = isDefense ? (idx < frontSize ? 'front' : 'back') : null;
+    const isSelected = swapSlotIdx === idx;
+    const isSwapTarget = swapSlotIdx !== null && swapSlotIdx !== idx && Boolean(card);
+
+    return (
+      <div
+        key={idx}
+        className={`deck-mini-slot ${card ? 'filled' : ''} ${isSelected ? 'swap-selected' : ''} ${
+          isSwapTarget ? 'swap-target' : ''
+        }`}
+        {...bindSlotHold({ idx, card })}
+        title={card ? `${card.name} — tap pour déplacer` : 'Emplacement vide'}
+      >
+        {card ? (
+          <>
+            <img src={getCardImageUrl(card.thumbPath)} alt={card.name} draggable={false} />
+            {defRole && (
+              <span className={`deck-mini-role ${defRole}`}>
+                {defRole === 'front' ? 'AV' : 'AR'}
+              </span>
+            )}
+            <button
+              type="button"
+              className="deck-slot-remove"
+              aria-label={`Retirer ${card.name}`}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => handleRemoveSlot(idx, e)}
+            >
+              ×
+            </button>
+          </>
+        ) : (
+          <span>{idx + 1}</span>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -137,32 +262,26 @@ export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
           </p>
         ) : (
           <>
+            <div className="deck-reorder-hint">
+              {swapSlotIdx !== null
+                ? '🔄 Touche un autre slot pour échanger sa place, ou une carte en bas pour remplacer'
+                : '🛡️ Les 5 premières cartes forment ta défense · Touche 2 slots pour réordonner'}
+            </div>
+
+            <div className="deck-section-label">🛡️ Équipe de défense (slots 1–5)</div>
             <div className="deck-slots-strip">
-              {Array.from({ length: 10 }, (_, idx) => {
-                const cardId = selectedIds[idx];
-                const card = cardId ? cardsById[cardId] : null;
-                return (
-                  <div
-                    key={idx}
-                    className={`deck-mini-slot ${card ? 'filled' : ''}`}
-                    onClick={() => card && toggleCard(card)}
-                    title={card ? `Retirer ${card.name}` : 'Emplacement vide'}
-                  >
-                    {card ? (
-                      <img src={getCardImageUrl(card.thumbPath)} alt={card.name} />
-                    ) : (
-                      <span>{idx + 1}</span>
-                    )}
-                  </div>
-                );
-              })}
+              {[0, 1, 2, 3, 4].map(renderDeckSlot)}
+            </div>
+
+            <div className="deck-section-label" style={{ marginTop: 8 }}>
+              🃏 Réserve Draft (slots 6–10)
+            </div>
+            <div className="deck-slots-strip">
+              {[5, 6, 7, 8, 9].map(renderDeckSlot)}
             </div>
 
             {defenseSlots.length === 5 && (
-              <div style={{ marginTop: 12 }}>
-                <div className="panel-meta" style={{ marginBottom: 6 }}>
-                  🛡️ Formation de ton équipe de défense (5 premières cartes du deck) :
-                </div>
+              <div style={{ marginTop: 10 }}>
                 <div className="subtabs">
                   <button
                     type="button"
@@ -214,11 +333,60 @@ export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
 
       <section className="panel">
         <div className="panel-header">
-          <h3 className="panel-title">Cartes disponibles ({ownedCards.length})</h3>
-          <span className="panel-meta">Tap = choisir · Appui long = voir</span>
+          <h3 className="panel-title">
+            Cartes disponibles ({filteredAndSortedOwned.length}/{ownedCards.length})
+          </h3>
+          <span className="panel-meta">Tap = choisir · Maintenir = voir</span>
         </div>
+
+        {/* Filtres rareté + Tri stats */}
+        <div className="deck-filter-bar">
+          <div className="filter-row" style={{ marginBottom: 0 }}>
+            {(
+              [
+                ['all', 'Toutes'],
+                ['common', '●'],
+                ['uncommon', '◆'],
+                ['rare', '★'],
+                ['ultra_rare', '✦'],
+                ['secret', '👑'],
+              ] as [RarityFilter, string][]
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                className={`chip ${rarityFilter === val ? 'active' : ''}`}
+                onClick={() => setRarityFilter(val)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="filter-row" style={{ marginBottom: 0 }}>
+            <span className="deck-sort-label">Tri :</span>
+            {(
+              [
+                ['number', 'N°'],
+                ['rarity', 'Rareté'],
+                ['hp', 'PV'],
+                ['atk', 'ATQ'],
+                ['spd', 'VIT'],
+              ] as [SortKey, string][]
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                className={`chip ${sortBy === val ? 'active' : ''}`}
+                onClick={() => setSortBy(val)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="cards-grid">
-          {ownedCards.map((card) => {
+          {filteredAndSortedOwned.map((card) => {
             const isSelected = selectedIds.includes(card.id);
             const blockedAlt = !isSelected && selectedBaseIds.has(card.baseCardId);
             return (

@@ -8,6 +8,11 @@ import type {
 } from '../../../shared/types';
 import { getCardImageUrl } from '../api/serverless';
 import { CardHoldPreview, useCardHold } from './CardHoldPreview';
+import {
+  TeamPrepBoard,
+  buildFormationSlots,
+  loadLastLineup,
+} from './TeamPrepBoard';
 
 interface StoryPanelProps {
   story: StoryCatalog;
@@ -49,7 +54,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   const [showChapterPicker, setShowChapterPicker] = useState(false);
   const [selectedStage, setSelectedStage] = useState<StoryStageDef | null>(null);
   const [formation, setFormation] = useState<'2-3' | '3-2'>('2-3');
-  const [chosenIds, setChosenIds] = useState<string[]>([]);
+  const [slotCardIds, setSlotCardIds] = useState<(string | null)[]>([null, null, null, null, null]);
   const [prepError, setPrepError] = useState<string | null>(null);
   const [previewCard, setPreviewCard] = useState<CardData | null>(null);
 
@@ -57,14 +62,9 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   const chapter = story.chapters[chapterIdx] || story.chapters[0];
   const remainingRuns = Math.max(0, dailyLimit - dailyRuns);
 
-  const frontSize = formation === '2-3' ? 2 : 3;
   const chosenSlots: FormationSlot[] = useMemo(
-    () =>
-      chosenIds.map((cardId, idx) => ({
-        cardId,
-        row: idx < frontSize ? 'front' : 'back',
-      })),
-    [chosenIds, frontSize],
+    () => buildFormationSlots(formation, slotCardIds),
+    [formation, slotCardIds],
   );
 
   const openStagePrep = (stage: StoryStageDef) => {
@@ -72,30 +72,12 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
       onGoDeckBuilder();
       return;
     }
+    const saved = loadLastLineup(deck);
     setSelectedStage(stage);
-    setFormation('2-3');
+    setFormation(saved.formation);
     setPrepError(null);
-    setChosenIds(deck.slice(0, 5));
+    setSlotCardIds(saved.cardIds);
   };
-
-  const toggleDeckCard = (cardId: string) => {
-    setPrepError(null);
-    if (chosenIds.includes(cardId)) {
-      setChosenIds(chosenIds.filter((id) => id !== cardId));
-      return;
-    }
-    if (chosenIds.length >= 5) {
-      setPrepError('5 titulaires déjà choisis. Retire-en un pour le remplacer.');
-      return;
-    }
-    setChosenIds([...chosenIds, cardId]);
-  };
-
-  const bindDeckHold = useCardHold<CardData>(
-    (card) => toggleDeckCard(card.id),
-    (card) => setPreviewCard(card),
-    () => setPreviewCard(null),
-  );
 
   const bindEnemyHold = useCardHold<CardData>(
     (card) => setPreviewCard(card),
@@ -104,7 +86,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
     120,
   );
 
-  const canFight = chosenIds.length === 5;
+  const canFight = chosenSlots.length === 5;
 
   const handleStart = async () => {
     if (!selectedStage || !canFight) return;
@@ -249,65 +231,18 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
               </div>
             </div>
 
-            <div>
-              <div className="subtabs" style={{ marginBottom: 8 }}>
-                <button
-                  type="button"
-                  className={`subtab-btn ${formation === '2-3' ? 'active' : ''}`}
-                  onClick={() => setFormation('2-3')}
-                >
-                  🛡️ 2 Avant · 3 Arrière
-                </button>
-                <button
-                  type="button"
-                  className={`subtab-btn ${formation === '3-2' ? 'active' : ''}`}
-                  onClick={() => setFormation('3-2')}
-                >
-                  ⚔️ 3 Avant · 2 Arrière
-                </button>
-              </div>
-
-              <div className="panel-meta" style={{ marginBottom: 6 }}>
-                Tes 5 titulaires ({chosenIds.length}/5 — touche pour retirer) :
-              </div>
-              <div className="prep-chosen-row">
-                {chosenSlots.map((slot) => {
-                  const c = cardsById[slot.cardId];
-                  if (!c) return null;
-                  return (
-                    <button
-                      key={slot.cardId}
-                      type="button"
-                      className={`defense-pill ${slot.row}`}
-                      onClick={() => toggleDeckCard(slot.cardId)}
-                    >
-                      <span>{c.name.split(' ')[0]}</span>
-                      <small>{slot.row === 'front' ? 'AVANT' : 'ARRIÈRE'}</small>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="panel-meta" style={{ margin: '10px 0 6px' }}>
-                Choisis dans ton deck (tap = choisir · appui long = voir) :
-              </div>
-              <div className="deck-slots-strip">
-                {deck.map((cardId) => {
-                  const c = cardsById[cardId];
-                  if (!c) return null;
-                  const picked = chosenIds.includes(cardId);
-                  return (
-                    <div
-                      key={cardId}
-                      className={`deck-mini-slot filled ${picked ? 'picked' : ''}`}
-                      {...bindDeckHold(c)}
-                    >
-                      <img src={getCardImageUrl(c.thumbPath)} alt={c.name} draggable={false} />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <TeamPrepBoard
+              deck={deck}
+              cardsById={cardsById}
+              formation={formation}
+              slotCardIds={slotCardIds}
+              onChangeFormation={setFormation}
+              onChangeSlots={(next) => {
+                setPrepError(null);
+                setSlotCardIds(next);
+              }}
+              onPreviewCard={setPreviewCard}
+            />
 
             {prepError && (
               <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--joe-red)' }}>
@@ -325,7 +260,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                 ? 'Simulation…'
                 : canFight
                   ? '⚔️ Lancer le combat 5v5'
-                  : `Choisis encore ${5 - chosenIds.length} carte(s)`}
+                  : `Place encore ${5 - chosenSlots.length} carte(s)`}
             </button>
           </div>
         </div>

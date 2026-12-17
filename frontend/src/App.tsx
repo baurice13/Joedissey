@@ -23,7 +23,7 @@ import {
   getTelegramWebApp,
   isInsideTelegram,
 } from './api/serverless';
-import { BattleReplayModal } from './components/BattleReplayModal';
+import { BattleReplayModal, type BattleMode } from './components/BattleReplayModal';
 import { BoosterOpeningModal } from './components/BoosterOpeningModal';
 import { CardTile } from './components/CardTile';
 import { ColocPanel } from './components/ColocPanel';
@@ -111,6 +111,7 @@ export const App: React.FC = () => {
 
   const [activeBattle, setActiveBattle] = useState<{
     stageTitle: string;
+    mode: BattleMode;
     battle: BattleLog;
     rewards?: PlayStoryResponse['rewards'];
     pvpSummary?: { winnerLabel: string; subtitle: string };
@@ -343,6 +344,7 @@ export const App: React.FC = () => {
       });
       setActiveBattle({
         stageTitle: `${stage.number} · ${stage.title}`,
+        mode: 'story',
         battle: res.battle,
         rewards: res.rewards,
       });
@@ -974,7 +976,7 @@ export const App: React.FC = () => {
                 setBureauSubTab('deck');
               }}
               onTowerBattleDone={({ title, battle, rewards, boosters }) => {
-                setActiveBattle({ stageTitle: title, battle, rewards });
+                setActiveBattle({ stageTitle: title, mode: 'tower', battle, rewards });
                 setState((prev) => {
                   if (!prev) return prev;
                   const nextCol = { ...prev.collection };
@@ -1196,6 +1198,7 @@ export const App: React.FC = () => {
                 setShowPvpModal(false);
                 setActiveBattle({
                   stageTitle: title,
+                  mode: 'pvp',
                   battle,
                   pvpSummary: { winnerLabel, subtitle },
                 });
@@ -1261,6 +1264,7 @@ export const App: React.FC = () => {
       {activeBattle && (
         <BattleReplayModal
           stageTitle={activeBattle.stageTitle}
+          mode={activeBattle.mode}
           battle={activeBattle.battle}
           rewards={activeBattle.rewards}
           pvpSummary={activeBattle.pvpSummary}

@@ -9,6 +9,11 @@ import type {
 } from '../../../shared/types';
 import { callServerless, getCardImageUrl, isInsideTelegram } from '../api/serverless';
 import { CardHoldPreview, useCardHold } from './CardHoldPreview';
+import {
+  TeamPrepBoard,
+  buildFormationSlots,
+  loadLastLineup,
+} from './TeamPrepBoard';
 
 interface PvpPanelProps {
   deck: string[];
@@ -49,7 +54,13 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
   const [rankedInfo, setRankedInfo] = useState({ points: 0, count: 0, limit: 5 });
   const [selectedOpp, setSelectedOpp] = useState<PvpOpponent | null>(null);
   const [asyncFormation, setAsyncFormation] = useState<'2-3' | '3-2'>('2-3');
-  const [asyncChosenIds, setAsyncChosenIds] = useState<string[]>([]);
+  const [asyncSlotCardIds, setAsyncSlotCardIds] = useState<(string | null)[]>([
+    null,
+    null,
+    null,
+    null,
+    null,
+  ]);
 
   // --- PvP Temps Réel (Draft 10→5) ---
   const [room, setRoom] = useState<PvpRoomState | null>(null);
@@ -240,13 +251,10 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
   };
 
   // --- PvP Asynchrone : préparation 5v5 ---
-  const asyncSlots: FormationSlot[] = useMemo(() => {
-    const frontSize = asyncFormation === '3-2' ? 3 : 2;
-    return asyncChosenIds.map((cardId, idx) => ({
-      cardId,
-      row: idx < frontSize ? 'front' : 'back',
-    }));
-  }, [asyncChosenIds, asyncFormation]);
+  const asyncSlots: FormationSlot[] = useMemo(
+    () => buildFormationSlots(asyncFormation, asyncSlotCardIds),
+    [asyncFormation, asyncSlotCardIds],
+  );
 
   const handleStartAsyncBattle = async () => {
     if (!selectedOpp || asyncSlots.length !== 5 || busy) return;
@@ -291,18 +299,6 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
 
   const bindDraftHold = useCardHold<CardData>(
     (card) => toggleDraftCard(card.id),
-    (card) => setPreviewCard(card),
-    () => setPreviewCard(null),
-  );
-
-  const bindAsyncHold = useCardHold<CardData>(
-    (card) => {
-      if (asyncChosenIds.includes(card.id)) {
-        setAsyncChosenIds(asyncChosenIds.filter((id) => id !== card.id));
-      } else if (asyncChosenIds.length < 5) {
-        setAsyncChosenIds([...asyncChosenIds, card.id]);
-      }
-    },
     (card) => setPreviewCard(card),
     () => setPreviewCard(null),
   );
@@ -559,9 +555,10 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
                     type="button"
                     className="story-stage-btn"
                     onClick={() => {
+                      const saved = loadLastLineup(deck);
                       setSelectedOpp(opp);
-                      setAsyncFormation('2-3');
-                      setAsyncChosenIds(deck.slice(0, 5));
+                      setAsyncFormation(saved.formation);
+                      setAsyncSlotCardIds(saved.cardIds);
                     }}
                   >
                     <div style={{ textAlign: 'left' }}>
@@ -585,9 +582,12 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
               <h3 className="panel-title">⚔️ Défier {selectedOpp.displayName}</h3>
-              <button type="button" className="chip" onClick={() => setSelectedOpp(null)}>
-                ✕
-              </button>
+              <button
+                type="button"
+                className="close-icon-btn"
+                aria-label="Fermer"
+                onClick={() => setSelectedOpp(null)}
+              />
             </div>
 
             {/* Aperçu de la défense adverse */}
@@ -618,78 +618,26 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
               </div>
             </div>
 
-            <div className="subtabs">
-              <button
-                type="button"
-                className={`subtab-btn ${asyncFormation === '2-3' ? 'active' : ''}`}
-                onClick={() => setAsyncFormation('2-3')}
-              >
-                🛡️ 2 Avant · 3 Arrière
-              </button>
-              <button
-                type="button"
-                className={`subtab-btn ${asyncFormation === '3-2' ? 'active' : ''}`}
-                onClick={() => setAsyncFormation('3-2')}
-              >
-                ⚔️ 3 Avant · 2 Arrière
-              </button>
-            </div>
-
-            <div>
-              <div className="panel-meta" style={{ marginBottom: 6 }}>
-                Tes 5 titulaires ({asyncChosenIds.length}/5 — touche une carte pour la retirer) :
-              </div>
-              <div className="prep-chosen-row">
-                {asyncSlots.map((slot) => {
-                  const c = cardsById[slot.cardId];
-                  if (!c) return null;
-                  return (
-                    <button
-                      key={slot.cardId}
-                      type="button"
-                      className={`defense-pill ${slot.row}`}
-                      onClick={() =>
-                        setAsyncChosenIds(asyncChosenIds.filter((id) => id !== slot.cardId))
-                      }
-                    >
-                      <span>{c.name.split(' ')[0]}</span>
-                      <small>{slot.row === 'front' ? 'AVANT' : 'ARRIÈRE'}</small>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="panel-meta" style={{ margin: '10px 0 6px' }}>
-                Choisis dans ton deck (tap = choisir · appui long = voir) :
-              </div>
-              <div className="deck-slots-strip">
-                {deck.map((cid) => {
-                  const c = cardsById[cid];
-                  if (!c) return null;
-                  const picked = asyncChosenIds.includes(cid);
-                  return (
-                    <div
-                      key={cid}
-                      className={`deck-mini-slot filled ${picked ? 'picked' : ''}`}
-                      {...bindAsyncHold(c)}
-                    >
-                      <img src={getCardImageUrl(c.thumbPath)} alt={c.name} draggable={false} />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <TeamPrepBoard
+              deck={deck}
+              cardsById={cardsById}
+              formation={asyncFormation}
+              slotCardIds={asyncSlotCardIds}
+              onChangeFormation={setAsyncFormation}
+              onChangeSlots={setAsyncSlotCardIds}
+              onPreviewCard={setPreviewCard}
+            />
 
             <button
               type="button"
               className="btn btn-primary"
-              disabled={busy || asyncChosenIds.length !== 5}
+              disabled={busy || asyncSlots.length !== 5}
               onClick={() => void handleStartAsyncBattle()}
             >
               {busy
                 ? 'Simulation…'
-                : asyncChosenIds.length !== 5
-                  ? `Choisis encore ${5 - asyncChosenIds.length} carte(s)`
+                : asyncSlots.length !== 5
+                  ? `Place encore ${5 - asyncSlots.length} carte(s)`
                   : asyncMode === 'ranked' && selectedOpp.telegramId !== -1
                     ? '🏆 Lancer en Classé'
                     : '🤝 Lancer en Amical'}

@@ -10,6 +10,11 @@ import type {
 } from '../../../shared/types';
 import { callServerless, getCardImageUrl, isInsideTelegram } from '../api/serverless';
 import { CardHoldPreview, useCardHold } from './CardHoldPreview';
+import {
+  TeamPrepBoard,
+  buildFormationSlots,
+  loadLastLineup,
+} from './TeamPrepBoard';
 
 interface TowerPanelProps {
   myTelegramId: number;
@@ -43,7 +48,7 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
   const [showPastFloors, setShowPastFloors] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [formation, setFormation] = useState<'2-3' | '3-2'>('2-3');
-  const [chosenIds, setChosenIds] = useState<string[]>([]);
+  const [slotCardIds, setSlotCardIds] = useState<(string | null)[]>([null, null, null, null, null]);
   const [previewCard, setPreviewCard] = useState<CardData | null>(null);
 
   const refreshTower = useCallback(async () => {
@@ -60,26 +65,9 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
     void refreshTower();
   }, [refreshTower]);
 
-  const frontSize = formation === '3-2' ? 3 : 2;
   const chosenSlots: FormationSlot[] = useMemo(
-    () =>
-      chosenIds.map((cardId, idx) => ({
-        cardId,
-        row: idx < frontSize ? 'front' : 'back',
-      })),
-    [chosenIds, frontSize],
-  );
-
-  const bindDeckHold = useCardHold<CardData>(
-    (card) => {
-      if (chosenIds.includes(card.id)) {
-        setChosenIds(chosenIds.filter((id) => id !== card.id));
-      } else if (chosenIds.length < 5) {
-        setChosenIds([...chosenIds, card.id]);
-      }
-    },
-    (card) => setPreviewCard(card),
-    () => setPreviewCard(null),
+    () => buildFormationSlots(formation, slotCardIds),
+    [formation, slotCardIds],
   );
 
   const bindEnemyHold = useCardHold<CardData>(
@@ -177,8 +165,9 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
                   onGoDeckBuilder();
                   return;
                 }
-                setFormation('2-3');
-                setChosenIds(deck.slice(0, 5));
+                const saved = loadLastLineup(deck);
+                setFormation(saved.formation);
+                setSlotCardIds(saved.cardIds);
                 setShowPrep(true);
               }}
             >
@@ -322,77 +311,27 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
               </div>
             </div>
 
-            <div className="subtabs">
-              <button
-                type="button"
-                className={`subtab-btn ${formation === '2-3' ? 'active' : ''}`}
-                onClick={() => setFormation('2-3')}
-              >
-                🛡️ 2 Avant · 3 Arrière
-              </button>
-              <button
-                type="button"
-                className={`subtab-btn ${formation === '3-2' ? 'active' : ''}`}
-                onClick={() => setFormation('3-2')}
-              >
-                ⚔️ 3 Avant · 2 Arrière
-              </button>
-            </div>
-
-            <div>
-              <div className="panel-meta" style={{ marginBottom: 6 }}>
-                Tes 5 titulaires ({chosenIds.length}/5 — touche pour retirer) :
-              </div>
-              <div className="prep-chosen-row">
-                {chosenSlots.map((slot) => {
-                  const c = cardsById[slot.cardId];
-                  if (!c) return null;
-                  return (
-                    <button
-                      key={slot.cardId}
-                      type="button"
-                      className={`defense-pill ${slot.row}`}
-                      onClick={() => setChosenIds(chosenIds.filter((id) => id !== slot.cardId))}
-                    >
-                      <span>{c.name.split(' ')[0]}</span>
-                      <small>{slot.row === 'front' ? 'AVANT' : 'ARRIÈRE'}</small>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="panel-meta" style={{ margin: '10px 0 6px' }}>
-                Choisis dans ton deck (tap = choisir · appui long = voir) :
-              </div>
-              <div className="deck-slots-strip">
-                {deck.map((cid) => {
-                  const c = cardsById[cid];
-                  if (!c) return null;
-                  const picked = chosenIds.includes(cid);
-                  return (
-                    <div
-                      key={cid}
-                      className={`deck-mini-slot filled ${picked ? 'picked' : ''}`}
-                      {...bindDeckHold(c)}
-                    >
-                      <img src={getCardImageUrl(c.thumbPath)} alt={c.name} draggable={false} />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <TeamPrepBoard
+              deck={deck}
+              cardsById={cardsById}
+              formation={formation}
+              slotCardIds={slotCardIds}
+              onChangeFormation={setFormation}
+              onChangeSlots={setSlotCardIds}
+              onPreviewCard={setPreviewCard}
+            />
 
             <button
               type="button"
               className="btn btn-primary"
-              disabled={busy || chosenIds.length !== 5}
+              disabled={busy || chosenSlots.length !== 5}
               onClick={() => void handleFight()}
             >
               {busy
                 ? 'Simulation…'
-                : chosenIds.length === 5
+                : chosenSlots.length === 5
                   ? `⚔️ Lancer l’étage ${overview.nextFloor.floor}`
-                  : `Choisis encore ${5 - chosenIds.length} carte(s)`}
+                  : `Place encore ${5 - chosenSlots.length} carte(s)`}
             </button>
           </div>
         </div>
