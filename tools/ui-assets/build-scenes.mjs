@@ -75,6 +75,9 @@ const STANDALONE_ICONS = [
   { src: 'Mascot-chigre-gauche.png', out: 'mascot-chigre-gauche.webp', maxDim: 520 },
   { src: 'mascotte-chigre-droite.png', out: 'mascot-chigre-droite.webp', maxDim: 520 },
   { src: 'Mascot-chigre-malicieux.png', out: 'mascot-chigre-malicieux.webp', maxDim: 520 },
+  { src: 'btn-help.png', out: 'btn-help.webp', maxDim: 140 },
+  { src: 'btn-tuto-back.png', out: 'btn-tuto-back.webp', maxDim: 140 },
+  { src: 'btn-tuto-skip.png', out: 'btn-tuto-skip.webp', maxDim: 260 },
 ];
 
 // Calques empilés à garder à dimensions identiques (sans trim) pour animation multi-calques

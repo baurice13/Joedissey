@@ -37,6 +37,61 @@ export const OnboardingOverlay: React.FC<OnboardingOverlayProps> = ({
   const displayText =
     showWelcomeCta && step.textIfWelcomeAvailable ? step.textIfWelcomeAvailable : step.text;
 
+  const dialogueBox = (
+    <div
+      className="modal-box vn-dialogue-box"
+      onClick={() => {
+        if (!busy && !showWelcomeCta) onNext();
+      }}
+    >
+      {/* Étiquette du personnage (sans emoji) + progression */}
+      <div className="vn-header">
+        <span className="vn-speaker-tag">Le Chigre</span>
+        <span className="vn-step-counter">
+          {stepIndex + 1} / {totalSteps}
+        </span>
+      </div>
+
+      {/* Réplique unique, courte et lisible */}
+      <p className="vn-text">{displayText}</p>
+
+      {/* Actions compactes */}
+      <div className="vn-actions" onClick={(e) => e.stopPropagation()}>
+        {!isFirst && (
+          <button
+            type="button"
+            className="vn-back-btn"
+            aria-label="Réplique précédente"
+            disabled={busy}
+            onClick={onPrev}
+          >
+            <img src="/ui/btn-tuto-back.webp" alt="Retour" draggable={false} />
+          </button>
+        )}
+
+        {showWelcomeCta ? (
+          <button
+            type="button"
+            className="btn btn-primary vn-next-btn"
+            disabled={busy}
+            onClick={onClaimWelcome}
+          >
+            {busy ? 'Ouverture…' : '🎁 Ouvrir mon Pack de Bienvenue (10 cartes)'}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-primary vn-next-btn"
+            disabled={busy}
+            onClick={onNext}
+          >
+            {step.nextLabel || (isLast ? 'C’est parti !' : 'Suivant ▸')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div
       className={`vn-overlay ${isTop ? 'pos-top' : 'pos-bottom'}`}
@@ -51,75 +106,47 @@ export const OnboardingOverlay: React.FC<OnboardingOverlayProps> = ({
         ))}
       </div>
 
-      {/* Bouton Passer discret (à l'opposé du bloc dialogue pour ne rien masquer) */}
-      <div className="vn-skip-bar">
-        <button type="button" className="vn-skip-btn" disabled={busy} onClick={onSkip}>
-          Passer ✕
-        </button>
-      </div>
+      {isTop ? (
+        <>
+          {/* Texte en haut */}
+          <div className="vn-dock vn-dock-top">{dialogueBox}</div>
 
-      {/* Bloc dialogue : Le Chigre détouré en grand derrière la boîte de dialogue compacte */}
-      <div className="vn-dock">
-        <div
-          key={`${step.id}-${step.pose}`}
-          className={`vn-mascot ${side} cutout`}
-          aria-hidden="true"
-        >
-          <img src={CHIGRE_POSE_SRC[step.pose]} alt="Le Chigre" draggable={false} />
-        </div>
-
-        <div
-          className="modal-box vn-dialogue-box"
-          onClick={() => {
-            if (!busy && !showWelcomeCta) onNext();
-          }}
-        >
-          {/* Étiquette du personnage (sans emoji) + progression */}
-          <div className="vn-header">
-            <span className="vn-speaker-tag">Le Chigre</span>
-            <span className="vn-step-counter">
-              {stepIndex + 1} / {totalSteps}
-            </span>
+          {/* Le Chigre en bas (sur son côté) + Passer dans le coin opposé */}
+          <div className={`vn-bottom-stage ${side}`}>
+            <div
+              key={`${step.id}-${step.pose}`}
+              className={`vn-mascot vn-mascot-floor ${side} cutout`}
+              aria-hidden="true"
+            >
+              <img src={CHIGRE_POSE_SRC[step.pose]} alt="Le Chigre" draggable={false} />
+            </div>
+            <button type="button" className="vn-skip-btn" disabled={busy} onClick={onSkip}>
+              Passer ✕
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Passer en haut à droite */}
+          <div className="vn-skip-bar">
+            <button type="button" className="vn-skip-btn" disabled={busy} onClick={onSkip}>
+              Passer ✕
+            </button>
           </div>
 
-          {/* Réplique unique, courte et lisible */}
-          <p className="vn-text">{displayText}</p>
-
-          {/* Actions compactes */}
-          <div className="vn-actions" onClick={(e) => e.stopPropagation()}>
-            {!isFirst && (
-              <button
-                type="button"
-                className="btn btn-dark vn-back-btn"
-                disabled={busy}
-                onClick={onPrev}
-              >
-                ←
-              </button>
-            )}
-
-            {showWelcomeCta ? (
-              <button
-                type="button"
-                className="btn btn-primary vn-next-btn"
-                disabled={busy}
-                onClick={onClaimWelcome}
-              >
-                {busy ? 'Ouverture…' : '🎁 Ouvrir mon Pack de Bienvenue (10 cartes)'}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-primary vn-next-btn"
-                disabled={busy}
-                onClick={onNext}
-              >
-                {step.nextLabel || (isLast ? 'C’est parti !' : 'Suivant ▸')}
-              </button>
-            )}
+          {/* Le Chigre juste derrière la boîte de dialogue en bas */}
+          <div className="vn-dock">
+            <div
+              key={`${step.id}-${step.pose}`}
+              className={`vn-mascot ${side} cutout`}
+              aria-hidden="true"
+            >
+              <img src={CHIGRE_POSE_SRC[step.pose]} alt="Le Chigre" draggable={false} />
+            </div>
+            {dialogueBox}
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 };

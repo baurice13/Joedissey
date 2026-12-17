@@ -684,7 +684,7 @@ export const App: React.FC = () => {
                 title="Revoir le tutoriel"
                 onClick={() => setOnboardingStep(0)}
               >
-                ?
+                <img src="/ui/btn-help.webp" alt="Aide" draggable={false} />
               </button>
               <span className="status-badge floating-pill">
                 <span
