@@ -217,12 +217,6 @@ export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
     return () => window.clearInterval(timer);
   }, [battle, speed, finished, skillsById]);
 
-  const handleSkip = () => {
-    setUnits(applyAllEventsInstant(battle));
-    eventIdxRef.current = battle.events.length;
-    setFinished(true);
-  };
-
   const rows = useMemo(() => {
     const list = Object.values(units);
     return {
@@ -329,11 +323,6 @@ export const BattleReplayModal: React.FC<BattleReplayModalProps> = ({
             >
               ×2
             </button>
-            {!finished && (
-              <button type="button" className="chip" onClick={handleSkip}>
-                Passer ⏭
-              </button>
-            )}
           </div>
         </div>
 
