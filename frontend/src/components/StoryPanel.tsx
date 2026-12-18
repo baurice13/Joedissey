@@ -58,8 +58,8 @@ interface ActiveCinematicState {
  */
 function computeStagePoints(count: number, trackHeight: number) {
   const xPattern = [28, 68, 34, 66];
-  const bottomPad = 86;
-  const topPad = 112;
+  const bottomPad = 96;
+  const topPad = 156;
   const usableH = Math.max(200, trackHeight - bottomPad - topPad);
   const stepY = count > 1 ? usableH / (count - 1) : 0;
 

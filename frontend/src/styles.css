@@ -4050,9 +4050,9 @@ body {
   z-index: 72;
   background: linear-gradient(
     to top,
-    rgba(20, 18, 15, 0.76) 0%,
-    rgba(20, 18, 15, 0.42) 55%,
-    rgba(20, 18, 15, 0.24) 100%
+    rgba(20, 18, 15, 0.84) 0%,
+    rgba(20, 18, 15, 0.54) 55%,
+    rgba(20, 18, 15, 0.34) 100%
   );
 }
 
@@ -4097,8 +4097,8 @@ body {
   justify-content: space-between;
   width: 100%;
   min-height: min(36dvh, 270px);
-  margin-bottom: -36px;
-  padding: 0 8px;
+  margin-bottom: -14px;
+  padding: 0 4px;
   z-index: 1;
   overflow: visible;
 }
@@ -4170,11 +4170,12 @@ body {
 }
 
 .story-cine-cutout {
-  height: min(38dvh, 285px);
+  height: min(56dvh, 435px);
   width: auto;
-  max-width: 48vw;
+  max-width: 62vw;
+  margin-bottom: -96px;
   object-fit: contain;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.36));
 }
 
 .story-cine-polaroid {
@@ -4421,9 +4422,13 @@ body {
 }
 
 .map-node-label {
-  max-width: 148px;
+  max-width: 164px;
+  white-space: normal;
+  word-break: break-word;
+  border-radius: 12px;
+  padding: 4px 10px;
   text-align: center;
-  line-height: 1.2;
+  line-height: 1.22;
 }
 
 .map-node-reward-tag {
