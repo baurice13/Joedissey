@@ -83,6 +83,11 @@ Ce document sert de tableau de bord pour piloter le développement (fait dans d'
   - Revoir les niveaux de rareté et le design des cartes + recadrage propre des pions `token/`
 - [ ] Mettre à jour `tools/card-generator/index.mjs` + remplir `data/cards.csv` et `assets-raw/photos/`
 - [ ] Ajuster l'équilibrage des stats, des compétences et du ratio de jetons de recyclage
+
+### Chantier E — Sécurité, Anti-Cheat, Monitoring & Admin (Pré-Lancement)
+- [ ] **Audit anti-cheat complet** des endpoints `tgcloud/` : validation stricte des payloads, protection contre les doubles requêtes / *race conditions* (ouverture de booster, recyclage, échanges, récompenses de quêtes et paliers de Tour), vérification de toutes les limites quotidiennes côté serveur
+- [ ] **Monitoring & stats joueurs (panel Admin)** : vue réservée à l'admin (`6462122351`) ou commande bot dédiée pour suivre le nombre de joueurs inscrits, actifs par jour/semaine, boosters ouverts, combats joués, échanges, avancement Histoire & Tour
+- [ ] **Quotas, sauvegardes & fiabilité** : vérifier les limites `tgcloud` (taille BDD, appels, crons `daily-reset` / `monthly-reset`), prévoir une méthode simple d'export/backup des données et de suivi des erreurs
 - [ ] Session de **bêta-test** avec 10–15 membres de la Band'à Joe (PvP temps réel, échanges, Tour)
 - [ ] Désactiver (ou confirmer) le mode boosters infinis admin (`6462122351`) et **lancement officiel** sur les groupes Telegram de la fanfare !
 

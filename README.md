@@ -25,5 +25,5 @@
 ## 🚀 Comment démarrer un nouveau chantier (dans une nouvelle conversation)
 
 1. Pointer l'agent vers ce dossier `Joedissey/` et lui demander de lire **`docs/06-guide-agents-et-vigilances.md`** puis **`docs/05-roadmap-et-suivi.md`**.
-2. Choisir le chantier en cours dans la **Phase 5** (Polish Combat/Sélection → Tuto nouveau joueur → Histoire & Cinématiques → Refonte & Production des vraies cartes).
+2. Choisir le chantier en cours dans la **Phase 5** (A. Polish Combat/Sélection → B. Tuto nouveau joueur → C. Histoire & Cinématiques → D. Refonte & Production des vraies cartes → E. Sécurité, Anti-Cheat & Monitoring).
 3. Mettre à jour les cases à cocher dans `docs/05-roadmap-et-suivi.md` et ajouter tout nouveau point de vigilance dans `docs/06-guide-agents-et-vigilances.md`.
