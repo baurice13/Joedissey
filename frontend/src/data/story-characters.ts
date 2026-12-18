@@ -24,6 +24,7 @@ export interface StoryFactionMeta {
   name: string;
   shortName: string;
   tagline: string;
+  welcomeLine: string;
   accentColor: string;
 }
 
@@ -33,6 +34,7 @@ export const STORY_FACTIONS: Record<StoryFactionId, StoryFactionMeta> = {
     name: "L'ADR",
     shortName: 'ADR',
     tagline: 'Ambiance résidence & vie du campus',
+    welcomeLine: 'Viens, on a plein de seaux de vomi à remplir ce soir.',
     accentColor: '#ff6b6b',
   },
   forum: {
@@ -40,6 +42,7 @@ export const STORY_FACTIONS: Record<StoryFactionId, StoryFactionMeta> = {
     name: 'Le Forum',
     shortName: 'Forum',
     tagline: 'Costards, stands et gros événements',
+    welcomeLine: 'Prends-toi un verre de champagne, il reste encore plein de bouteilles au frigo.',
     accentColor: '#4dabf7',
   },
   musics: {
@@ -47,6 +50,7 @@ export const STORY_FACTIONS: Record<StoryFactionId, StoryFactionMeta> = {
     name: 'Musics',
     shortName: 'Musics',
     tagline: 'Concerts, scènes et sono à fond',
+    welcomeLine: 'Mec, viens écouter notre jam, elle est trop cool.',
     accentColor: '#cc5de8',
   },
   raid: {
@@ -54,6 +58,7 @@ export const STORY_FACTIONS: Record<StoryFactionId, StoryFactionMeta> = {
     name: 'Le RAID',
     shortName: 'RAID',
     tagline: 'Sport extrême, boue et dépassement',
+    welcomeLine: "On va commencer cette rentrée par une petite réunion générale, tu vas voir c'est trop bien.",
     accentColor: '#51cf66',
   },
 };
@@ -74,10 +79,12 @@ export function formatStoryText(
   text: string,
   playerFaction: StoryFactionId | null | undefined,
 ): string {
-  const main = playerFaction ? STORY_FACTIONS[playerFaction].name : 'ton asso de parrainage';
+  const factionMeta = playerFaction ? STORY_FACTIONS[playerFaction] : STORY_FACTIONS.adr;
+  const main = playerFaction ? factionMeta.name : 'ton asso de parrainage';
   const [r1, r2] = getRandomOtherFactions(playerFaction);
   return text
     .replace(/\{ASSO\}/g, main)
+    .replace(/\{ASSO_WELCOME\}/g, factionMeta.welcomeLine)
     .replace(/\{ASSO_RANDOM_1\}/g, r1.name)
     .replace(/\{ASSO_RANDOM_2\}/g, r2.name);
 }
@@ -536,6 +543,13 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     name: 'Narrateur',
     kind: 'narrator',
     accentColor: '#d9ccb4',
+    defaultSide: 'center',
+  },
+  player: {
+    id: 'player',
+    name: 'Toi',
+    kind: 'narrator',
+    accentColor: '#d0ebff',
     defaultSide: 'center',
   },
 };

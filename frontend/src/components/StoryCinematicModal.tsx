@@ -238,13 +238,9 @@ export const StoryCinematicModal: React.FC<StoryCinematicModalProps> = ({
           <div className="vn-header">
             <span
               className="vn-speaker-tag"
-              style={
-                !isNarrator
-                  ? { background: currentVisual.def.accentColor }
-                  : { background: '#e8dec6' }
-              }
+              style={{ background: currentVisual.def.accentColor }}
             >
-              {isNarrator ? 'Narration' : speakerLabel}
+              {currentLine.speakerId === 'narrator' ? 'Narration' : speakerLabel}
             </span>
             <span className="vn-step-counter">
               {lineIdx + 1} / {safeLines.length}

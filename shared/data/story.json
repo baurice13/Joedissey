@@ -18,17 +18,27 @@
           "requiresFaction": true,
           "intro": [
             {
+              "speakerId": "narrator",
+              "text": "La représentation des assos et de la vie à CentraleSupélec est caricaturale et n'est là que pour créer un scénario drôle pour ce jeu."
+            },
+            {
               "speakerId": "pcs",
               "side": "left",
               "mood": "excited",
-              "text": "[Placeholder] Le Choixpeau du PCS a tranché ! Ta famille de parrainage pour l'intégration sera… {ASSO} !"
+              "text": "Et tu es dans la famille {ASSO} !!!"
             },
             {
               "speakerId": "faction",
               "pose": "fille",
               "side": "right",
               "mood": "excited",
-              "text": "[Placeholder] Bienvenue chez {ASSO} ! Avant de te faire visiter le campus, petit combat d'intégration pour briser la glace !"
+              "text": "Salut, bienvenue dans notre asso, on va bien s'amuser !"
+            },
+            {
+              "speakerId": "faction",
+              "pose": "fille",
+              "side": "right",
+              "text": "{ASSO_WELCOME}"
             }
           ],
           "outro": [
@@ -36,7 +46,7 @@
               "speakerId": "faction",
               "pose": "mec",
               "side": "right",
-              "text": "[Placeholder] Bien joué ! Maintenant file au DT de Hyris, ils ont préparé une projection."
+              "text": "Bon, il faut aller au DT Hyris."
             }
           ],
           "enemyStatMult": 0.68,
@@ -59,29 +69,29 @@
           "dialogue": "Projection de l'asso film Hyris : leurs blagues sont vraiment trop nulles, tu craques !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Amphi plein à craquer pour la projection de Hyris, l'asso cinéma de CentraleSupélec."
-            },
-            {
               "speakerId": "hyris",
               "pose": "mec",
               "side": "right",
               "mood": "excited",
-              "text": "[Placeholder] Bonsoir tout le monde ! Avant le film, on vous a préparé 45 minutes de blagues pas drôles !"
+              "text": "Hello Carapute, j'espère que tu as passé de bonnes vacances sur l'île d'Epstein."
             },
             {
               "speakerId": "hyris",
               "pose": "fille",
               "side": "left",
-              "text": "[Placeholder] Et on a encore 30 autres jeux de mots en stock !"
+              "text": "Hein ? Mais non Ouistiprout, j'étais au musée d'Einstein et c'était super intéressant."
+            },
+            {
+              "speakerId": "player",
+              "text": "Waouh, c'est trop chiant, il faut absolument que je me barre d'ici."
             }
           ],
           "outro": [
             {
               "speakerId": "hyris",
-              "pose": "fille",
+              "pose": "mec",
               "side": "right",
-              "text": "[Placeholder] Aïe… okay, on coupe le micro et on lance le générique !"
+              "text": "Ah merde, il y a un bug de régie, attendez normalement on repart dans 30 min !"
             }
           ],
           "enemyStatMult": 0.72,
@@ -104,21 +114,20 @@
           "dialogue": "Petite soirée Nano sur le campus… et un mec bourré ultra relou te barre la route.",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Premier Nano de l'année. Musique forte, gobelets qui collent par terre."
-            },
-            {
               "speakerId": "mec_bourre",
               "side": "right",
-              "mood": "angry",
-              "text": "[Placeholder] Hééé toi là ! Viens on fait un concours… hic… je te lâche pas tant qu'on se bat pas !"
+              "mood": "excited",
+              "text": "Hé, viens, on fait un concours de balayettes, tu vas voir, c'est trop drôle."
+            },
+            {
+              "speakerId": "player",
+              "text": "Mais il est complètement défoncé !"
             }
           ],
           "outro": [
             {
-              "speakerId": "mec_bourre",
-              "side": "right",
-              "text": "[Placeholder] Oulah… ça tourne… je vais aller boire de l'eau…"
+              "speakerId": "player",
+              "text": "Bon, je l'ai déposé au coin chill."
             }
           ],
           "enemyStatMult": 0.76,
@@ -141,23 +150,21 @@
           "dialogue": "{ASSO_RANDOM_1} veut absolument te recruter. Tu n'as pas envie, donc ça part en duel !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] C'est le Tour des Assos. Les stands t'encerclent de tous les côtés."
-            },
-            {
               "speakerId": "random_asso_1",
               "pose": "mec",
               "side": "right",
               "mood": "excited",
-              "text": "[Placeholder] SIGNE CHEZ {ASSO_RANDOM_1} ! Allez, viens, tu vas adorer ! Tu ne pars pas sans t'inscrire !"
+              "text": "Hé, donne-moi ton numéro, rejoins notre asso, fais les sélections !"
+            },
+            {
+              "speakerId": "player",
+              "text": "Hé, mais j'ai pas envie, j'ai trop la flemme."
             }
           ],
           "outro": [
             {
-              "speakerId": "random_asso_1",
-              "pose": "fille",
-              "side": "right",
-              "text": "[Placeholder] Bon d'accord, on te laisse passer… mais réfléchis-y !"
+              "speakerId": "player",
+              "text": "C'est bon, je lui ai donné un faux numéro, il va me laisser tranquille."
             }
           ],
           "enemyStatMult": 0.79,
@@ -184,22 +191,24 @@
               "pose": "left",
               "side": "left",
               "mood": "excited",
-              "text": "[Placeholder] Tiens donc ! On se retrouve enfin ! Bienvenue au test d'instrument de La Band'à Joe !"
+              "text": "Hé mec, comme on se retrouve ! Viens tester un instrument, tu vas voir, c'est trop fun."
             },
             {
-              "speakerId": "chigre",
-              "pose": "mischievous",
-              "side": "left",
-              "text": "[Placeholder] T'as envie de nous rejoindre ? Prends un cuivre et montre-moi ce que tu vaux dans un petit duel musical !"
+              "speakerId": "player",
+              "text": "Waouh, il y a plein d'instrus, ça a l'air trop bien, j'ai hâte d'essayer."
             }
           ],
           "outro": [
+            {
+              "speakerId": "player",
+              "text": "Waouh, c'était vraiment trop cool !"
+            },
             {
               "speakerId": "chigre",
               "pose": "right",
               "side": "left",
               "mood": "excited",
-              "text": "[Placeholder] Pas mal du tout ! Tu as le groove de La Band'à Joe. On se revoit très vite après le WEI !"
+              "text": "On se retrouve mardi à 21h pour la première répèt'."
             }
           ],
           "enemyStatMult": 0.82,
@@ -218,27 +227,25 @@
           "id": "ch1_s6",
           "number": "1-6",
           "title": "Départ pour le WEI",
-          "speaker": "{ASSO_RANDOM_2}",
-          "dialogue": "Dans le bus du WEI avec {ASSO_RANDOM_2} : ils veulent absolument te faire boire !",
+          "speaker": "Émile ({ASSO_RANDOM_2})",
+          "dialogue": "Dans le bus du WEI avec Émile ({ASSO_RANDOM_2}) qui t'explique le Dirac depuis 5 heures…",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Parking des bus, départ pour le Week-End d'Intégration. L'ambiance chauffe déjà à l'arrière."
+              "speakerId": "random_asso_2",
+              "speakerName": "Émile ({ASSO_RANDOM_2})",
+              "pose": "mec",
+              "side": "right",
+              "text": "Tu vois, techniquement le Dirac ce n'est pas vraiment une fonction, c'est une distribution tempérée définie comme la dérivée au sens des distributions de la fonction de Heaviside, dont l'intégrale sur ℝ vaut 1 tout en étant nulle partout sauf en 0…"
             },
             {
-              "speakerId": "random_asso_2",
-              "pose": "fille",
-              "side": "right",
-              "mood": "excited",
-              "text": "[Placeholder] Hé ! T'es dans le bus de {ASSO_RANDOM_2} ! Allez cul sec, on descend pas tant que t'as pas bu !"
+              "speakerId": "player",
+              "text": "Ça fait 5 heures qu'il parle, il est trop chiant, je pense que je vais le frapper."
             }
           ],
           "outro": [
             {
-              "speakerId": "random_asso_2",
-              "pose": "mec",
-              "side": "right",
-              "text": "[Placeholder] Okay okay, on te laisse tranquille pour la fin du trajet !"
+              "speakerId": "player",
+              "text": "Bon c'est bon, il s'est endormi, il est complètement mort là."
             }
           ],
           "enemyStatMult": 0.85,
@@ -257,25 +264,25 @@
           "id": "ch1_s7",
           "number": "1-7",
           "title": "Le WEI : Les Orgas",
-          "speaker": "Orgas du WEI",
-          "dialogue": "Arrivée au WEI : les étudiants qui organisent le week-end sont beaucoup trop relous !",
+          "speaker": "Orga du WEI",
+          "dialogue": "Arrivée au WEI : une orga veut te piquer ta paire de lunettes !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Arrivée sur le site du WEI. Des gilets fluo et des mégaphones partout."
+              "speakerId": "orgas_wei",
+              "pose": "default",
+              "side": "right",
+              "mood": "excited",
+              "text": "Donne-moi ta paire de lunettes. Elle irait mieux sur quelqu'un de cool comme moi."
             },
             {
-              "speakerId": "orgas_wei",
-              "side": "right",
-              "mood": "angry",
-              "text": "[Placeholder] TOUT LE MONDE EN RANG ! Interdit de bouger sans notre autorisation ! On recommence l'appel depuis le début !"
+              "speakerId": "player",
+              "text": "Mais elle est complètement folle !"
             }
           ],
           "outro": [
             {
-              "speakerId": "orgas_wei",
-              "side": "right",
-              "text": "[Placeholder] Bon… filez profiter du WEI, on pose le mégaphone cinq minutes…"
+              "speakerId": "player",
+              "text": "Bon c'est bon, elle m'a lâché la grappe."
             }
           ],
           "enemyStatMult": 0.88,
@@ -298,21 +305,20 @@
           "dialogue": "Tu attrapes la fameuse WEIose, la maladie du WEI, et elle vient te gâcher la vie !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Retour du WEI. Gorge en feu, nez qui coule, voix cassée… c'est la légendaire WEIose."
-            },
-            {
               "speakerId": "weiose",
               "side": "right",
               "mood": "angry",
-              "text": "[Placeholder] *KOF KOF* Personne n'échappe à la WEIose ! Tu vas rester cloué au lit toute la semaine !"
+              "text": "Je vais te gâcher ton intégration."
+            },
+            {
+              "speakerId": "player",
+              "text": "Putain, j'ai encore envie de profiter des soirées. C'est trop chiant de tomber malade à ce moment-là."
             }
           ],
           "outro": [
             {
-              "speakerId": "weiose",
-              "side": "right",
-              "text": "[Placeholder] Nooon… ton système immunitaire est trop fort… je bats en retraite !"
+              "speakerId": "player",
+              "text": "Bon, on va faire avec."
             }
           ],
           "enemyStatMult": 0.91,
@@ -332,18 +338,22 @@
           "number": "1-9",
           "title": "Gifneland",
           "speaker": "{ASSO}",
-          "dialogue": "À Gifneland, ta famille de parrainage ({ASSO}) revient te forcer à faire des actis !",
+          "dialogue": "À Gifneland, ta famille de parrainage ({ASSO}) veut te faire faire la queue 2 heures !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Journée Gifneland sur le campus. Tu pensais souffler un peu… erreur."
+              "speakerId": "player",
+              "text": "Bon, c'est le jour de Gifneland, go rejoindre {ASSO} !"
             },
             {
               "speakerId": "faction",
               "pose": "fille",
               "side": "right",
               "mood": "excited",
-              "text": "[Placeholder] HÉÉÉ ! C'est ta famille {ASSO} ! Viens faire nos 12 actis obligatoires tout de suite !"
+              "text": "Viens, on attend 2 heures pour faire cette activité nulle à chier qui ne va durer que 2 minutes."
+            },
+            {
+              "speakerId": "player",
+              "text": "Bon putain, j'ai envie de me barrer. Il faut que j'essaie de m'échapper."
             }
           ],
           "outro": [
@@ -351,7 +361,7 @@
               "speakerId": "faction",
               "pose": "mec",
               "side": "right",
-              "text": "[Placeholder] Tu t'échappes pour l'instant… mais on se retrouve ce soir au Nano de fermeture !"
+              "text": "Bon, on se voit au dernier Nano."
             }
           ],
           "enemyStatMult": 0.94,
@@ -374,30 +384,28 @@
           "dialogue": "Nano de fermeture de l'intég' : combat final contre {ASSO} pour ne plus jamais les revoir !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Dernière soirée de l'intégration : le grand Nano de Fermeture."
-            },
-            {
               "speakerId": "faction",
               "pose": "mec",
               "side": "right",
-              "mood": "angry",
-              "text": "[Placeholder] Tu croyais te débarrasser de {ASSO} aussi facilement ? Ultime duel de parrainage !"
+              "mood": "excited",
+              "text": "Tu vas rejoindre notre asso après ?"
+            },
+            {
+              "speakerId": "player",
+              "text": "Ah mais en vrai, j'ai la flemme de rejoindre cette asso."
             }
           ],
           "outro": [
             {
-              "speakerId": "faction",
-              "pose": "fille",
-              "side": "right",
-              "text": "[Placeholder] Okay… tu es libre ! L'intégration est officiellement terminée !"
+              "speakerId": "player",
+              "text": "Putain c'est bon, il m'a lâché la grappe."
             },
             {
               "speakerId": "chigre",
               "pose": "mischievous",
               "side": "left",
               "mood": "excited",
-              "text": "[Placeholder] Bravo ! Intégration bouclée ! Maintenant… place aux premiers cours !"
+              "text": "Bravo mec, tu as survécu à ton inté ! L'année qui vient ne sera pas aussi chiante, tkt. On se voit à la prochaine répèt' !"
             }
           ],
           "enemyStatMult": 0.98,

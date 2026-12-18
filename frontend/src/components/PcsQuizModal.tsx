@@ -109,8 +109,20 @@ export const PcsQuizModal: React.FC<PcsQuizModalProps> = ({
 
         {!resultFaction ? (
           <>
+            <div className="pcs-quiz-disclaimer">
+              ℹ️ La représentation des assos et de la vie à CentraleSupélec est caricaturale et
+              n’est là que pour créer un scénario drôle pour ce jeu.
+            </div>
+
+            {step === 0 && (
+              <div className="pcs-quiz-intro">
+                « Ok, on est là pour choisir ta famille de parrainage, réponds vite fait à ce petit
+                sondage. »
+              </div>
+            )}
+
             <div className="pcs-quiz-progress">
-              Question {step + 1} / {PCS_QUESTIONS.length} · Choisis ta famille de parrainage
+              Question {step + 1} / {PCS_QUESTIONS.length}
             </div>
 
             <div className="pcs-quiz-question">{currentQuestion.prompt}</div>
