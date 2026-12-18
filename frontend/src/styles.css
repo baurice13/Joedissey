@@ -4096,10 +4096,11 @@ body {
   align-items: flex-end;
   justify-content: space-between;
   width: 100%;
-  min-height: min(30dvh, 215px);
-  margin-bottom: -14px;
-  padding: 0 6px;
+  min-height: min(36dvh, 270px);
+  margin-bottom: -36px;
+  padding: 0 8px;
   z-index: 1;
+  overflow: visible;
 }
 
 .story-cine-actor {
@@ -4169,9 +4170,9 @@ body {
 }
 
 .story-cine-cutout {
-  height: min(28dvh, 208px);
+  height: min(38dvh, 285px);
   width: auto;
-  max-width: 46vw;
+  max-width: 48vw;
   object-fit: contain;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
 }
@@ -4378,4 +4379,72 @@ body {
   font-weight: 700;
   color: var(--ink-muted);
   margin-bottom: 4px;
+}
+
+
+/* Polish Étape 1 : récompenses, lisibilité mobile, toggle admin */
+.story-chapter-subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+.story-admin-toggle {
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--joe-yellow);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.story-chapter-scroll {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 72px,
+    #000 calc(100% - 54px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 72px,
+    #000 calc(100% - 54px),
+    transparent 100%
+  );
+}
+
+.map-node-label {
+  max-width: 148px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.map-node-reward-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--joe-yellow);
+  border: 1.5px solid var(--ink);
+  font-size: 0.64rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+
+.story-reward-strip {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fff7d6;
+  border: 1.5px dashed rgba(29, 27, 24, 0.32);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
 }

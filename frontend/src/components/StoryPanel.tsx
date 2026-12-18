@@ -32,6 +32,7 @@ interface StoryPanelProps {
   deck: string[];
   clearedStages: string[];
   storyFaction: StoryFactionId | null;
+  isDevAdmin?: boolean;
   pveLevel: number;
   pveXp: number;
   dailyRuns: number;
@@ -89,6 +90,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   deck,
   clearedStages,
   storyFaction,
+  isDevAdmin = false,
   pveLevel,
   dailyRuns,
   dailyLimit,
@@ -118,6 +120,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   }, [currentChapterIdx]);
 
   const [mapMode, setMapMode] = useState<'chapter' | 'world'>('chapter');
+  const [adminUnlockAll, setAdminUnlockAll] = useState<boolean>(isDevAdmin);
   const [showChapterPicker, setShowChapterPicker] = useState(false);
   const [selectedStage, setSelectedStage] = useState<StoryStageDef | null>(null);
   const [pendingQuizStage, setPendingQuizStage] = useState<StoryStageDef | null>(null);
@@ -142,7 +145,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   const chapterBg = getStoryMapBg(chapter.mapBgKey);
   const globalBg = getGlobalStoryMapBg();
 
-  // Déblocage séquentiel : un stage est débloqué si c'est le 1er ou si le précédent est battu
+  // Déblocage séquentiel : un stage est débloqué si c'est le 1er ou si le précédent est battu (ou adminUnlockAll)
   const { unlockedStageIds, unlockedChapterIds } = useMemo(() => {
     const stageSet = new Set<string>();
     const chapterSet = new Set<string>();
@@ -150,7 +153,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
     for (const ch of story.chapters) {
       let chapterUnlocked = false;
       for (const st of ch.stages) {
-        if (prevCleared) {
+        if (prevCleared || (isDevAdmin && adminUnlockAll)) {
           stageSet.add(st.id);
           chapterUnlocked = true;
         }
@@ -161,7 +164,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
       }
     }
     return { unlockedStageIds: stageSet, unlockedChapterIds: chapterSet };
-  }, [story.chapters, clearedSet]);
+  }, [story.chapters, clearedSet, isDevAdmin, adminUnlockAll]);
 
   const nextStageId = useMemo(() => {
     for (const ch of story.chapters) {
@@ -181,6 +184,15 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
     [chapter.stages.length, trackHeight],
   );
   const trailPath = useMemo(() => buildSmoothPath(stagePoints), [stagePoints]);
+  const clearedTrailPath = useMemo(() => {
+    let lastClearedIdx = -1;
+    chapter.stages.forEach((st, idx) => {
+      if (clearedSet.has(st.id)) lastClearedIdx = idx;
+    });
+    if (lastClearedIdx < 0) return '';
+    const endIdx = Math.min(chapter.stages.length - 1, lastClearedIdx + 1);
+    return buildSmoothPath(stagePoints.slice(0, endIdx + 1));
+  }, [chapter.stages, clearedSet, stagePoints]);
 
   // Auto-scroll sur la grande carte (en bas = Chapitre 1)
   useEffect(() => {
@@ -368,10 +380,21 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
               </div>
             )}
 
-            {/* Sous-titre narratif + badge famille PCS */}
+            {/* Sous-titre narratif + badge famille PCS + toggle admin test */}
             <div className="story-chapter-subtitle">
-              {chapter.subtitle}
-              {chapter.id === 'ch1' && factionMeta ? ` · 🎩 ${factionMeta.name}` : ''}
+              <span>
+                {chapter.subtitle}
+                {chapter.id === 'ch1' && factionMeta ? ` · 🎩 ${factionMeta.name}` : ''}
+              </span>
+              {isDevAdmin && (
+                <button
+                  type="button"
+                  className="story-admin-toggle"
+                  onClick={() => setAdminUnlockAll((v) => !v)}
+                >
+                  {adminUnlockAll ? '🔓 Test (tout ouvert)' : '🔒 Vue joueur'}
+                </button>
+              )}
             </div>
 
             {/* Zone scrollable verticale du chapitre */}
@@ -397,11 +420,20 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                   <path
                     d={trailPath}
                     fill="none"
-                    stroke="rgba(29,27,24,0.38)"
+                    stroke="rgba(29,27,24,0.28)"
                     strokeWidth="4"
                     strokeDasharray="10 10"
                     strokeLinecap="round"
                   />
+                  {clearedTrailPath && (
+                    <path
+                      d={clearedTrailPath}
+                      fill="none"
+                      stroke="#2b8a3e"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                    />
+                  )}
                 </svg>
 
                 {chapter.stages.map((stage, idx) => {
@@ -410,6 +442,8 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                   const unlocked = unlockedStageIds.has(stage.id);
                   const isBoss = idx === chapter.stages.length - 1;
                   const isNext = stage.id === nextStageId;
+                  const showRewardTag =
+                    !cleared && (stage.exclusiveCardId || (stage.firstClearBoosters || 0) >= 2);
                   return (
                     <button
                       key={stage.id}
@@ -421,6 +455,11 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                       disabled={busy || !unlocked}
                       onClick={() => handleClickStage(stage)}
                     >
+                      {showRewardTag && (
+                        <span className="map-node-reward-tag">
+                          {stage.exclusiveCardId ? '👑 Exclusive' : `🎁 ×${stage.firstClearBoosters}`}
+                        </span>
+                      )}
                       <span className="map-node-mark">
                         {!unlocked ? '🔒' : cleared ? '✓' : isBoss ? '👑' : '✕'}
                       </span>
@@ -575,6 +614,22 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                 disabled={busy}
                 onClick={() => setSelectedStage(null)}
               />
+            </div>
+
+            <div className="story-reward-strip">
+              {clearedSet.has(selectedStage.id) ? (
+                <span>✓ Déjà validé · +{selectedStage.xpReward} XP PvE</span>
+              ) : (
+                <span>
+                  🎁 1re victoire : +{selectedStage.xpReward} XP
+                  {selectedStage.firstClearBoosters > 0
+                    ? ` · +${selectedStage.firstClearBoosters} booster${
+                        selectedStage.firstClearBoosters > 1 ? 's' : ''
+                      }`
+                    : ''}
+                  {selectedStage.exclusiveCardId ? ' · 👑 Carte Exclusive' : ''}
+                </span>
+              )}
             </div>
 
             <div className="story-dialogue">

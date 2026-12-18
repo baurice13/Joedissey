@@ -45,8 +45,10 @@ export default async function (input, ctx) {
   }
   const { stage, prevStage } = found;
 
-  // Vérification de déblocage séquentiel : le niveau précédent doit être terminé
-  if (prevStage) {
+  const infinite = isInfiniteBoosterUser(tgUser.id);
+
+  // Vérification de déblocage séquentiel : le niveau précédent doit être terminé (bypassé pour le compte admin test)
+  if (prevStage && !infinite) {
     const prevCleared = await db
       .select()
       .from(pveProgress)
@@ -60,7 +62,6 @@ export default async function (input, ctx) {
     }
   }
 
-  const infinite = isInfiniteBoosterUser(tgUser.id);
   if (!infinite && row.dailyStoryRuns >= STORY.dailyStoryLimit) {
     throw new EndpointError(
       `Limite quotidienne atteinte (${STORY.dailyStoryLimit} combats d’Histoire / jour). Reviens demain !`,

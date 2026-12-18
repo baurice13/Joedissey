@@ -335,41 +335,86 @@ async function main() {
   }
   layouts.storyMaps = storyMaps;
 
-  // Auto-détection des portraits de cinématiques (assets-raw/portrait-<id>.png ou assets-raw/portraits/<id>.png)
+  // Auto-détection des portraits de cinématiques (assets-raw/portrait-*.png ou assets-raw/portraits/*.png)
+  // Normalise les espaces/majuscules et préfère les fichiers "(1)" quand un doublon existe (ex. portrait-mec-raid(1).png)
   const portraits = {};
-  const portraitSources = [];
+  const portraitMap = new Map();
+  const registerPortrait = (rawName, inPath) => {
+    const isVariantOne = /\(\d+\)$/.test(rawName.trim());
+    const cleanKey = rawName
+      .replace(/\(\d+\)/g, '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    if (!cleanKey) return;
+    // Si une variante (1) existe, elle remplace la version de base (ex. portrait-mec-raid(1).png)
+    if (!portraitMap.has(cleanKey) || isVariantOne) {
+      portraitMap.set(cleanKey, { key: cleanKey, inPath });
+    }
+  };
+
   for (const file of rawEntries) {
-    const match = file.match(/^portrait[-_]([a-z0-9_-]+)\.(png|jpg|jpeg|webp)$/i);
+    const match = file.match(/^portrait[-_\s]+(.+)\.(png|jpg|jpeg|webp)$/i);
     if (match) {
-      portraitSources.push({
-        key: match[1].toLowerCase().replace(/-/g, '_'),
-        inPath: path.join(RAW_DIR, file),
-      });
+      registerPortrait(match[1], path.join(RAW_DIR, file));
     }
   }
   const portraitsDir = path.join(RAW_DIR, 'portraits');
   if (fs.existsSync(portraitsDir)) {
     for (const file of fs.readdirSync(portraitsDir)) {
-      const match = file.match(/^([a-z0-9_-]+)\.(png|jpg|jpeg|webp)$/i);
+      const match = file.match(/^(.+)\.(png|jpg|jpeg|webp)$/i);
       if (match) {
-        portraitSources.push({
-          key: match[1].toLowerCase().replace(/-/g, '_'),
-          inPath: path.join(portraitsDir, file),
-        });
+        registerPortrait(match[1], path.join(portraitsDir, file));
       }
     }
   }
-  for (const item of portraitSources) {
+
+  for (const item of portraitMap.values()) {
     const outName = `portrait-${item.key}.webp`;
     const outPath = path.join(OUT_UI_DIR, outName);
-    const trimmed = await sharp(item.inPath).ensureAlpha().trim().toBuffer();
-    const info = await sharp(trimmed)
-      .resize(520, 520, { fit: 'inside', withoutEnlargement: true })
+    const { data, info } = await sharp(item.inPath)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    // Recadrage intelligent basé sur les pixels bien visibles (alpha > 45) pour ignorer les traces de pinceau
+    let x0 = info.width;
+    let y0 = info.height;
+    let x1 = 0;
+    let y1 = 0;
+    for (let y = 0; y < info.height; y++) {
+      for (let x = 0; x < info.width; x++) {
+        if (data[(y * info.width + x) * info.channels + 3] > 45) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+
+    let pipeline;
+    if (x1 > x0 && y1 > y0) {
+      const pad = 6;
+      const left = Math.max(0, x0 - pad);
+      const top = Math.max(0, y0 - pad);
+      const width = Math.min(info.width - left, x1 - x0 + 1 + pad * 2);
+      const height = Math.min(info.height - top, y1 - y0 + 1 + pad * 2);
+      pipeline = sharp(data, {
+        raw: { width: info.width, height: info.height, channels: info.channels },
+      }).extract({ left, top, width, height });
+    } else {
+      pipeline = sharp(item.inPath).ensureAlpha();
+    }
+
+    const infoOut = await pipeline
+      .resize(560, 620, { fit: 'inside', withoutEnlargement: true })
       .webp({ quality: 88, alphaQuality: 95 })
       .toFile(outPath);
     portraits[item.key] = `/ui/${outName}`;
     console.log(
-      `✅ Portrait "${item.key}" : ${outName} (${info.width}x${info.height}, ${Math.round(info.size / 1024)} Ko)`,
+      `✅ Portrait "${item.key}" : ${outName} (${infoOut.width}x${infoOut.height}, ${Math.round(infoOut.size / 1024)} Ko)`,
     );
   }
   layouts.portraits = portraits;

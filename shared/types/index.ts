@@ -105,6 +105,7 @@ export interface PlayerStateResponse {
     dailyStoryRuns: number;
     dailyStoryLimit: number;
     storyFaction?: StoryFactionId | null;
+    isDevAdmin?: boolean;
   };
   boosters: BoosterState;
   collection: Record<string, number>;

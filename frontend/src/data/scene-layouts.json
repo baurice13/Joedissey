@@ -98,5 +98,20 @@
     "objects": {}
   },
   "storyMaps": {},
-  "portraits": {}
+  "portraits": {
+    "fille_1": "/ui/portrait-fille_1.webp",
+    "fille_2": "/ui/portrait-fille_2.webp",
+    "fille_adr": "/ui/portrait-fille_adr.webp",
+    "fille_forum": "/ui/portrait-fille_forum.webp",
+    "fille_hyris": "/ui/portrait-fille_hyris.webp",
+    "fille_musics": "/ui/portrait-fille_musics.webp",
+    "fille_raid": "/ui/portrait-fille_raid.webp",
+    "mec_1": "/ui/portrait-mec_1.webp",
+    "mec_adr": "/ui/portrait-mec_adr.webp",
+    "mec_bourre": "/ui/portrait-mec_bourre.webp",
+    "mec_forum": "/ui/portrait-mec_forum.webp",
+    "mec_hyris": "/ui/portrait-mec_hyris.webp",
+    "mec_musics": "/ui/portrait-mec_musics.webp",
+    "mec_raid": "/ui/portrait-mec_raid.webp"
+  }
 }

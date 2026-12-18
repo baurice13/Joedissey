@@ -142,57 +142,84 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   adr: {
     id: 'adr',
     name: "L'ADR",
-    kind: 'photo',
+    kind: 'cutout',
     accentColor: '#ff6b6b',
     defaultSide: 'right',
+    poses: {
+      fille: '/ui/portrait-fille_adr.webp',
+      mec: '/ui/portrait-mec_adr.webp',
+    },
     fallbackCardId: 'BAJ-008',
   },
   forum: {
     id: 'forum',
     name: 'Le Forum',
-    kind: 'photo',
+    kind: 'cutout',
     accentColor: '#4dabf7',
     defaultSide: 'right',
+    poses: {
+      fille: '/ui/portrait-fille_forum.webp',
+      mec: '/ui/portrait-mec_forum.webp',
+    },
     fallbackCardId: 'BAJ-013',
   },
   musics: {
     id: 'musics',
     name: 'Musics',
-    kind: 'photo',
+    kind: 'cutout',
     accentColor: '#cc5de8',
     defaultSide: 'right',
+    poses: {
+      fille: '/ui/portrait-fille_musics.webp',
+      mec: '/ui/portrait-mec_musics.webp',
+    },
     fallbackCardId: 'BAJ-018',
   },
   raid: {
     id: 'raid',
     name: 'Le RAID',
-    kind: 'photo',
+    kind: 'cutout',
     accentColor: '#51cf66',
     defaultSide: 'right',
+    poses: {
+      fille: '/ui/portrait-fille_raid.webp',
+      mec: '/ui/portrait-mec_raid.webp',
+    },
     fallbackCardId: 'BAJ-016',
   },
   hyris: {
     id: 'hyris',
     name: 'Hyris',
-    kind: 'photo',
+    kind: 'cutout',
     accentColor: '#748ffc',
     defaultSide: 'right',
+    poses: {
+      fille: '/ui/portrait-fille_hyris.webp',
+      mec: '/ui/portrait-mec_hyris.webp',
+    },
     fallbackCardId: 'BAJ-012',
   },
   mec_bourre: {
     id: 'mec_bourre',
     name: 'Mec Bourré du Nano',
-    kind: 'photo',
+    kind: 'cutout',
     accentColor: '#ff922b',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-mec_bourre.webp',
+    },
     fallbackCardId: 'BAJ-015',
   },
   orgas_wei: {
     id: 'orgas_wei',
     name: 'Orgas du WEI',
-    kind: 'photo',
+    kind: 'cutout',
     accentColor: '#ff8787',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-fille_2.webp',
+      mec: '/ui/portrait-mec_1.webp',
+    },
     fallbackCardId: 'BAJ-022',
   },
   weiose: {
@@ -222,9 +249,13 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   amphi_plein: {
     id: 'amphi_plein',
     name: 'Amphi Plein',
-    kind: 'photo',
+    kind: 'cutout',
     accentColor: '#748ffc',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-fille_1.webp',
+      mec: '/ui/portrait-mec_1.webp',
+    },
     fallbackCardId: 'BAJ-017',
   },
   john_cagnol: {
@@ -310,9 +341,13 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   autre_1a: {
     id: 'autre_1a',
     name: 'Un Autre 1A',
-    kind: 'photo',
+    kind: 'cutout',
     accentColor: '#ff922b',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-mec_1.webp',
+      fille: '/ui/portrait-fille_1.webp',
+    },
     fallbackCardId: 'BAJ-013',
   },
   partition: {

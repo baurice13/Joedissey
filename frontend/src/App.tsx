@@ -1066,6 +1066,7 @@ export const App: React.FC = () => {
               deck={state.deck}
               clearedStages={state.clearedStages}
               storyFaction={state.user.storyFaction || null}
+              isDevAdmin={Boolean(state.user.isDevAdmin)}
               pveLevel={state.user.pveLevel}
               pveXp={state.user.pveXp}
               dailyRuns={state.user.dailyStoryRuns}

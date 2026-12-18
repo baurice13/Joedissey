@@ -65,6 +65,7 @@ export default async function (_input, ctx) {
       dailyStoryRuns: isInfiniteBoosterUser(tgUser.id) ? 0 : row.dailyStoryRuns,
       dailyStoryLimit: STORY.dailyStoryLimit,
       storyFaction: row.storyFaction || null,
+      isDevAdmin: isInfiniteBoosterUser(tgUser.id),
     },
     boosters: {
       energy: isInfiniteBoosterUser(tgUser.id) ? booster.maxEnergy : booster.energy,
