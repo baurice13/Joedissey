@@ -99,6 +99,14 @@
   },
   "storyMaps": {},
   "portraits": {
+    "aline_faes": "/ui/portrait-aline_faes.webp",
+    "annie_levey": "/ui/portrait-annie_levey.webp",
+    "cagnol": "/ui/portrait-cagnol.webp",
+    "faux_prophette_bb86": "/ui/portrait-faux_prophette_bb86.webp",
+    "faux_prophette1": "/ui/portrait-faux_prophette1.webp",
+    "faux_prophette2": "/ui/portrait-faux_prophette2.webp",
+    "faux_prophette3": "/ui/portrait-faux_prophette3.webp",
+    "faux_prophette4": "/ui/portrait-faux_prophette4.webp",
     "fille_1": "/ui/portrait-fille_1.webp",
     "fille_2": "/ui/portrait-fille_2.webp",
     "fille_adr": "/ui/portrait-fille_adr.webp",
@@ -106,12 +114,18 @@
     "fille_hyris": "/ui/portrait-fille_hyris.webp",
     "fille_musics": "/ui/portrait-fille_musics.webp",
     "fille_raid": "/ui/portrait-fille_raid.webp",
+    "horloge": "/ui/portrait-horloge.webp",
     "mec_1": "/ui/portrait-mec_1.webp",
     "mec_adr": "/ui/portrait-mec_adr.webp",
     "mec_bourre": "/ui/portrait-mec_bourre.webp",
     "mec_forum": "/ui/portrait-mec_forum.webp",
     "mec_hyris": "/ui/portrait-mec_hyris.webp",
     "mec_musics": "/ui/portrait-mec_musics.webp",
-    "mec_raid": "/ui/portrait-mec_raid.webp"
+    "mec_raid": "/ui/portrait-mec_raid.webp",
+    "outlook": "/ui/portrait-outlook.webp",
+    "pcs": "/ui/portrait-pcs.webp",
+    "souby": "/ui/portrait-souby.webp",
+    "tableau_note": "/ui/portrait-tableau_note.webp",
+    "weiose": "/ui/portrait-weiose.webp"
   }
 }

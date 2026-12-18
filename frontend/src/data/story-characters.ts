@@ -9,6 +9,8 @@ export interface StoryCharacterDef {
   kind: CharacterVisualKind;
   accentColor: string;
   defaultSide: 'left' | 'right' | 'center';
+  /** Personnage humain dessiné en plein-pied (ratio vertical fin) -> agrandi et posé plus bas derrière la boîte */
+  tall?: boolean;
   /** Poses dessinées locales (/ui/...) */
   poses?: Record<string, string>;
   /** Carte du catalogue utilisée en fallback photo tant qu'un portrait dédié n'existe pas */
@@ -135,14 +137,19 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     id: 'pcs',
     name: 'Le PCS (Choixpeau)',
     kind: 'cutout',
+    tall: true,
     accentColor: '#ffd43b',
     defaultSide: 'left',
+    poses: {
+      default: '/ui/portrait-pcs.webp',
+    },
     fallbackCardId: 'BAJ-022',
   },
   adr: {
     id: 'adr',
     name: "L'ADR",
     kind: 'cutout',
+    tall: true,
     accentColor: '#ff6b6b',
     defaultSide: 'right',
     poses: {
@@ -155,6 +162,7 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     id: 'forum',
     name: 'Le Forum',
     kind: 'cutout',
+    tall: true,
     accentColor: '#4dabf7',
     defaultSide: 'right',
     poses: {
@@ -167,6 +175,7 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     id: 'musics',
     name: 'Musics',
     kind: 'cutout',
+    tall: true,
     accentColor: '#cc5de8',
     defaultSide: 'right',
     poses: {
@@ -179,6 +188,7 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     id: 'raid',
     name: 'Le RAID',
     kind: 'cutout',
+    tall: true,
     accentColor: '#51cf66',
     defaultSide: 'right',
     poses: {
@@ -191,6 +201,7 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     id: 'hyris',
     name: 'Hyris',
     kind: 'cutout',
+    tall: true,
     accentColor: '#748ffc',
     defaultSide: 'right',
     poses: {
@@ -203,6 +214,7 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     id: 'mec_bourre',
     name: 'Mec Bourré du Nano',
     kind: 'cutout',
+    tall: true,
     accentColor: '#ff922b',
     defaultSide: 'right',
     poses: {
@@ -214,6 +226,7 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     id: 'orgas_wei',
     name: 'Orgas du WEI',
     kind: 'cutout',
+    tall: true,
     accentColor: '#ff8787',
     defaultSide: 'right',
     poses: {
@@ -228,6 +241,9 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     kind: 'cutout',
     accentColor: '#94d82d',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-weiose.webp',
+    },
     fallbackCardId: 'BAJ-017',
   },
   virginie_marchal: {
@@ -244,12 +260,16 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     kind: 'cutout',
     accentColor: '#ff6b6b',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-horloge.webp',
+    },
     fallbackCardId: 'BAJ-008',
   },
   amphi_plein: {
     id: 'amphi_plein',
     name: 'Amphi Plein',
     kind: 'cutout',
+    tall: true,
     accentColor: '#748ffc',
     defaultSide: 'right',
     poses: {
@@ -261,9 +281,13 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   john_cagnol: {
     id: 'john_cagnol',
     name: 'John Cagnol (CIP)',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#5c7cfa',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-cagnol.webp',
+    },
     fallbackCardId: 'BAJ-016',
   },
   crous: {
@@ -293,25 +317,37 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   annie_leveil: {
     id: 'annie_leveil',
     name: 'Annie Leveil (APP/API)',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#cc5de8',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-annie_levey.webp',
+    },
     fallbackCardId: 'BAJ-021',
   },
   admin_cs: {
     id: 'admin_cs',
-    name: 'Admin de CS',
-    kind: 'photo',
+    name: 'Aline Faes (Admin CS)',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#868e96',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-aline_faes.webp',
+    },
     fallbackCardId: 'BAJ-022',
   },
   soubiran: {
     id: 'soubiran',
     name: 'Soubiran (Directeur)',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#ffd43b',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-souby.webp',
+    },
     fallbackCardId: 'BAJ-022',
   },
   outlook: {
@@ -320,6 +356,9 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     kind: 'cutout',
     accentColor: '#339af0',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-outlook.webp',
+    },
     fallbackCardId: 'BAJ-017',
   },
   pupitres: {
@@ -342,6 +381,7 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     id: 'autre_1a',
     name: 'Un Autre 1A',
     kind: 'cutout',
+    tall: true,
     accentColor: '#ff922b',
     defaultSide: 'right',
     poses: {
@@ -356,6 +396,9 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     kind: 'cutout',
     accentColor: '#ffe066',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-tableau_note.webp',
+    },
     fallbackCardId: 'BAJ-018',
   },
   cacophonie: {
@@ -396,6 +439,13 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     kind: 'cutout',
     accentColor: '#e03131',
     defaultSide: 'right',
+    poses: {
+      p1: '/ui/portrait-faux_prophette1.webp',
+      p2: '/ui/portrait-faux_prophette2.webp',
+      p3: '/ui/portrait-faux_prophette3.webp',
+      p4: '/ui/portrait-faux_prophette4.webp',
+      bb86: '/ui/portrait-faux_prophette_bb86.webp',
+    },
     fallbackCardId: 'BAJ-005',
   },
   amphi: {

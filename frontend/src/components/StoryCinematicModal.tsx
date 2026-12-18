@@ -17,6 +17,7 @@ interface ActiveSlotVisual {
   name: string;
   src: string;
   kind: 'cutout' | 'photo';
+  tall?: boolean;
   accentColor: string;
 }
 
@@ -91,6 +92,7 @@ export const StoryCinematicModal: React.FC<StoryCinematicModalProps> = ({
           name: l.speakerName || vis.def.name,
           src: vis.src,
           kind: vis.kind,
+          tall: vis.def.tall,
           accentColor: vis.def.accentColor,
         };
         if (side === 'left') {
@@ -175,7 +177,7 @@ export const StoryCinematicModal: React.FC<StoryCinematicModalProps> = ({
               (leftChar.kind === 'cutout' ? (
                 <img
                   key={`${leftChar.speakerId}-${leftChar.src}`}
-                  className="story-cine-cutout"
+                  className={`story-cine-cutout ${leftChar.tall ? 'tall' : ''}`}
                   src={leftChar.src}
                   alt={leftChar.name}
                   draggable={false}
@@ -204,7 +206,7 @@ export const StoryCinematicModal: React.FC<StoryCinematicModalProps> = ({
               (rightChar.kind === 'cutout' ? (
                 <img
                   key={`${rightChar.speakerId}-${rightChar.src}`}
-                  className="story-cine-cutout"
+                  className={`story-cine-cutout ${rightChar.tall ? 'tall' : ''}`}
                   src={rightChar.src}
                   alt={rightChar.name}
                   draggable={false}

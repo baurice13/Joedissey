@@ -4170,12 +4170,18 @@ body {
 }
 
 .story-cine-cutout {
-  height: min(56dvh, 435px);
+  height: min(38dvh, 290px);
   width: auto;
-  max-width: 62vw;
-  margin-bottom: -96px;
+  max-width: 56vw;
+  margin-bottom: -14px;
   object-fit: contain;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.36));
+}
+
+.story-cine-cutout.tall {
+  height: min(58dvh, 450px);
+  max-width: 62vw;
+  margin-bottom: -102px;
 }
 
 .story-cine-polaroid {
