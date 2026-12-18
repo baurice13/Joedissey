@@ -2587,6 +2587,11 @@ body {
   box-shadow: 0 0 18px rgba(246, 201, 39, 0.7);
 }
 
+.map-node.boss.cleared .map-node-mark {
+  background: #b7f7d8;
+  box-shadow: 0 4px 12px rgba(43, 138, 62, 0.28);
+}
+
 .map-node-label {
   padding: 3px 8px;
   border-radius: 999px;

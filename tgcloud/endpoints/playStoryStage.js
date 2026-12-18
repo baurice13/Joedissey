@@ -173,6 +173,10 @@ export default async function (input, ctx) {
     .from(pveProgress)
     .where(eq(pveProgress.telegramId, tgUser.id))
     .all();
+  const clearedSet = new Set(clearedRows.map((r) => r.stageId));
+  if (battle.winner === 'player') {
+    clearedSet.add(stage.id);
+  }
   const dailyQuests = await getOrInitDailyQuests(tgUser.id);
 
   return {
@@ -195,7 +199,7 @@ export default async function (input, ctx) {
     },
     dailyStoryRuns: nextDailyRuns,
     dailyStoryLimit: STORY.dailyStoryLimit,
-    clearedStages: clearedRows.map((r) => r.stageId),
+    clearedStages: Array.from(clearedSet),
     dailyQuests,
   };
 }
