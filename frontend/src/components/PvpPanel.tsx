@@ -646,7 +646,11 @@ export const PvpPanel: React.FC<PvpPanelProps> = ({
         </div>
       )}
 
-      <CardHoldPreview card={previewCard} skillsById={skillsById} />
+      <CardHoldPreview
+        card={previewCard}
+        skillsById={skillsById}
+        onClose={() => setPreviewCard(null)}
+      />
     </div>
   );
 };

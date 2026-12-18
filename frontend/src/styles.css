@@ -4459,3 +4459,15 @@ body {
   color: var(--ink);
   text-align: center;
 }
+
+
+/* Miroir horizontal des personnages placés à gauche pour les tourner vers la droite */
+.story-cine-actor.left .story-cine-cutout:not(.no-flip) {
+  transform: scaleX(-1);
+}
+
+/* Permet de fermer l'aperçu carte en 1 tap (anti-blocage sur clic court) */
+.hold-preview-backdrop.dismissible {
+  pointer-events: auto;
+  cursor: pointer;
+}

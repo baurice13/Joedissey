@@ -25,6 +25,7 @@ export const STORY = {
             },
             {
               "speakerId": "faction",
+              "pose": "fille",
               "side": "right",
               "mood": "excited",
               "text": "[Placeholder] Bienvenue chez {ASSO} ! Avant de te faire visiter le campus, petit combat d'intégration pour briser la glace !"
@@ -33,6 +34,7 @@ export const STORY = {
           "outro": [
             {
               "speakerId": "faction",
+              "pose": "mec",
               "side": "right",
               "text": "[Placeholder] Bien joué ! Maintenant file au DT de Hyris, ils ont préparé une projection."
             }
@@ -62,18 +64,22 @@ export const STORY = {
             },
             {
               "speakerId": "hyris",
+              "pose": "mec",
               "side": "right",
               "mood": "excited",
               "text": "[Placeholder] Bonsoir tout le monde ! Avant le film, on vous a préparé 45 minutes de blagues pas drôles !"
             },
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] C'est trop. Il faut les arrêter tout de suite."
+              "speakerId": "hyris",
+              "pose": "fille",
+              "side": "left",
+              "text": "[Placeholder] Et on a encore 30 autres jeux de mots en stock !"
             }
           ],
           "outro": [
             {
               "speakerId": "hyris",
+              "pose": "fille",
               "side": "right",
               "text": "[Placeholder] Aïe… okay, on coupe le micro et on lance le générique !"
             }
@@ -140,6 +146,7 @@ export const STORY = {
             },
             {
               "speakerId": "random_asso_1",
+              "pose": "mec",
               "side": "right",
               "mood": "excited",
               "text": "[Placeholder] SIGNE CHEZ {ASSO_RANDOM_1} ! Allez, viens, tu vas adorer ! Tu ne pars pas sans t'inscrire !"
@@ -148,6 +155,7 @@ export const STORY = {
           "outro": [
             {
               "speakerId": "random_asso_1",
+              "pose": "fille",
               "side": "right",
               "text": "[Placeholder] Bon d'accord, on te laisse passer… mais réfléchis-y !"
             }
@@ -219,6 +227,7 @@ export const STORY = {
             },
             {
               "speakerId": "random_asso_2",
+              "pose": "fille",
               "side": "right",
               "mood": "excited",
               "text": "[Placeholder] Hé ! T'es dans le bus de {ASSO_RANDOM_2} ! Allez cul sec, on descend pas tant que t'as pas bu !"
@@ -227,6 +236,7 @@ export const STORY = {
           "outro": [
             {
               "speakerId": "random_asso_2",
+              "pose": "mec",
               "side": "right",
               "text": "[Placeholder] Okay okay, on te laisse tranquille pour la fin du trajet !"
             }
@@ -330,6 +340,7 @@ export const STORY = {
             },
             {
               "speakerId": "faction",
+              "pose": "fille",
               "side": "right",
               "mood": "excited",
               "text": "[Placeholder] HÉÉÉ ! C'est ta famille {ASSO} ! Viens faire nos 12 actis obligatoires tout de suite !"
@@ -338,6 +349,7 @@ export const STORY = {
           "outro": [
             {
               "speakerId": "faction",
+              "pose": "mec",
               "side": "right",
               "text": "[Placeholder] Tu t'échappes pour l'instant… mais on se retrouve ce soir au Nano de fermeture !"
             }
@@ -367,6 +379,7 @@ export const STORY = {
             },
             {
               "speakerId": "faction",
+              "pose": "mec",
               "side": "right",
               "mood": "angry",
               "text": "[Placeholder] Tu croyais te débarrasser de {ASSO} aussi facilement ? Ultime duel de parrainage !"
@@ -375,6 +388,7 @@ export const STORY = {
           "outro": [
             {
               "speakerId": "faction",
+              "pose": "fille",
               "side": "right",
               "text": "[Placeholder] Okay… tu es libre ! L'intégration est officiellement terminée !"
             },
@@ -1140,6 +1154,7 @@ export const STORY = {
             },
             {
               "speakerId": "faux_chigre",
+              "pose": "p4",
               "side": "right",
               "mood": "angry",
               "text": "[Placeholder] Hahaha ! C'est moi, le « vrai » Chigre ! Suis-moi dans le mauvais bâtiment, je connais un raccourci !"
@@ -1155,6 +1170,7 @@ export const STORY = {
           "outro": [
             {
               "speakerId": "faux_chigre",
+              "pose": "p4",
               "side": "right",
               "text": "[Placeholder] Argh… démasqué ! Les autres Faux Chigres auront leur revanche…"
             },

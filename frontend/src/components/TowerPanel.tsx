@@ -337,7 +337,11 @@ export const TowerPanel: React.FC<TowerPanelProps> = ({
         </div>
       )}
 
-      <CardHoldPreview card={previewCard} skillsById={skillsById} />
+      <CardHoldPreview
+        card={previewCard}
+        skillsById={skillsById}
+        onClose={() => setPreviewCard(null)}
+      />
     </>
   );
 };

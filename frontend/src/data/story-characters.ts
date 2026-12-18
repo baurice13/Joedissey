@@ -11,6 +11,8 @@ export interface StoryCharacterDef {
   defaultSide: 'left' | 'right' | 'center';
   /** Personnage humain dessiné en plein-pied (ratio vertical fin) -> agrandi et posé plus bas derrière la boîte */
   tall?: boolean;
+  /** Ne pas retourner en miroir à gauche (ex. Le Chigre qui a déjà ses propres poses gauche/droite) */
+  noFlip?: boolean;
   /** Poses dessinées locales (/ui/...) */
   poses?: Record<string, string>;
   /** Carte du catalogue utilisée en fallback photo tant qu'un portrait dédié n'existe pas */
@@ -116,6 +118,7 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     id: 'chigre',
     name: 'Le Chigre',
     kind: 'cutout',
+    noFlip: true,
     accentColor: '#f6c927',
     defaultSide: 'left',
     poses: {
@@ -249,9 +252,13 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   virginie_marchal: {
     id: 'virginie_marchal',
     name: 'Virginie Marchal',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#f06595',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-fille_2.webp',
+    },
     fallbackCardId: 'BAJ-021',
   },
   reveil: {
@@ -293,25 +300,37 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   crous: {
     id: 'crous',
     name: 'Le CROUS',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#ffa94d',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-mec_1.webp',
+    },
     fallbackCardId: 'BAJ-015',
   },
   sport_cs: {
     id: 'sport_cs',
     name: 'Inscription Sport',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#51cf66',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-fille_1.webp',
+    },
     fallbackCardId: 'BAJ-013',
   },
   ennui: {
     id: 'ennui',
     name: "L'Ennui",
     kind: 'cutout',
+    tall: true,
     accentColor: '#adb5bd',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-mec_1.webp',
+    },
     fallbackCardId: 'BAJ-012',
   },
   annie_leveil: {
@@ -364,17 +383,25 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   pupitres: {
     id: 'pupitres',
     name: 'Les Pupitres',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#fcc419',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-fille_2.webp',
+    },
     fallbackCardId: 'BAJ-009',
   },
   labyrinthe_salle: {
     id: 'labyrinthe_salle',
     name: 'Le Bâtiment',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#adb5bd',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-mec_1.webp',
+    },
     fallbackCardId: 'BAJ-012',
   },
   autre_1a: {
@@ -405,32 +432,48 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     id: 'cacophonie',
     name: 'La Cacophonie',
     kind: 'cutout',
+    tall: true,
     accentColor: '#ff6b6b',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-fille_1.webp',
+    },
     fallbackCardId: 'BAJ-008',
   },
   apero_3dkr: {
     id: 'apero_3dkr',
     name: 'Le 3DKR',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#ff8c42',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-mec_1.webp',
+    },
     fallbackCardId: 'BAJ-019',
   },
   turnup: {
     id: 'turnup',
     name: 'La Piste de Danse',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#da77f2',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-fille_2.webp',
+    },
     fallbackCardId: 'BAJ-020',
   },
   vieux_banda: {
     id: 'vieux_banda',
     name: 'Un Vieux de la Banda',
-    kind: 'photo',
+    kind: 'cutout',
+    tall: true,
     accentColor: '#a9e34b',
     defaultSide: 'right',
+    poses: {
+      default: '/ui/portrait-mec_1.webp',
+    },
     fallbackCardId: 'BAJ-004',
   },
   faux_chigre: {
@@ -440,10 +483,10 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
     accentColor: '#e03131',
     defaultSide: 'right',
     poses: {
+      p4: '/ui/portrait-faux_prophette4.webp',
       p1: '/ui/portrait-faux_prophette1.webp',
       p2: '/ui/portrait-faux_prophette2.webp',
       p3: '/ui/portrait-faux_prophette3.webp',
-      p4: '/ui/portrait-faux_prophette4.webp',
       bb86: '/ui/portrait-faux_prophette_bb86.webp',
     },
     fallbackCardId: 'BAJ-005',

@@ -420,7 +420,11 @@ export const DeckBuilderPanel: React.FC<DeckBuilderPanelProps> = ({
         </div>
       </section>
 
-      <CardHoldPreview card={previewCard} skillsById={skillsById} />
+      <CardHoldPreview
+        card={previewCard}
+        skillsById={skillsById}
+        onClose={() => setPreviewCard(null)}
+      />
     </div>
   );
 };

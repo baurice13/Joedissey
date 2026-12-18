@@ -5,20 +5,25 @@ import { getCardImageUrl } from '../api/serverless';
 interface CardHoldPreviewProps {
   card: CardData | null;
   skillsById: Record<string, SkillDefinition>;
+  onClose?: () => void;
 }
 
 /**
  * Superposition d'aperçu complet (image Full + stats + compétences)
- * affichée tant que le joueur maintient son doigt sur une carte en sélection.
+ * affichée tant que le joueur maintient son doigt sur une carte (ou jusqu'au tap de fermeture).
  */
-export const CardHoldPreview: React.FC<CardHoldPreviewProps> = ({ card, skillsById }) => {
+export const CardHoldPreview: React.FC<CardHoldPreviewProps> = ({ card, skillsById, onClose }) => {
   if (!card) return null;
 
   const active = card.activeSkillId ? skillsById[card.activeSkillId] : null;
   const passive = card.passiveSkillId ? skillsById[card.passiveSkillId] : null;
 
   return (
-    <div className="hold-preview-backdrop" role="tooltip">
+    <div
+      className={`hold-preview-backdrop ${onClose ? 'dismissible' : ''}`}
+      role="tooltip"
+      onClick={() => onClose?.()}
+    >
       <div className="hold-preview-box">
         <div className="hold-preview-img">
           <img src={getCardImageUrl(card.fullPath)} alt={card.name} />
