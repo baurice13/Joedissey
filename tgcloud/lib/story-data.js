@@ -829,24 +829,29 @@ export const STORY = {
           "number": "3-1",
           "title": "Spam Mailing List",
           "speaker": "Outlook",
-          "dialogue": "La Band'à Joe t'a inscrit sur une mailing list de l'enfer : 400 mails par heure, tu tentes de te désabonner !",
+          "dialogue": "100 mails non lus sur Outlook… Noé Perrin t'a spammé 12 000 mails !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Ta boîte mail explose. Notifications en boucle depuis ton inscription à La Band'à Joe."
+              "speakerId": "outlook",
+              "side": "right",
+              "mood": "angry",
+              "text": "🔔 100 mails non lus !"
+            },
+            {
+              "speakerId": "player",
+              "text": "Waouh, mais c'est qui ce Noé Perrin, il m'a envoyé 12 000 mails, je vais devenir fou !"
             },
             {
               "speakerId": "outlook",
               "side": "right",
               "mood": "angry",
-              "text": "[Placeholder] DING ! DING ! DING ! 347 nouveaux messages non lus sur la mailing list ! Bouton « Se désabonner » introuvable !"
+              "text": "🔔 +200 mails !"
             }
           ],
           "outro": [
             {
-              "speakerId": "outlook",
-              "side": "right",
-              "text": "[Placeholder] Règle de filtre créée… tu arrives enfin à lire l'horaire de la première répèt' !"
+              "speakerId": "player",
+              "text": "Putain, j'ai enfin réussi à mettre une règle, ça fait du bien."
             }
           ],
           "enemyStatMult": 1.18,
@@ -865,30 +870,19 @@ export const STORY = {
           "id": "ch3_s2",
           "number": "3-2",
           "title": "Choisir son Instrument",
-          "speaker": "Les Pupitres",
-          "dialogue": "Trompette, saxo, trombone, souba, percus… chaque pupitre essaie de te convaincre !",
+          "speaker": "Le Chigre",
+          "dialogue": "C'est le moment de choisir ton instrument ! Gagne ce combat pour passer le quiz et recevoir ta carte instrument.",
+          "triggersInstrumentQuiz": true,
           "intro": [
             {
               "speakerId": "chigre",
               "pose": "left",
               "side": "left",
-              "text": "[Placeholder] Bienvenue à ta première répèt' ! Avant toute chose, il faut choisir ton instrument."
-            },
-            {
-              "speakerId": "pupitres",
-              "side": "right",
               "mood": "excited",
-              "text": "[Placeholder] Prends un saxo ! Non, viens aux trompettes ! Non, les percus c'est la vie !"
+              "text": "Salut mon pote, c'est le moment de choisir ton instrument ! Je te laisse faire ton choix, bon courage."
             }
           ],
-          "outro": [
-            {
-              "speakerId": "chigre",
-              "pose": "right",
-              "side": "left",
-              "text": "[Placeholder] Très bon choix ! Maintenant… bonne chance pour trouver la salle de musique !"
-            }
-          ],
+          "outro": [],
           "enemyStatMult": 1.2,
           "xpReward": 80,
           "firstClearBoosters": 1,
@@ -905,23 +899,20 @@ export const STORY = {
           "id": "ch3_s3",
           "number": "3-3",
           "title": "Trouver la Salle",
-          "speaker": "Le Bâtiment",
-          "dialogue": "Un vrai labyrinthe de couloirs et d'escaliers : impossible de trouver la salle de musique !",
+          "speaker": "Le Chigre",
+          "dialogue": "Il faut maintenant trouver ta salle de musique en faisant tout le tour de Bouygues !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Tu tournes en rond depuis 25 minutes dans le bâtiment. Tous les couloirs se ressemblent."
-            },
-            {
-              "speakerId": "labyrinthe_salle",
-              "side": "right",
-              "text": "[Placeholder] Salle introuvable. Escalier bloqué. Essaie encore au sous-sol… ou au troisième étage…"
+              "speakerId": "chigre",
+              "pose": "mischievous",
+              "side": "left",
+              "text": "Bon maintenant, il faut que tu trouves ta salle, bon courage ! Je te laisse faire tout le tour de Bouygues."
             }
           ],
           "outro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Tu entends enfin un coup de grosse caisse derrière une porte : tu as trouvé la salle !"
+              "speakerId": "player",
+              "text": "Enfin trouvé la salle !"
             }
           ],
           "enemyStatMult": 1.22,
@@ -940,25 +931,25 @@ export const STORY = {
           "id": "ch3_s4",
           "number": "3-4",
           "title": "Avoir un Instrument",
-          "speaker": "Un Autre 1A",
-          "dialogue": "Il n'y a pas assez d'instruments pour tout le monde : duel avec un autre 1A pour le dernier !",
+          "speaker": "Fille (Salle de musique)",
+          "dialogue": "C'est un instrument pour deux, mais ils sont déjà deux par instrument…",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] L'armoire à instruments est presque vide. Il n'en reste plus qu'un seul."
+              "speakerId": "player",
+              "text": "Bon, j'ai enfin trouvé ma salle, ça fait vraiment beaucoup de bruit ici. Bonjour, est-ce que je pourrais avoir un instrument ?"
             },
             {
               "speakerId": "autre_1a",
+              "pose": "fille",
+              "speakerName": "Fille (Salle de musique)",
               "side": "right",
-              "mood": "angry",
-              "text": "[Placeholder] Hé, je l'ai vu en premier ! Lâche cet étui, c'est moi qui joue ce soir !"
+              "text": "Je suis désolée, c'est un instrument pour deux, mais on est déjà deux par instrument. Peut-être que tu peux aller voir ailleurs ?"
             }
           ],
           "outro": [
             {
-              "speakerId": "autre_1a",
-              "side": "right",
-              "text": "[Placeholder] Okay, tu le mérites… je vais voir s'il reste un triangle au fond du placard."
+              "speakerId": "player",
+              "text": "Bon, j'ai trouvé un triangle dans la E92. Ça fera le taf pour cette répèt'."
             }
           ],
           "enemyStatMult": 1.24,
@@ -978,24 +969,25 @@ export const STORY = {
           "number": "3-5",
           "title": "Apprendre le Morceau",
           "speaker": "La Partition",
-          "dialogue": "Tu n'as jamais joué de musique de ta vie et les notes te semblent être des hiéroglyphes…",
+          "dialogue": "Le tableau de partition est devant toi… et tu n'as jamais fait de musique de ta vie !",
           "intro": [
-            {
-              "speakerId": "narrator",
-              "text": "[Placeholder] On te tend une partition couverte de dièses, de bémols et de doubles-croches."
-            },
             {
               "speakerId": "partition",
               "side": "right",
-              "mood": "excited",
-              "text": "[Placeholder] Tempo 160 ! Contre-temps ! Sol dièse ! Tu n'as jamais fait de solfège ? Dommage !"
+              "text": "♯ 𝄪 ♭ ♪ ♫"
+            },
+            {
+              "speakerId": "player",
+              "text": "Waouh, mais c'est quoi ce truc ? Je comprends rien, c'est quoi un dièse dièse double dièse ? Je sais pas faire de musique moi à la base !"
             }
           ],
           "outro": [
             {
-              "speakerId": "partition",
-              "side": "right",
-              "text": "[Placeholder] Incroyable… tu arrives à sortir trois notes d'affilée presque justes !"
+              "speakerId": "chigre",
+              "pose": "right",
+              "side": "left",
+              "mood": "excited",
+              "text": "Ah mais ça va, tu connais au moins deux notes ! T'inquiète, c'est suffisant. Allez, c'est parti pour la répèt' générale !"
             }
           ],
           "enemyStatMult": 1.26,
@@ -1015,25 +1007,17 @@ export const STORY = {
           "number": "3-6",
           "title": "La Répèt' Générale",
           "speaker": "La Cacophonie",
-          "dialogue": "Tout le monde joue ensemble… et c'est un carnage sonore total !",
+          "dialogue": "Même les anciens de La Band'à Joe ne savent pas jouer… carnage sonore total !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Le chef lance le décompte. Tout le monde attaque en même temps, mais pas sur le même morceau."
-            },
-            {
-              "speakerId": "cacophonie",
-              "side": "right",
-              "mood": "angry",
-              "text": "[Placeholder] POUET ! BWA-CRAC ! BOUM ! Personne n'est en rythme et ça pique les oreilles !"
+              "speakerId": "player",
+              "text": "Waouh, c'est quoi ce bordel ? Même les anciens de La Band'à Joe ne savent pas jouer de la musique. Est-ce qu'on va vraiment apprendre un morceau un jour ?"
             }
           ],
           "outro": [
             {
-              "speakerId": "chigre",
-              "pose": "mischievous",
-              "side": "left",
-              "text": "[Placeholder] Bon, c'était catastrophique… mais c'est l'heure d'aller au 3DKR pour l'apéro !"
+              "speakerId": "player",
+              "text": "Bon, j'ai perdu 12 000 points d'audition. Il faudrait peut-être que je me prenne des boules Quies la prochaine fois."
             }
           ],
           "enemyStatMult": 1.28,
@@ -1056,21 +1040,20 @@ export const STORY = {
           "dialogue": "Direction le 3DKR pour la traditionnelle soirée d'après-répèt' !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] La coloc du 3DKR est déjà pleine à craquer. L'apéro d'après-répèt' bat son plein."
-            },
-            {
               "speakerId": "apero_3dkr",
               "side": "right",
               "mood": "excited",
-              "text": "[Placeholder] Bienvenue au 3DKR ! Tu veux une place sur le canapé ? Il va falloir la gagner !"
+              "text": "Allez, viens au 3DKR, on va s'amuser !"
+            },
+            {
+              "speakerId": "player",
+              "text": "Oh là là, il a l'air bizarre leur plan. J'espère que ça va bien se passer."
             }
           ],
           "outro": [
             {
-              "speakerId": "apero_3dkr",
-              "side": "right",
-              "text": "[Placeholder] Santé ! Le son monte d'un cran : place au turn-up !"
+              "speakerId": "player",
+              "text": "Ah, c'est quoi cet endroit ? Ça a l'air d'être encore plus le bordel qu'en répèt'."
             }
           ],
           "enemyStatMult": 1.3,
@@ -1089,25 +1072,21 @@ export const STORY = {
           "id": "ch3_s8",
           "number": "3-8",
           "title": "Le Turn-Up",
-          "speaker": "La Piste de Danse",
-          "dialogue": "C'est la grosse fête au 3DKR, tout le monde danse à fond !",
+          "speaker": "Mec (3DKR)",
+          "dialogue": "Ils ont mis Hélicoptère à fond : la musique du siècle !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Le salon du 3DKR s'est transformé en boîte de nuit improvisée."
-            },
-            {
               "speakerId": "turnup",
+              "speakerName": "Mec (3DKR)",
               "side": "right",
               "mood": "excited",
-              "text": "[Placeholder] ALLEZ ! Tout le monde au milieu du cercle ! Montre tes meilleurs pas de danse !"
+              "text": "Viens viens, on a mis Hélicoptère, tu vas voir, c'est la musique du siècle ! Viens faire cette choré avec nous !"
             }
           ],
           "outro": [
             {
-              "speakerId": "turnup",
-              "side": "right",
-              "text": "[Placeholder] Quelle énergie ! Tu poses ton verre cinq secondes… mauvaise idée, quelqu'un s'approche."
+              "speakerId": "player",
+              "text": "Bon, je comprends rien à ce qui se passe ici, mais au moins l'alcool est gratuit, c'est déjà ça."
             }
           ],
           "enemyStatMult": 1.32,
@@ -1127,23 +1106,22 @@ export const STORY = {
           "number": "3-9",
           "title": "Le Tunnel d'un Vieux",
           "speaker": "Vieux de la Banda",
-          "dialogue": "Un vieux de la Band'à Joe te coince dans un coin pour un monologue interminable dont tu t'en fous !",
+          "dialogue": "Un vieux de la Band'à Joe te coince dans un coin pour un tunnel interminable !",
           "intro": [
             {
               "speakerId": "vieux_banda",
               "side": "right",
-              "text": "[Placeholder] Ah tu sais, à mon époque en 2019, pendant la tournée de printemps, on avait un souba qui… attends ne pars pas, j'ai pas fini !"
+              "text": "Salut, je t'ai déjà parlé de la fois où j'étais allé jouer de la musique dans le sud de la France et nanani et nanana et blablabla et blablablou…"
             },
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Ça fait 40 minutes. Tu cherches désespérément une porte de sortie."
+              "speakerId": "player",
+              "text": "Waouh, il est en train de me mettre un sale tunnel. Il faut vraiment que je me barre d'ici."
             }
           ],
           "outro": [
             {
-              "speakerId": "vieux_banda",
-              "side": "right",
-              "text": "[Placeholder] Hé mais où tu vas ?! Je ne t'ai même pas raconté l'anecdote du trombone de 2018 !"
+              "speakerId": "player",
+              "text": "Bon, j'ai réussi à le semer dans la masse. Je ne voudrais pas me faire rattraper par ce mec."
             }
           ],
           "enemyStatMult": 1.34,
@@ -1163,25 +1141,31 @@ export const STORY = {
           "number": "3-10",
           "title": "Boss : Le Blackout",
           "speaker": "Faux Chigre",
-          "dialogue": "Tu as trop bu et tu n'arrives plus à retrouver ta chambre… un Faux Chigre surgit pour t'embrouiller !",
+          "dialogue": "Tu commences à voir flou… un Faux Prophète surgit pour t'emmener à la Soucoupe !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] 3h42 du matin. Tu titubes sur le chemin du retour. Le campus tourne dans tous les sens."
+              "speakerId": "player",
+              "text": "Je crois que j'ai beaucoup trop bu. Je commence à voir flou…"
             },
             {
               "speakerId": "faux_chigre",
               "pose": "p4",
               "side": "right",
-              "mood": "angry",
-              "text": "[Placeholder] Hahaha ! C'est moi, le « vrai » Chigre ! Suis-moi dans le mauvais bâtiment, je connais un raccourci !"
+              "mood": "excited",
+              "text": "Salut, c'est moi Le Chigre ! Fais-moi confiance, suis-moi. Je vais t'emmener à un super endroit qui s'appelle la Soucoupe, il s'y passe des choses super."
             },
             {
               "speakerId": "chigre",
               "pose": "left",
               "side": "left",
               "mood": "excited",
-              "text": "[Placeholder] Ne l'écoute pas ! C'est un Faux Chigre, un faux prophète de la religion de la Band'à Joe ! Renvoie-le d'où il vient !"
+              "text": "Ne l'écoute pas, c'est un faux prophète ! Il y en a plein qui traînent dans ces ruelles sombres, c'est super malfamé. Occupe-toi de son cas !"
+            },
+            {
+              "speakerId": "chigre",
+              "pose": "left",
+              "side": "left",
+              "text": "Ne fais jamais confiance à un faux prophète !"
             }
           ],
           "outro": [
@@ -1189,14 +1173,15 @@ export const STORY = {
               "speakerId": "faux_chigre",
               "pose": "p4",
               "side": "right",
-              "text": "[Placeholder] Argh… démasqué ! Les autres Faux Chigres auront leur revanche…"
+              "mood": "angry",
+              "text": "Tu m'as démasqué, mais les prochains vont s'occuper de ton cas. Fais attention à ton cul !"
             },
             {
               "speakerId": "chigre",
               "pose": "mischievous",
               "side": "left",
               "mood": "excited",
-              "text": "[Placeholder] Bien joué ! Tu as survécu à ta première répèt' et décroché la carte Exclusive 👑 La Band'à Joe ! File dormir maintenant !"
+              "text": "Bravo à toi, chef ! Tu ne fais que commencer et cette première répèt', tu l'as réussie avec brio. Je te prédis un futur grandiose !"
             }
           ],
           "enemyStatMult": 1.36,

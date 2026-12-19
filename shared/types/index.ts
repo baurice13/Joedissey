@@ -105,6 +105,7 @@ export interface PlayerStateResponse {
     dailyStoryRuns: number;
     dailyStoryLimit: number;
     storyFaction?: StoryFactionId | null;
+    storyInstrument?: StoryInstrumentId | null;
     isDevAdmin?: boolean;
   };
   boosters: BoosterState;
@@ -175,6 +176,7 @@ export interface PlayStoryResponse {
 }
 
 export type StoryFactionId = 'adr' | 'forum' | 'musics' | 'raid';
+export type StoryInstrumentId = 'trompette' | 'saxo' | 'trombone' | 'souba' | 'percus';
 
 export interface StoryDialogueLine {
   speakerId: string;
@@ -192,6 +194,7 @@ export interface StoryStageDef {
   speaker: string;
   dialogue: string;
   requiresFaction?: boolean;
+  triggersInstrumentQuiz?: boolean;
   intro?: StoryDialogueLine[];
   outro?: StoryDialogueLine[];
   mapPos?: { left: number; top: number };

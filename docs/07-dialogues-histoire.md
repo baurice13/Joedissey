@@ -255,15 +255,112 @@
 
 ---
 
-## Chapitre 3 — La Première Répèt' *(à remplir quand tu veux)*
+## Chapitre 3 — La Première Répèt'
 
-- **3-1 · Spam Mailing List** *(Outlook)* :
-- **3-2 · Choisir son Instrument** *(Le Chigre & Les Pupitres)* :
-- **3-3 · Trouver la Salle** *(Le Bâtiment)* :
-- **3-4 · Avoir un Instrument** *(Un Autre 1A)* :
-- **3-5 · Apprendre le Morceau** *(La Partition)* :
-- **3-6 · La Répèt' Générale** *(La Cacophonie)* :
-- **3-7 · Apéro au 3DKR** *(Le 3DKR)* :
-- **3-8 · Le Turn-Up** *(La Piste de Danse)* :
-- **3-9 · Le Tunnel d'un Vieux** *(Un Vieux de la Banda)* :
-- **3-10 · Boss : Le Blackout** *(Faux Chigre #4 + Le Chigre)* :
+### Stage 3-1 · Spam Mailing List
+
+**Intro :**
+- **Outlook** *(énervé)* : « 🔔 100 mails non lus ! »
+- **Toi (pensée)** : « Waouh, mais c'est qui ce Noé Perrin, il m'a envoyé 12 000 mails, je vais devenir fou ! »
+- **Outlook** *(énervé)* : « 🔔 +200 mails ! »
+
+**Outro :**
+- **Toi (pensée)** : « Putain, j'ai enfin réussi à mettre une règle, ça fait du bien. »
+
+---
+
+### Stage 3-2 · Choisir son Instrument *(+ Mini-quiz instrument + 1 carte offerte)*
+
+**Intro :**
+- **Le Chigre** *(excité)* : « Salut mon pote, c'est le moment de choisir ton instrument ! Je te laisse faire ton choix, bon courage. »
+
+**Fin du combat (1 seule fois par joueur) :**
+- *(→ Mini-quiz rapide pour choisir ton instrument : Trompette / Saxo / Trombone / Souba / Percus → tu reçois ton instrument + 1 carte correspondante offerte, 1 unique fois !)*
+
+---
+
+### Stage 3-3 · Trouver la Salle
+
+**Intro :**
+- **Le Chigre** *(malicieux)* : « Bon maintenant, il faut que tu trouves ta salle, bon courage ! Je te laisse faire tout le tour de Bouygues. »
+
+**Outro :**
+- **Toi (pensée)** : « Enfin trouvé la salle ! »
+
+---
+
+### Stage 3-4 · Avoir un Instrument
+
+**Intro :**
+- **Toi** : « Bon, j'ai enfin trouvé ma salle, ça fait vraiment beaucoup de bruit ici. Bonjour, est-ce que je pourrais avoir un instrument ? »
+- **Fille (Salle de musique)** : « Je suis désolée, c'est un instrument pour deux, mais on est déjà deux par instrument. Peut-être que tu peux aller voir ailleurs ? »
+
+**Outro :**
+- **Toi (pensée)** : « Bon, j'ai trouvé un triangle dans la E92. Ça fera le taf pour cette répèt'. »
+
+---
+
+### Stage 3-5 · Apprendre le Morceau
+
+**Intro :**
+- **La Partition** *(tableau de notes)* : « ♯ 𝄪 ♭ ♪ ♫ »
+- **Toi (pensée)** : « Waouh, mais c'est quoi ce truc ? Je comprends rien, c'est quoi un dièse dièse double dièse ? Je sais pas faire de musique moi à la base ! »
+
+**Outro :**
+- **Le Chigre** *(excité)* : « Ah mais ça va, tu connais au moins deux notes ! T'inquiète, c'est suffisant. Allez, c'est parti pour la répèt' générale ! »
+
+---
+
+### Stage 3-6 · La Répèt' Générale
+
+**Intro :**
+- **Toi (pensée)** : « Waouh, c'est quoi ce bordel ? Même les anciens de La Band'à Joe ne savent pas jouer de la musique. Est-ce qu'on va vraiment apprendre un morceau un jour ? »
+
+**Outro :**
+- **Toi (pensée)** : « Bon, j'ai perdu 12 000 points d'audition. Il faudrait peut-être que je me prenne des boules Quies la prochaine fois. »
+
+---
+
+### Stage 3-7 · Apéro au 3DKR
+
+**Intro :**
+- **Mec (Band'à Joe)** *(excité)* : « Allez, viens au 3DKR, on va s'amuser ! »
+- **Toi (pensée)** : « Oh là là, il a l'air bizarre leur plan. J'espère que ça va bien se passer. »
+
+**Outro :**
+- **Toi (pensée)** : « Ah, c'est quoi cet endroit ? Ça a l'air d'être encore plus le bordel qu'en répèt'. »
+
+---
+
+### Stage 3-8 · Le Turn-Up
+
+**Intro :**
+- **Mec (3DKR)** *(excité)* : « Viens viens, on a mis Hélicoptère, tu vas voir, c'est la musique du siècle ! Viens faire cette choré avec nous ! »
+
+**Outro :**
+- **Toi (pensée)** : « Bon, je comprends rien à ce qui se passe ici, mais au moins l'alcool est gratuit, c'est déjà ça. »
+
+---
+
+### Stage 3-9 · Le Tunnel d'un Vieux
+
+**Intro :**
+- **Un Vieux de la Banda** : « Salut, je t'ai déjà parlé de la fois où j'étais allé jouer de la musique dans le sud de la France et nanani et nanana et blablabla et blablablou… »
+- **Toi (pensée)** : « Waouh, il est en train de me mettre un sale tunnel. Il faut vraiment que je me barre d'ici. »
+
+**Outro :**
+- **Toi (pensée)** : « Bon, j'ai réussi à le semer dans la masse. Je ne voudrais pas me faire rattraper par ce mec. »
+
+---
+
+### Stage 3-10 · Boss : Le Blackout (Faux Chigre #4)
+
+**Intro :**
+- **Toi (pensée)** : « Je crois que j'ai beaucoup trop bu. Je commence à voir flou… »
+- **Faux Chigre (#4)** *(malicieux)* : « Salut, c'est moi Le Chigre ! Fais-moi confiance, suis-moi. Je vais t'emmener à un super endroit qui s'appelle la Soucoupe, il s'y passe des choses super. »
+- **Le Chigre** *(excité)* : « Ne l'écoute pas, c'est un faux prophète ! Il y en a plein qui traînent dans ces ruelles sombres, c'est super malfamé. Occupe-toi de son cas ! »
+- **Le Chigre** : « Ne fais jamais confiance à un faux prophète ! »
+
+**Outro :**
+- **Faux Chigre (#4)** *(énervé)* : « Tu m'as démasqué, mais les prochains vont s'occuper de ton cas. Fais attention à ton cul ! »
+- **Le Chigre** *(excité)* : « Bravo à toi, chef ! Tu ne fais que commencer et cette première répèt', tu l'as réussie avec brio. Je te prédis un futur grandiose ! »

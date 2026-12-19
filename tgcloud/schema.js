@@ -16,6 +16,7 @@ export const users = table('users', {
   pveLevel: integer('pve_level').notNull().default(1),
   dailyStoryRuns: integer('daily_story_runs').notNull().default(0),
   storyFaction: text('story_faction'),
+  storyInstrument: text('story_instrument'),
   dailyTradesCount: integer('daily_trades_count').notNull().default(0),
   dailyRankedCount: integer('daily_ranked_count').notNull().default(0),
   pvpSeasonPoints: integer('pvp_season_points').notNull().default(0),

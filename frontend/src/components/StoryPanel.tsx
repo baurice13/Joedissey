@@ -6,6 +6,7 @@ import type {
   StoryCatalog,
   StoryDialogueLine,
   StoryFactionId,
+  StoryInstrumentId,
   StoryStageDef,
 } from '../../../shared/types';
 import { getCardImageUrl } from '../api/serverless';
@@ -32,6 +33,7 @@ interface StoryPanelProps {
   deck: string[];
   clearedStages: string[];
   storyFaction: StoryFactionId | null;
+  storyInstrument?: StoryInstrumentId | null;
   isDevAdmin?: boolean;
   pveLevel: number;
   pveXp: number;
@@ -41,6 +43,7 @@ interface StoryPanelProps {
   onBack: () => void;
   onGoDeckBuilder: () => void;
   onChooseFaction: (faction: StoryFactionId) => Promise<StoryFactionId>;
+  onOpenInstrumentQuiz?: () => void;
   onLaunchBattle: (stage: StoryStageDef, playerSlots: FormationSlot[]) => Promise<void>;
 }
 
@@ -90,6 +93,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   deck,
   clearedStages,
   storyFaction,
+  storyInstrument = null,
   isDevAdmin = false,
   pveLevel,
   dailyRuns,
@@ -98,6 +102,7 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
   onBack,
   onGoDeckBuilder,
   onChooseFaction,
+  onOpenInstrumentQuiz,
   onLaunchBattle,
 }) => {
   const clearedSet = useMemo(() => new Set(clearedStages), [clearedStages]);
@@ -628,9 +633,28 @@ export const StoryPanel: React.FC<StoryPanelProps> = ({
                       }`
                     : ''}
                   {selectedStage.exclusiveCardId ? ' · 👑 Carte Exclusive' : ''}
+                  {selectedStage.triggersInstrumentQuiz && !storyInstrument
+                    ? ' · 🎺 Quiz Instrument (+1 carte)'
+                    : ''}
                 </span>
               )}
             </div>
+
+            {selectedStage.triggersInstrumentQuiz &&
+              clearedSet.has(selectedStage.id) &&
+              !storyInstrument &&
+              onOpenInstrumentQuiz && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setSelectedStage(null);
+                    onOpenInstrumentQuiz();
+                  }}
+                >
+                  🎺 Faire mon quiz d’instrument (carte offerte !)
+                </button>
+              )}
 
             <div className="story-dialogue">
               <div className="story-dialogue-head">

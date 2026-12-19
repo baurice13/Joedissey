@@ -16,6 +16,7 @@ import type {
   SkillDefinition,
   StoryCatalog,
   StoryFactionId,
+  StoryInstrumentId,
   StoryStageDef,
 } from '../../shared/types';
 import {
@@ -27,6 +28,7 @@ import {
 import { BattleReplayModal, type BattleMode } from './components/BattleReplayModal';
 import { BoosterOpeningModal } from './components/BoosterOpeningModal';
 import { CardTile } from './components/CardTile';
+import { InstrumentQuizModal } from './components/InstrumentQuizModal';
 import { ColocPanel } from './components/ColocPanel';
 import { DeckBuilderPanel } from './components/DeckBuilderPanel';
 import { OnboardingOverlay } from './components/OnboardingOverlay';
@@ -125,8 +127,10 @@ export const App: React.FC = () => {
     rewards?: PlayStoryResponse['rewards'];
     pvpSummary?: { winnerLabel: string; subtitle: string };
     outroStage?: StoryStageDef;
+    openInstrumentQuiz?: boolean;
   } | null>(null);
   const [storyOutroStage, setStoryOutroStage] = useState<StoryStageDef | null>(null);
+  const [showInstrumentQuiz, setShowInstrumentQuiz] = useState(false);
 
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
   const [tokenNotice, setTokenNotice] = useState<string | null>(null);
@@ -433,6 +437,51 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleChooseStoryInstrument = async (
+    instrument: StoryInstrumentId,
+  ): Promise<void> => {
+    setBusyAction(true);
+    setErrorMsg(null);
+    try {
+      const res = await callServerless<{
+        storyInstrument: StoryInstrumentId;
+        rewardCardId: string | null;
+        alreadySet: boolean;
+      }>('chooseStoryInstrument', { instrument });
+      setState((prev) => {
+        if (!prev) return prev;
+        const nextCollection = { ...prev.collection };
+        if (res.rewardCardId) {
+          nextCollection[res.rewardCardId] = (nextCollection[res.rewardCardId] || 0) + 1;
+        }
+        return {
+          ...prev,
+          user: { ...prev.user, storyInstrument: res.storyInstrument },
+          collection: nextCollection,
+          uniqueOwned: Object.keys(nextCollection).length,
+          totalCopies: Object.values(nextCollection).reduce((a, b) => a + b, 0),
+        };
+      });
+      setShowInstrumentQuiz(false);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'OUTSIDE_TELEGRAM') {
+        setState((prev) =>
+          prev
+            ? {
+                ...prev,
+                user: { ...prev.user, storyInstrument: instrument },
+              }
+            : prev,
+        );
+        setShowInstrumentQuiz(false);
+        return;
+      }
+      throw err;
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
   const handleLaunchStoryBattle = async (
     stage: StoryStageDef,
     playerSlots: FormationSlot[],
@@ -451,6 +500,10 @@ export const App: React.FC = () => {
         rewards: res.rewards,
         outroStage:
           res.rewards.firstClear && stage.outro && stage.outro.length > 0 ? stage : undefined,
+        openInstrumentQuiz:
+          res.battle.winner === 'player' &&
+          Boolean(stage.triggersInstrumentQuiz) &&
+          !state?.user.storyInstrument,
       });
       setState((prev) => {
         if (!prev) return prev;
@@ -1066,6 +1119,7 @@ export const App: React.FC = () => {
               deck={state.deck}
               clearedStages={state.clearedStages}
               storyFaction={state.user.storyFaction || null}
+              storyInstrument={state.user.storyInstrument || null}
               isDevAdmin={Boolean(state.user.isDevAdmin)}
               pveLevel={state.user.pveLevel}
               pveXp={state.user.pveXp}
@@ -1078,6 +1132,7 @@ export const App: React.FC = () => {
                 setBureauSubTab('deck');
               }}
               onChooseFaction={handleChooseStoryFaction}
+              onOpenInstrumentQuiz={() => setShowInstrumentQuiz(true)}
               onLaunchBattle={handleLaunchStoryBattle}
             />
           )}
@@ -1409,11 +1464,24 @@ export const App: React.FC = () => {
           skillsById={catalog.skills}
           onClose={() => {
             const outro = activeBattle.outroStage || null;
+            const shouldOpenQuiz = Boolean(activeBattle.openInstrumentQuiz);
             setActiveBattle(null);
             if (outro) {
               setStoryOutroStage(outro);
+            } else if (shouldOpenQuiz) {
+              setShowInstrumentQuiz(true);
             }
           }}
+        />
+      )}
+
+      {/* Mini-quiz unique d'instrument après victoire sur le Stage 3-2 */}
+      {showInstrumentQuiz && !state?.user.storyInstrument && (
+        <InstrumentQuizModal
+          cardsById={CARDS_BY_ID}
+          busy={busyAction}
+          onConfirmInstrument={handleChooseStoryInstrument}
+          onCancel={() => setShowInstrumentQuiz(false)}
         />
       )}
 
