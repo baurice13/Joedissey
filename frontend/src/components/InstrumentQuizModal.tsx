@@ -6,88 +6,152 @@ interface InstrumentMeta {
   id: StoryInstrumentId;
   name: string;
   emoji: string;
-  tagline: string;
   cardId: string;
   accentColor: string;
 }
 
 export const STORY_INSTRUMENTS: Record<StoryInstrumentId, InstrumentMeta> = {
-  trompette: {
-    id: 'trompette',
-    name: 'Trompette',
-    emoji: '🎺',
-    tagline: 'Aigu, brillant et impossible à ignorer !',
-    cardId: 'BAJ-010',
-    accentColor: '#ffd43b',
-  },
-  saxo: {
-    id: 'saxo',
-    name: 'Saxophone',
+  tenor: {
+    id: 'tenor',
+    name: 'Le Saxophone Ténor',
     emoji: '🎷',
-    tagline: 'Groove, solos stylés et bonne humeur !',
     cardId: 'BAJ-011',
     accentColor: '#ff922b',
   },
-  trombone: {
-    id: 'trombone',
-    name: 'Trombone',
-    emoji: '🎵',
-    tagline: 'Glissandos puissants et ambiance de feu !',
-    cardId: 'BAJ-013',
-    accentColor: '#748ffc',
+  alto: {
+    id: 'alto',
+    name: 'Le Saxophone Alto',
+    emoji: '🎷',
+    cardId: 'BAJ-011',
+    accentColor: '#ffa94d',
   },
-  souba: {
-    id: 'souba',
-    name: 'Soubassophone',
+  baryton: {
+    id: 'baryton',
+    name: 'Le Saxophone Baryton',
+    emoji: '🎷',
+    cardId: 'BAJ-011',
+    accentColor: '#cc5de8',
+  },
+  trompette: {
+    id: 'trompette',
+    name: 'La Trompette',
+    emoji: '🎺',
+    cardId: 'BAJ-010',
+    accentColor: '#ffd43b',
+  },
+  euphonium: {
+    id: 'euphonium',
+    name: "L'Euphonium",
     emoji: '📯',
-    tagline: 'Basses lourdes qui font vibrer tout le campus !',
+    cardId: 'BAJ-015',
+    accentColor: '#4dabf7',
+  },
+  soubasophone: {
+    id: 'soubasophone',
+    name: 'Le Soubasophone',
+    emoji: '📯',
     cardId: 'BAJ-009',
     accentColor: '#51cf66',
   },
-  percus: {
-    id: 'percus',
-    name: 'Percussions',
+  trombone: {
+    id: 'trombone',
+    name: 'Le Trombone',
+    emoji: '🎵',
+    cardId: 'BAJ-013',
+    accentColor: '#748ffc',
+  },
+  percussions: {
+    id: 'percussions',
+    name: 'Les Percussions',
     emoji: '🥁',
-    tagline: 'Le cœur du tempo et du vacarme !',
     cardId: 'BAJ-008',
     accentColor: '#ff6b6b',
   },
 };
 
-const INSTRUMENT_LIST: StoryInstrumentId[] = ['trompette', 'saxo', 'trombone', 'souba', 'percus'];
+const INSTRUMENT_LIST: StoryInstrumentId[] = [
+  'tenor',
+  'alto',
+  'baryton',
+  'trompette',
+  'euphonium',
+  'soubasophone',
+  'trombone',
+  'percussions',
+];
 
 const QUIZ_QUESTIONS: Array<{
   prompt: string;
-  options: Array<{ label: string; instrument: StoryInstrumentId }>;
+  options: Array<{ label: string; points: [StoryInstrumentId, StoryInstrumentId] }>;
 }> = [
   {
-    prompt: 'En fanfare, quel rôle tu te vois jouer ?',
+    prompt: 'Ton cocktail préféré ;)',
     options: [
-      { label: 'Mener la mélodie bien fort devant tout le monde', instrument: 'trompette' },
-      { label: 'Placer des riffs ultra groovy au milieu', instrument: 'saxo' },
-      { label: 'Faire vibrer les vitres avec les grosses basses', instrument: 'souba' },
-      { label: 'Taper fort et donner le rythme à toute la bande', instrument: 'percus' },
+      { label: 'Le whisky CACA', points: ['trompette', 'tenor'] },
+      { label: 'Un bon rhum arrangé', points: ['percussions', 'alto'] },
+      { label: 'Le Tek PAF', points: ['trombone', 'soubasophone'] },
+      { label: 'Une bonne vieille 8.6', points: ['baryton', 'euphonium'] },
     ],
   },
   {
-    prompt: 'Ton niveau en solfège aujourd’hui ?',
+    prompt: 'Ton bruit préféré ?',
     options: [
-      { label: 'Je ne sais pas lire une note mais j’ai du souffle', instrument: 'trombone' },
-      { label: 'Je connais do, ré, mi… ça suffit non ?', instrument: 'saxo' },
-      { label: 'Pas besoin de notes si je tape en rythme !', instrument: 'percus' },
-      { label: 'Je veux juste faire le plus de bruit possible', instrument: 'trompette' },
+      { label: 'Une craie bien stridente sur un tableau', points: ['trompette', 'alto'] },
+      { label: 'Eheh un pet eheh prout', points: ['soubasophone', 'euphonium'] },
+      { label: 'Un 440 Hz des familles', points: ['trombone', 'tenor'] },
+      { label: 'Des coups sourds sur une poubelle', points: ['percussions', 'baryton'] },
     ],
   },
   {
-    prompt: 'Dernière question du Chigre : tu préfères porter quoi en tournée ?',
+    prompt: 'Ton endroit rêvé pour un mariage',
     options: [
-      { label: 'Un truc énorme sur l’épaule pour imposer le respect', instrument: 'souba' },
-      { label: 'Un instrument à coulisse qui envoie du lourd', instrument: 'trombone' },
-      { label: 'Un truc léger pour danser en jouant', instrument: 'trompette' },
-      { label: 'Une grosse caisse pour réveiller tout le quartier', instrument: 'percus' },
+      { label: 'Gare du Nord', points: ['baryton', 'tenor'] },
+      { label: 'Barbès - Rochechouart', points: ['trombone', 'soubasophone'] },
+      { label: 'Châtelet - Les Halles', points: ['percussions', 'trompette'] },
+      { label: 'Montparnasse - Bienvenüe', points: ['alto', 'euphonium'] },
+    ],
+  },
+  {
+    prompt: "Ton repas d'étudiant classique",
+    options: [
+      { label: 'Des pâtes au pesto (boring)', points: ['euphonium', 'alto'] },
+      { label: 'Monster, Doliprane, 8.6', points: ['baryton', 'percussions'] },
+      { label: 'Travail, Famille, Patrie', points: ['tenor', 'soubasophone'] },
+      { label: 'Le mode mixolydien bémol 9 bémol 13', points: ['trombone', 'trompette'] },
+    ],
+  },
+  {
+    prompt: 'Ton animal totem',
+    options: [
+      { label: 'Le ratel', points: ['trompette', 'baryton'] },
+      { label: "L'âne", points: ['tenor', 'soubasophone'] },
+      { label: "L'humain", points: ['percussions', 'trombone'] },
+      { label: 'Le dragon', points: ['alto', 'euphonium'] },
+    ],
+  },
+  {
+    prompt: 'Ton objet du quotidien préféré',
+    options: [
+      { label: "Les fusils d'assaut", points: ['percussions', 'baryton'] },
+      { label: 'La table de gynécologie', points: ['tenor', 'soubasophone'] },
+      { label: "L'uranium enrichi", points: ['euphonium', 'alto'] },
+      { label: 'Un violon Stradivarius', points: ['trombone', 'trompette'] },
     ],
   },
 ];
+
+function createEmptyScores(): Record<StoryInstrumentId, number> {
+  return {
+    tenor: 0,
+    alto: 0,
+    baryton: 0,
+    trompette: 0,
+    euphonium: 0,
+    soubasophone: 0,
+    trombone: 0,
+    percussions: 0,
+  };
+}
 
 interface InstrumentQuizModalProps {
   cardsById: Record<string, CardData>;
@@ -103,13 +167,7 @@ export const InstrumentQuizModal: React.FC<InstrumentQuizModalProps> = ({
   onCancel,
 }) => {
   const [step, setStep] = useState(0);
-  const [scores, setScores] = useState<Record<StoryInstrumentId, number>>({
-    trompette: 0,
-    saxo: 0,
-    trombone: 0,
-    souba: 0,
-    percus: 0,
-  });
+  const [scores, setScores] = useState<Record<StoryInstrumentId, number>>(createEmptyScores);
   const [resultInstrument, setResultInstrument] = useState<StoryInstrumentId | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -120,8 +178,10 @@ export const InstrumentQuizModal: React.FC<InstrumentQuizModalProps> = ({
     return tied[Math.floor(Math.random() * tied.length)] || 'trompette';
   };
 
-  const handleAnswer = (inst: StoryInstrumentId) => {
-    const nextScores = { ...scores, [inst]: scores[inst] + 1 };
+  const handleAnswer = (points: [StoryInstrumentId, StoryInstrumentId]) => {
+    const nextScores = { ...scores };
+    nextScores[points[0]] = (nextScores[points[0]] || 0) + 1;
+    nextScores[points[1]] = (nextScores[points[1]] || 0) + 1;
     setScores(nextScores);
     if (step + 1 < QUIZ_QUESTIONS.length) {
       setStep(step + 1);
@@ -152,7 +212,7 @@ export const InstrumentQuizModal: React.FC<InstrumentQuizModalProps> = ({
     <div className="modal-backdrop" style={{ zIndex: 74 }} onClick={() => !busy && onCancel()}>
       <div className="modal-box pcs-quiz-box" onClick={(e) => e.stopPropagation()}>
         <div className="panel-header" style={{ marginBottom: 4 }}>
-          <h3 className="panel-title">🎺 Choisis ton Instrument</h3>
+          <h3 className="panel-title">🎷 Quel instrument es-tu ?</h3>
           <button
             type="button"
             className="close-icon-btn"
@@ -173,11 +233,11 @@ export const InstrumentQuizModal: React.FC<InstrumentQuizModalProps> = ({
             <div className="pcs-quiz-options">
               {currentQuestion.options.map((opt) => (
                 <button
-                  key={`${step}-${opt.instrument}-${opt.label}`}
+                  key={`${step}-${opt.label}`}
                   type="button"
                   className="pcs-quiz-option"
                   disabled={busy}
-                  onClick={() => handleAnswer(opt.instrument)}
+                  onClick={() => handleAnswer(opt.points)}
                 >
                   {opt.label}
                 </button>
@@ -191,7 +251,7 @@ export const InstrumentQuizModal: React.FC<InstrumentQuizModalProps> = ({
               disabled={busy}
               onClick={handleRandom}
             >
-              🎲 Tirer un instrument au hasard
+              🎲 Tirer au hasard
             </button>
           </>
         ) : (
@@ -207,7 +267,6 @@ export const InstrumentQuizModal: React.FC<InstrumentQuizModalProps> = ({
               >
                 {meta.name}
               </div>
-              <div className="pcs-quiz-tagline">{meta.tagline}</div>
 
               {rewardCard && (
                 <div className="instrument-reward-card">
@@ -234,7 +293,7 @@ export const InstrumentQuizModal: React.FC<InstrumentQuizModalProps> = ({
                 disabled={busy}
                 onClick={() => void handleAccept()}
               >
-                {busy ? 'Récupération…' : `Récupérer ma carte ${meta.name} ▸`}
+                {busy ? 'Récupération…' : `Récupérer ma carte ▸`}
               </button>
             </div>
           )

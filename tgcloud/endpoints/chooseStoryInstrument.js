@@ -5,10 +5,13 @@ import { getOrCreateSyncedUser, grantCardsToUser, requireTelegramUser } from '..
 
 const INSTRUMENT_REWARD_CARD = {
   trompette: 'BAJ-010',
-  saxo: 'BAJ-011',
+  tenor: 'BAJ-011',
+  alto: 'BAJ-011',
+  baryton: 'BAJ-011',
   trombone: 'BAJ-013',
-  souba: 'BAJ-009',
-  percus: 'BAJ-008',
+  euphonium: 'BAJ-015',
+  soubasophone: 'BAJ-009',
+  percussions: 'BAJ-008',
 };
 
 const VALID_INSTRUMENTS = Object.keys(INSTRUMENT_REWARD_CARD);

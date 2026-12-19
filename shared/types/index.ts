@@ -176,7 +176,15 @@ export interface PlayStoryResponse {
 }
 
 export type StoryFactionId = 'adr' | 'forum' | 'musics' | 'raid';
-export type StoryInstrumentId = 'trompette' | 'saxo' | 'trombone' | 'souba' | 'percus';
+export type StoryInstrumentId =
+  | 'tenor'
+  | 'alto'
+  | 'baryton'
+  | 'trompette'
+  | 'euphonium'
+  | 'soubasophone'
+  | 'trombone'
+  | 'percussions';
 
 export interface StoryDialogueLine {
   speakerId: string;
