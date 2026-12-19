@@ -139,18 +139,119 @@
 
 ---
 
-## Chapitre 2 — Les Premiers Jours *(à remplir quand tu veux)*
+## Chapitre 2 — Les Premiers Jours
 
-- **2-1 · Amphi d'Intégration** *(Virginie Marchal)* :
-- **2-2 · Premier Réveil 7h00** *(Ton Réveil)* :
-- **2-3 · L'Amphi est Plein** *(Amphi Plein)* :
-- **2-4 · Premier Cours de CIP** *(John Cagnol)* :
-- **2-5 · Le CROUS** *(Le CROUS)* :
-- **2-6 · Le Cours de Sport** *(Inscription Sport)* :
-- **2-7 · Le Cours de Langue** *(L'Ennui)* :
-- **2-8 · APP / API** *(Annie Leveil)* :
-- **2-9 · L'Admin de CS** *(Aline Faes)* :
-- **2-10 · Boss : Soubiran** *(Soubiran)* :
+### Stage 2-1 · Premier Réveil 7h00 *(inversé avec l'Amphi)*
+
+**Intro :**
+- **Ton Réveil (7h00)** *(énervé)* : « Hé, réveille-toi petit enculé, il est 7h du matin ! »
+- **Toi (pensée)** : « Waouh, il est beaucoup trop tôt pour se réveiller pour aller en cours, c'est quoi cette dinguerie ? »
+- **Ton Réveil (7h00)** *(énervé)* : « Allez, faut aller en amphi, bouge ton cul ! »
+
+**Outro :**
+- **Ton Réveil (7h00)** : « Oh putain, tu n'étais pas obligé de me casser la gueule… »
+
+---
+
+### Stage 2-2 · Amphi d'Intégration
+
+**Intro :**
+- **Virginie Marchal** : « Blablablablabla… »
+- **Toi (pensée)** : « Oh putain, ça fait 8h que je suis là, il faut vraiment que je me barre de cet endroit de con. »
+
+**Outro :**
+- **Virginie Marchal** : « Tous les cours sont obligatoires, j'espère vous y voir à tous ! »
+
+---
+
+### Stage 2-3 · L'Amphi est Plein
+
+**Intro :**
+- **Toi (pensée)** : « Oh là là, ça fait 15 minutes que j'essaie de trouver l'amphi 336. J'espère qu'il restera une place. »
+- **Fille (Amphi Plein)** : « Hé non, il n'y a aucune place de dispo, je suis désolée. Je suis déjà assise par terre. Peut-être que tu peux aller dans le couloir ? »
+
+**Outro :**
+- **Toi (pensée)** : « Bon, je crois que je vais rentrer chez moi, ce sera plus simple. »
+
+---
+
+### Stage 2-4 · Premier Cours de CIP
+
+**Intro :**
+- **Toi (pensée)** : « Putain, je me suis encore perdu dans Centrale. J'espère que c'est pas grave, j'ai cours de CIP avec Cagnol, il est peut-être gentil. »
+- **John Cagnol** *(énervé)* : « Hé, pas une minute de retard autorisée dans mon cours, casse-toi petit enfoiré ! »
+- **Toi (pensée)** : « Waouh, mais il est fou ce mec ! »
+
+**Outro :**
+- **Toi (pensée)** : « J'espère que tous les profs ne sont pas comme ça… »
+
+---
+
+### Stage 2-5 · Le CROUS
+
+**Intro :**
+- **Toi (pensée)** : « Bon, premier jour au CROUS. Ça fait 6 heures que j'attends dans la file d'attente, j'espère qu'il restera au moins quelque chose à manger. Heureusement que le CROUS est à 1 euro. »
+
+**Outro :**
+- **Toi (pensée)** : « Bon, bah j'ai eu trois haricots. Ça valait bel et bien 1 euro. »
+
+---
+
+### Stage 2-6 · Le Cours de Sport
+
+**Intro :**
+- **Toi (pensée)** : « Putain, j'ai oublié de faire le tour des assos sportives. J'espère qu'il reste de la place dans un sport bien. »
+- **Fille (Inscription Sport)** : « Salut, je suis désolée, il n'y a plus de place en escalade ni en ping-pong. Donc tu vas faire cardio-training, tu vas voir c'est super ! »
+
+**Outro :**
+- **Toi (pensée)** : « What, mais c'est quoi ça cardio-training ? Est-ce que c'est vraiment un sport ? »
+
+---
+
+### Stage 2-7 · Le Cours de Langue
+
+**Intro :**
+- **Prof d'Anglais** : « Good morning everyone, today we will review irregular verbs for two hours… »
+- **Toi (pensée)** : « Waouh, je sens que ce cours va être long… »
+
+**Outro :**
+- **Toi (pensée)** : « Putain, je viens de me réveiller d'1h32 de sieste. J'espère que je n'ai rien raté dans ce cours. »
+
+---
+
+### Stage 2-8 · APP / API
+
+**Intro :**
+- **Annie Leveil** *(excité)* : « Coucou ! Aujourd'hui, on va faire une tour de chamallows et jeter un œuf par la fenêtre. Mais attention, c'est vraiment le cours le plus important de CentraleSupélec, donc j'espère que vous n'allez pas le rater ! »
+
+**Outro :**
+- **Toi (pensée)** : « J'ai pas compris comment jeter un œuf par la fenêtre allait me transformer en ingénieur. Je me demande bien à quoi sert cette formation. »
+
+---
+
+### Stage 2-9 · L'Admin de CS
+
+**Intro :**
+- **Toi (pensée)** : « Putain, il y a eu un problème dans mon inscription à CS, on m'a dit d'aller voir l'admin. J'espère qu'ils sont sympas. »
+- **Aline Faes** : « Bonjour. Envoie-moi un mail pour prendre rendez-vous. Je ne peux pas prendre un rendez-vous avec toi maintenant. »
+- **Toi (pensée)** : « Mais je ne comprends pas, je suis déjà là en physique avec elle… »
+- **Aline Faes** : « Normalement, je réponds à ton mail dans les deux semaines qui viennent et tu auras peut-être ton rendez-vous dans deux mois. Donc en vrai, on est plutôt rapides ici. »
+
+**Outro :**
+- **Toi (pensée)** : « Je me demande bien si elle paye ses impôts deux ans après, vu comment elle est tout le temps en retard. »
+
+---
+
+### Stage 2-10 · Boss : Soubi
+
+**Intro :**
+- **Soubi** *(excité)* : « Salut jeune, c'est le boss de CentraleSupélec ! »
+- **Toi** : « Bonjour monsieur le directeur, je me posais une question sur ma vie associative : je n'arrive pas à trouver quelle asso je vais prendre, vous me conseillez quoi ? »
+- **Soubi** *(excité)* : « Ah mais j'adore La Band'à Joe, c'est vraiment la meilleure asso de CentraleSupélec ! »
+
+**Outro :**
+- **Le Chigre** *(malicieux)* : « Eh mec, t'es complètement fou, faut pas abuser sur la boisson ! Tu crois vraiment que Soubi allait te recommander La Band'à Joe ? »
+- **Le Chigre** *(excité)* : « Eh, viens en répèt', c'est l'heure ! »
 
 ---
 

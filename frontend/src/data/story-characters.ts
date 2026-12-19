@@ -330,7 +330,7 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   },
   ennui: {
     id: 'ennui',
-    name: "L'Ennui",
+    name: "Prof d'Anglais",
     kind: 'cutout',
     tall: true,
     accentColor: '#adb5bd',
@@ -366,7 +366,7 @@ export const STORY_CHARACTERS: Record<string, StoryCharacterDef> = {
   },
   soubiran: {
     id: 'soubiran',
-    name: 'Soubiran (Directeur)',
+    name: 'Soubi',
     kind: 'cutout',
     tall: true,
     accentColor: '#ffd43b',

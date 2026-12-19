@@ -433,66 +433,35 @@ export const STORY = {
         {
           "id": "ch2_s1",
           "number": "2-1",
-          "title": "Amphi d'Intégration",
-          "speaker": "Virginie Marchal",
-          "dialogue": "Premier grand amphi officiel : Virginie Marchal enchaîne les consignes sans jamais s'arrêter…",
-          "intro": [
-            {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Grand amphi de rentrée à CentraleSupélec. Tout le monde essaie de rester concentré."
-            },
-            {
-              "speakerId": "virginie_marchal",
-              "side": "right",
-              "mood": "excited",
-              "text": "[Placeholder] Bonjour à tous ! Asseyez-vous bien droits, sortez de quoi noter, j'ai 140 slides de règlement intérieur à lire mot pour mot !"
-            }
-          ],
-          "outro": [
-            {
-              "speakerId": "virginie_marchal",
-              "side": "right",
-              "text": "[Placeholder] Bien, la séance est levée ! Rendez-vous demain matin très tôt !"
-            }
-          ],
-          "enemyStatMult": 1.0,
-          "xpReward": 55,
-          "firstClearBoosters": 1,
-          "exclusiveCardId": null,
-          "enemySlots": [
-            { "cardId": "BAJ-017", "row": "front" },
-            { "cardId": "BAJ-012", "row": "front" },
-            { "cardId": "BAJ-014", "row": "back" },
-            { "cardId": "BAJ-010", "row": "back" },
-            { "cardId": "BAJ-015", "row": "back" }
-          ]
-        },
-        {
-          "id": "ch2_s2",
-          "number": "2-2",
           "title": "Premier Réveil 7h00",
           "speaker": "Ton Réveil",
           "dialogue": "7h00 pile. La sonnerie retentit et chaque fibre de ton corps refuse de quitter le lit.",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Il fait encore nuit dehors. Il est 7h00 du matin."
+              "speakerId": "reveil",
+              "side": "right",
+              "mood": "angry",
+              "text": "Hé, réveille-toi petit enculé, il est 7h du matin !"
+            },
+            {
+              "speakerId": "player",
+              "text": "Waouh, il est beaucoup trop tôt pour se réveiller pour aller en cours, c'est quoi cette dinguerie ?"
             },
             {
               "speakerId": "reveil",
               "side": "right",
               "mood": "angry",
-              "text": "[Placeholder] BIP ! BIP ! BIP ! C'est l'heure ! Lève-toi ou tu vas rater ton premier cours !"
+              "text": "Allez, faut aller en amphi, bouge ton cul !"
             }
           ],
           "outro": [
             {
               "speakerId": "reveil",
               "side": "right",
-              "text": "[Placeholder] *Clic*… Okay, tu es debout. File vite à l'amphi !"
+              "text": "Oh putain, tu n'étais pas obligé de me casser la gueule…"
             }
           ],
-          "enemyStatMult": 1.02,
+          "enemyStatMult": 1.0,
           "xpReward": 55,
           "firstClearBoosters": 1,
           "exclusiveCardId": null,
@@ -505,27 +474,63 @@ export const STORY = {
           ]
         },
         {
-          "id": "ch2_s3",
-          "number": "2-3",
-          "title": "L'Amphi est Plein",
-          "speaker": "Amphi Plein",
-          "dialogue": "Tu arrives dans l'amphi : plus une seule place libre, il faut négocier un siège !",
+          "id": "ch2_s2",
+          "number": "2-2",
+          "title": "Amphi d'Intégration",
+          "speaker": "Virginie Marchal",
+          "dialogue": "Premier grand amphi officiel : Virginie Marchal parle depuis 8 heures sans s'arrêter…",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Toutes les rangées sont pleines à craquer. Des sacs posés sur les rares chaises vides."
+              "speakerId": "virginie_marchal",
+              "side": "right",
+              "text": "Blablablablabla…"
             },
             {
-              "speakerId": "amphi_plein",
-              "side": "right",
-              "text": "[Placeholder] Désolé, cette place est prise… celle-là aussi… et celle du fond c'est pour un pote qui arrive dans 20 minutes !"
+              "speakerId": "player",
+              "text": "Oh putain, ça fait 8h que je suis là, il faut vraiment que je me barre de cet endroit de con."
             }
           ],
           "outro": [
             {
+              "speakerId": "virginie_marchal",
+              "side": "right",
+              "mood": "excited",
+              "text": "Tous les cours sont obligatoires, j'espère vous y voir à tous !"
+            }
+          ],
+          "enemyStatMult": 1.02,
+          "xpReward": 55,
+          "firstClearBoosters": 1,
+          "exclusiveCardId": null,
+          "enemySlots": [
+            { "cardId": "BAJ-017", "row": "front" },
+            { "cardId": "BAJ-012", "row": "front" },
+            { "cardId": "BAJ-014", "row": "back" },
+            { "cardId": "BAJ-010", "row": "back" },
+            { "cardId": "BAJ-015", "row": "back" }
+          ]
+        },
+        {
+          "id": "ch2_s3",
+          "number": "2-3",
+          "title": "L'Amphi est Plein",
+          "speaker": "Amphi Plein",
+          "dialogue": "Tu arrives dans l'amphi 336 : plus une seule place libre, même par terre !",
+          "intro": [
+            {
+              "speakerId": "player",
+              "text": "Oh là là, ça fait 15 minutes que j'essaie de trouver l'amphi 336. J'espère qu'il restera une place."
+            },
+            {
               "speakerId": "amphi_plein",
               "side": "right",
-              "text": "[Placeholder] Bon d'accord, on se décale un peu, tu peux t'asseoir là !"
+              "text": "Hé non, il n'y a aucune place de dispo, je suis désolée. Je suis déjà assise par terre. Peut-être que tu peux aller dans le couloir ?"
+            }
+          ],
+          "outro": [
+            {
+              "speakerId": "player",
+              "text": "Bon, je crois que je vais rentrer chez moi, ce sera plus simple."
             }
           ],
           "enemyStatMult": 1.04,
@@ -545,24 +550,27 @@ export const STORY = {
           "number": "2-4",
           "title": "Premier Cours de CIP",
           "speaker": "John Cagnol",
-          "dialogue": "Tu ouvres la porte du cours de CIP en retard… et John Cagnol te fixe depuis l'estrade.",
+          "dialogue": "Tu ouvres la porte du cours de CIP en retard… et John Cagnol te tombe dessus.",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] La porte de la salle grince. Tout le monde se retourne vers toi."
+              "speakerId": "player",
+              "text": "Putain, je me suis encore perdu dans Centrale. J'espère que c'est pas grave, j'ai cours de CIP avec Cagnol, il est peut-être gentil."
             },
             {
               "speakerId": "john_cagnol",
               "side": "right",
               "mood": "angry",
-              "text": "[Placeholder] Ah ! Quelle bonne surprise ! On arrive en retard au tout premier cours de CIP ? Expliquez-moi ça !"
+              "text": "Hé, pas une minute de retard autorisée dans mon cours, casse-toi petit enfoiré !"
+            },
+            {
+              "speakerId": "player",
+              "text": "Waouh, mais il est fou ce mec !"
             }
           ],
           "outro": [
             {
-              "speakerId": "john_cagnol",
-              "side": "right",
-              "text": "[Placeholder] Très bien, asseyez-vous… mais la prochaine fois, soyez à l'heure !"
+              "speakerId": "player",
+              "text": "J'espère que tous les profs ne sont pas comme ça…"
             }
           ],
           "enemyStatMult": 1.05,
@@ -581,25 +589,18 @@ export const STORY = {
           "id": "ch2_s5",
           "number": "2-5",
           "title": "Le CROUS",
-          "speaker": "File du CROUS",
-          "dialogue": "12h15 au CROUS : une file interminable pour attraper le dernier plat chaud !",
+          "speaker": "Le CROUS",
+          "dialogue": "6 heures de queue au CROUS pour un repas à 1 euro…",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Midi pile. Le CROUS est pris d'assaut, les plateaux s'entrechoquent."
-            },
-            {
-              "speakerId": "crous",
-              "side": "right",
-              "mood": "excited",
-              "text": "[Placeholder] Il ne reste presque plus de frites ! Avancez, badgez votre carte Izly, pas le temps de réfléchir !"
+              "speakerId": "player",
+              "text": "Bon, premier jour au CROUS. Ça fait 6 heures que j'attends dans la file d'attente, j'espère qu'il restera au moins quelque chose à manger. Heureusement que le CROUS est à 1 euro."
             }
           ],
           "outro": [
             {
-              "speakerId": "crous",
-              "side": "right",
-              "text": "[Placeholder] Et voilà ton plateau ! Bon appétit !"
+              "speakerId": "player",
+              "text": "Bon, bah j'ai eu trois haricots. Ça valait bel et bien 1 euro."
             }
           ],
           "enemyStatMult": 1.07,
@@ -619,24 +620,23 @@ export const STORY = {
           "number": "2-6",
           "title": "Le Cours de Sport",
           "speaker": "Inscription Sport",
-          "dialogue": "Ouverture des inscriptions au sport : tout le monde se rue sur les mêmes créneaux !",
+          "dialogue": "Tu as oublié le tour des assos sportives : plus aucune place en escalade ni en ping-pong !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Il faut choisir son sport pour le semestre avant que les créneaux soient complets."
+              "speakerId": "player",
+              "text": "Putain, j'ai oublié de faire le tour des assos sportives. J'espère qu'il reste de la place dans un sport bien."
             },
             {
               "speakerId": "sport_cs",
               "side": "right",
               "mood": "excited",
-              "text": "[Placeholder] Escalade complet ! Foot complet ! Il ne reste plus que natation à 7h30… sauf si tu prouves ta motivation !"
+              "text": "Salut, je suis désolée, il n'y a plus de place en escalade ni en ping-pong. Donc tu vas faire cardio-training, tu vas voir c'est super !"
             }
           ],
           "outro": [
             {
-              "speakerId": "sport_cs",
-              "side": "right",
-              "text": "[Placeholder] C'est bon, on te garde une place dans le sport de ton choix !"
+              "speakerId": "player",
+              "text": "What, mais c'est quoi ça cardio-training ? Est-ce que c'est vraiment un sport ?"
             }
           ],
           "enemyStatMult": 1.09,
@@ -655,25 +655,24 @@ export const STORY = {
           "id": "ch2_s7",
           "number": "2-7",
           "title": "Le Cours de Langue",
-          "speaker": "L'Ennui",
-          "dialogue": "L'horloge n'avance plus d'une seconde… tu luttes de toutes tes forces contre l'ennui !",
+          "speaker": "Prof d'Anglais",
+          "dialogue": "Cours d'anglais : tu sens déjà tes paupières se fermer…",
           "intro": [
-            {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Salle de langue, 16h30. Tu regardes l'heure : seulement 4 minutes se sont écoulées."
-            },
             {
               "speakerId": "ennui",
               "side": "right",
               "mood": "whisper",
-              "text": "[Placeholder] Zzz… Pourquoi écouter quand tu pourrais fixer le plafond pendant deux heures… ?"
+              "text": "Good morning everyone, today we will review irregular verbs for two hours…"
+            },
+            {
+              "speakerId": "player",
+              "text": "Waouh, je sens que ce cours va être long…"
             }
           ],
           "outro": [
             {
-              "speakerId": "ennui",
-              "side": "right",
-              "text": "[Placeholder] *DRING !* La sonnerie te sauve ! Tu as réussi à rester éveillé !"
+              "speakerId": "player",
+              "text": "Putain, je viens de me réveiller d'1h32 de sieste. J'espère que je n'ai rien raté dans ce cours."
             }
           ],
           "enemyStatMult": 1.11,
@@ -693,24 +692,19 @@ export const STORY = {
           "number": "2-8",
           "title": "APP / API",
           "speaker": "Annie Leveil",
-          "dialogue": "Séance d'APP/API qui s'éternise… et Annie Leveil ne te laisse rien passer !",
+          "dialogue": "Annie Leveil t'attend pour le cours le plus important de CentraleSupélec : une tour de chamallows !",
           "intro": [
-            {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Projet APP/API. Des consignes floues, des rendus à n'en plus finir."
-            },
             {
               "speakerId": "annie_leveil",
               "side": "right",
-              "mood": "angry",
-              "text": "[Placeholder] Ce n'est pas du tout le format attendu ! Recommencez tout votre dossier et remplissez aussi la grille d'auto-évaluation !"
+              "mood": "excited",
+              "text": "Coucou ! Aujourd'hui, on va faire une tour de chamallows et jeter un œuf par la fenêtre. Mais attention, c'est vraiment le cours le plus important de CentraleSupélec, donc j'espère que vous n'allez pas le rater !"
             }
           ],
           "outro": [
             {
-              "speakerId": "annie_leveil",
-              "side": "right",
-              "text": "[Placeholder] Hm… ce sera suffisant pour cette semaine. Passez à la suite."
+              "speakerId": "player",
+              "text": "J'ai pas compris comment jeter un œuf par la fenêtre allait me transformer en ingénieur. Je me demande bien à quoi sert cette formation."
             }
           ],
           "enemyStatMult": 1.13,
@@ -730,23 +724,31 @@ export const STORY = {
           "number": "2-9",
           "title": "L'Admin de CS",
           "speaker": "Aline Faes",
-          "dialogue": "Une simple démarche administrative se transforme en parcours du combattant !",
+          "dialogue": "Problème d'inscription à CS : tu viens voir Aline Faes en physique… qui te demande un mail.",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Couloir de l'administration. Tu as juste besoin d'un tampon sur un papier."
+              "speakerId": "player",
+              "text": "Putain, il y a eu un problème dans mon inscription à CS, on m'a dit d'aller voir l'admin. J'espère qu'ils sont sympas."
             },
             {
               "speakerId": "admin_cs",
               "side": "right",
-              "text": "[Placeholder] Ah non, pour ce formulaire il fallait venir mardi entre 10h15 et 10h30, avec le tampon du bâtiment d'en face !"
+              "text": "Bonjour. Envoie-moi un mail pour prendre rendez-vous. Je ne peux pas prendre un rendez-vous avec toi maintenant."
+            },
+            {
+              "speakerId": "player",
+              "text": "Mais je ne comprends pas, je suis déjà là en physique avec elle…"
+            },
+            {
+              "speakerId": "admin_cs",
+              "side": "right",
+              "text": "Normalement, je réponds à ton mail dans les deux semaines qui viennent et tu auras peut-être ton rendez-vous dans deux mois. Donc en vrai, on est plutôt rapides ici."
             }
           ],
           "outro": [
             {
-              "speakerId": "admin_cs",
-              "side": "right",
-              "text": "[Placeholder] *TAMPON !* Bon… dossier validé. Mais si vous avez une réclamation, voyez avec la direction !"
+              "speakerId": "player",
+              "text": "Je me demande bien si elle paye ses impôts deux ans après, vu comment elle est tout le temps en retard."
             }
           ],
           "enemyStatMult": 1.15,
@@ -764,33 +766,40 @@ export const STORY = {
         {
           "id": "ch2_s10",
           "number": "2-10",
-          "title": "Boss : Soubiran",
-          "speaker": "Soubiran",
-          "dialogue": "Tu croises Romain Soubiran, le directeur de CentraleSupélec ! Grand entretien final du Chapitre 2.",
+          "title": "Boss : Soubi",
+          "speaker": "Soubi",
+          "dialogue": "Tu croises Soubi, le directeur de CentraleSupélec, et tu lui demandes quelle asso choisir !",
           "intro": [
             {
-              "speakerId": "narrator",
-              "text": "[Placeholder] Dans le hall d'Eiffel, une aura impressionnante : c'est le directeur de l'école en personne."
+              "speakerId": "soubiran",
+              "side": "right",
+              "mood": "excited",
+              "text": "Salut jeune, c'est le boss de CentraleSupélec !"
+            },
+            {
+              "speakerId": "player",
+              "text": "Bonjour monsieur le directeur, je me posais une question sur ma vie associative : je n'arrive pas à trouver quelle asso je vais prendre, vous me conseillez quoi ?"
             },
             {
               "speakerId": "soubiran",
               "side": "right",
               "mood": "excited",
-              "text": "[Placeholder] Bonjour ! Alors, comment se passent vos premiers jours à CentraleSupélec ? Montrez-moi l'excellence de votre équipe !"
+              "text": "Ah mais j'adore La Band'à Joe, c'est vraiment la meilleure asso de CentraleSupélec !"
             }
           ],
           "outro": [
             {
-              "speakerId": "soubiran",
-              "side": "right",
-              "text": "[Placeholder] Remarquable ! Vous avez brillamment survécu à vos premiers jours sur le plateau !"
-            },
-            {
               "speakerId": "chigre",
               "pose": "mischievous",
               "side": "left",
+              "text": "Eh mec, t'es complètement fou, faut pas abuser sur la boisson ! Tu crois vraiment que Soubi allait te recommander La Band'à Joe ?"
+            },
+            {
+              "speakerId": "chigre",
+              "pose": "right",
+              "side": "left",
               "mood": "excited",
-              "text": "[Placeholder] Bravo ! Maintenant que les cours sont apprivoisés… direction le Local Fanfare !"
+              "text": "Eh, viens en répèt', c'est l'heure !"
             }
           ],
           "enemyStatMult": 1.17,
